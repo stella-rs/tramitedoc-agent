@@ -1,0 +1,10 @@
+{
+  "name": "protocol-invalid-json",
+  "description": "Texto que no es JSON",
+  "request": "{not json",
+  "response": {
+    "status": "error",
+    "error": "invalid_json",
+    "message": "Failed to parse command"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "download_and_open",
+  "description": "Descargar y abrir (year explícito)",
+  "request": {
+    "action": "download_and_open",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "abrir.pdf",
+    "year": "2020"
+  },
+  "response": {
+    "status": "success",
+    "action": "download_and_open",
+    "path": "<DOCS>/2020/abrir.pdf",
+    "filename": "abrir.pdf"
+  },
+  "side_effects": {
+    "opened": [
+      "<DOCS>/2020/abrir.pdf"
+    ]
+  }
+}

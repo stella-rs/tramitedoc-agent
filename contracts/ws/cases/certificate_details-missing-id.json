@@ -1,0 +1,12 @@
+{
+  "name": "certificate_details-missing-id",
+  "description": "Sin certificate_id",
+  "request": {
+    "action": "certificate_details"
+  },
+  "response": {
+    "status": "error",
+    "error": "invalid_params",
+    "message": "Certificate ID is required"
+  }
+}

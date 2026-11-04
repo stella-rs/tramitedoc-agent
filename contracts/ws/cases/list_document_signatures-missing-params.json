@@ -1,0 +1,12 @@
+{
+  "name": "list_document_signatures-missing-params",
+  "description": "Sin url ni filename",
+  "request": {
+    "action": "list_document_signatures"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "url, local_path o filename son requeridos"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "sign_document-fau",
+  "description": "Certificado FAU (DNI en serialNumber)",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "fau.pdf",
+    "pfx_url": "<HTTP>/fau.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/fau[F].pdf",
+    "filename": "fau[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:29602>",
+    "size": 29602,
+    "pages_stamped": 1
+  }
+}

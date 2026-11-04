@@ -1,0 +1,15 @@
+{
+  "name": "validate_document-unsigned",
+  "description": "Validar PDF sin firmas",
+  "request": {
+    "action": "validate_document",
+    "url": "<HTTP>/source/a4-1p.pdf"
+  },
+  "response": {
+    "status": "success",
+    "action": "validate_document",
+    "valid": true,
+    "count": 0,
+    "message": "Documento válido"
+  }
+}

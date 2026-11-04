@@ -1,0 +1,16 @@
+{
+  "name": "convert_to_pdf-fallback",
+  "description": "Sin conversor: devuelve el PDF existente con el mismo nombre",
+  "request": {
+    "action": "convert_to_pdf",
+    "filename": "informe.docx",
+    "subfolder": "2020"
+  },
+  "response": {
+    "status": "success",
+    "action": "convert_to_pdf",
+    "filename": "informe.pdf",
+    "data": "<base64:758>",
+    "size": 758
+  }
+}

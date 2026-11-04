@@ -1,0 +1,27 @@
+{
+  "name": "sign_document-vb-stack",
+  "description": "Segundo visto bueno: se apila sobre el primero",
+  "request": {
+    "action": "sign_document",
+    "filename": "vb-stack.pdf",
+    "pfx_url": "<HTTP>/fau.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Doy V° B°",
+    "lugar": "Ayacucho, Peru",
+    "visto_bueno": true,
+    "local_path": "<DOCS>/TEMP/vb[F].pdf"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/vb-stack[F].pdf",
+    "filename": "vb-stack[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:78527>",
+    "size": 78527,
+    "pages_stamped": 1
+  }
+}

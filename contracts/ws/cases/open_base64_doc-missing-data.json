@@ -1,0 +1,13 @@
+{
+  "name": "open_base64_doc-missing-data",
+  "description": "Sin data",
+  "request": {
+    "action": "open_base64_doc",
+    "filename": "b64.pdf"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "filename y data (base64) son requeridos"
+  }
+}

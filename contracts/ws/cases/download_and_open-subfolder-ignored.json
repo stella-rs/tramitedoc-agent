@@ -1,0 +1,21 @@
+{
+  "name": "download_and_open-subfolder-ignored",
+  "description": "El doc menciona `subfolder`, pero el código usa `year`: subfolder se ignora",
+  "request": {
+    "action": "download_and_open",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "abrir2.pdf",
+    "subfolder": "OTRA"
+  },
+  "response": {
+    "status": "success",
+    "action": "download_and_open",
+    "path": "<DOCS>/<YEAR>/abrir2.pdf",
+    "filename": "abrir2.pdf"
+  },
+  "side_effects": {
+    "opened": [
+      "<DOCS>/<YEAR>/abrir2.pdf"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "open_base64_doc",
+  "description": "Guardar base64 y abrir",
+  "request": {
+    "action": "open_base64_doc",
+    "filename": "b64.pdf",
+    "year": "2020",
+    "data": "<base64:758>"
+  },
+  "response": {
+    "status": "success",
+    "action": "open_base64_doc",
+    "path": "<DOCS>/2020/b64.pdf",
+    "filename": "b64.pdf",
+    "message": "Documento guardado y abierto correctamente"
+  },
+  "side_effects": {
+    "opened": [
+      "<DOCS>/2020/b64.pdf"
+    ]
+  }
+}

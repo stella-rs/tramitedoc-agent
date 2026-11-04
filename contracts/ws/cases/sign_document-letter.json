@@ -1,0 +1,26 @@
+{
+  "name": "sign_document-letter",
+  "description": "Tamaño carta",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/letter-1p.pdf",
+    "filename": "letter.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/letter[F].pdf",
+    "filename": "letter[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:29607>",
+    "size": 29607,
+    "pages_stamped": 1
+  }
+}

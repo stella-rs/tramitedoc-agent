@@ -1,0 +1,15 @@
+# Archivos binarios: git nunca debe convertir sus saltos de línea. Los PDFs
+# de prueba son casi ASCII y, sin esto, un checkout en Windows
+# (core.autocrlf=true) los convierte a CRLF y rompe sus firmas y offsets.
+*.pdf   binary
+*.ico   binary
+*.png   binary
+*.ttf   binary
+*.pfx   binary
+*.p12   binary
+*.der   binary
+
+# Contratos y PKI de prueba: siempre LF para que sean idénticos en todas las plataformas.
+contracts/**  text eol=lf
+testdata/**/*.pem  text eol=lf
+testdata/**/*.json text eol=lf

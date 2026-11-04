@@ -1,0 +1,21 @@
+{
+  "name": "sign_membrete_document-missing-fields",
+  "description": "Sin nombre_doc / lugar_y_fecha",
+  "request": {
+    "action": "sign_membrete_document",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "membrete2.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "lugar_y_fecha y nombre_doc son requeridos para firma con membrete"
+  }
+}

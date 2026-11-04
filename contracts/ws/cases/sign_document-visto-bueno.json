@@ -1,0 +1,27 @@
+{
+  "name": "sign_document-visto-bueno",
+  "description": "Visto bueno",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "vb.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Doy V° B°",
+    "lugar": "Ayacucho, Peru",
+    "visto_bueno": true
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/vb[F].pdf",
+    "filename": "vb[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:39713>",
+    "size": 39713,
+    "pages_stamped": 1
+  }
+}

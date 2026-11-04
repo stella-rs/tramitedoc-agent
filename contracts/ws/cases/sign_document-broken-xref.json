@@ -1,0 +1,21 @@
+{
+  "name": "sign_document-broken-xref",
+  "description": "PDF con xref rota",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/broken-xref.pdf",
+    "filename": "broken.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "No se pudo contar páginas de <DOCS>/TEMP/broken.pdf: Failed to read object header at 22"
+  }
+}

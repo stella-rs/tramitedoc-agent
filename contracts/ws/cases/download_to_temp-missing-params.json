@@ -1,0 +1,13 @@
+{
+  "name": "download_to_temp-missing-params",
+  "description": "Sin url",
+  "request": {
+    "action": "download_to_temp",
+    "filename": "x.pdf"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "url y filename son requeridos"
+  }
+}

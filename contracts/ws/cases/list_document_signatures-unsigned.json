@@ -1,0 +1,13 @@
+{
+  "name": "list_document_signatures-unsigned",
+  "description": "PDF sin firmas",
+  "request": {
+    "action": "list_document_signatures",
+    "url": "<HTTP>/source/a4-1p.pdf"
+  },
+  "response": {
+    "status": "success",
+    "action": "list_document_signatures",
+    "count": 0
+  }
+}

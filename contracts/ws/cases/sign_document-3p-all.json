@@ -1,0 +1,27 @@
+{
+  "name": "sign_document-3p-all",
+  "description": "3 páginas, todas (una firma por página)",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/a4-3p.pdf",
+    "filename": "3p-all.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru",
+    "page_mode": "all"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/3p-all[F].pdf",
+    "filename": "3p-all[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:87832>",
+    "size": 87832,
+    "pages_stamped": 3
+  }
+}

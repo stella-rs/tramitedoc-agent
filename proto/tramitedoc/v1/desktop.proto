@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package tramitedoc.v1;
+
+import "tramitedoc/v1/common.proto";
+
+// Operaciones locales del agente de escritorio (no existen en el servidor).
+// Todas las rutas se resuelven dentro de `documents_path`.
+service DesktopService {
+  rpc GetMachineInfo(GetMachineInfoRequest) returns (GetMachineInfoResponse);
+  rpc ListSignApps(ListSignAppsRequest) returns (ListSignAppsResponse);
+  // Descarga o recibe un archivo, lo guarda y opcionalmente lo abre con la app del SO.
+  rpc SaveDocument(SaveDocumentRequest) returns (SaveDocumentResponse);
+  rpc ReadDocument(ReadDocumentRequest) returns (ReadDocumentResponse);
+  rpc OpenFolder(OpenFolderRequest) returns (OpenFolderResponse);
+  // Convierte un archivo de ofimática a PDF (LibreOffice o Word).
+  rpc ConvertToPdf(ConvertToPdfRequest) returns (ConvertToPdfResponse);
+}
+
+message GetMachineInfoRequest {}
+
+message GetMachineInfoResponse {
+  string hostname = 1;
+  string username = 2;
+  string ip_address = 3;
+  string mac_address = 4;
+  string platform = 5;
+  string platform_release = 6;
+  string platform_version = 7;
+  string architecture = 8;
+  string agent_version = 9;
+  uint32 websocket_port = 10;
+}
+
+message SignApp {
+  string id = 1;
+  string name = 2;
+  string path = 3;
+  string version = 4;
+  bool is_default = 5;
+}
+
+message ListSignAppsRequest {}
+
+message ListSignAppsResponse {
+  repeated SignApp sign_apps = 1;
+}
+
+message SaveDocumentRequest {
+  oneof source {
+    string url = 1;
+    bytes content = 2;
+  }
+  // Destino. Subcarpeta vacía = año actual; "TEMP" = carpeta temporal.
+  StoredFile destination = 3;
+  bool open = 4;
+}
+
+message SaveDocumentResponse {
+  string path = 1;
+  string filename = 2;
+}
+
+message ReadDocumentRequest {
+  StoredFile file = 1;
+}
+
+message ReadDocumentResponse {
+  Document document = 1;
+}
+
+message OpenFolderRequest {
+  // Vacío abre la raíz de `documents_path`.
+  string subfolder = 1;
+}
+
+message OpenFolderResponse {
+  string path = 1;
+}
+
+message ConvertToPdfRequest {
+  StoredFile file = 1;
+}
+
+message ConvertToPdfResponse {
+  Document document = 1;
+  // La conversión falló y se devolvió un PDF previo con el mismo nombre.
+  bool used_existing_pdf = 2;
+}

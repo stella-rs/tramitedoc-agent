@@ -1,0 +1,13 @@
+{
+  "name": "certificate_details-unknown",
+  "description": "certificate_id inexistente",
+  "request": {
+    "action": "certificate_details",
+    "certificate_id": "NOPE"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "Certificado no encontrado: NOPE"
+  }
+}

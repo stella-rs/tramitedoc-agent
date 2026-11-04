@@ -1,0 +1,14 @@
+{
+  "name": "health_check",
+  "description": "Estado del agente",
+  "request": {
+    "action": "health_check"
+  },
+  "response": {
+    "status": "success",
+    "action": "health_check",
+    "version": "<VERSION>",
+    "platform": "<PLATFORM>",
+    "documents_path": "<DOCS>"
+  }
+}

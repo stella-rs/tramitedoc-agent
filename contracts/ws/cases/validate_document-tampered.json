@@ -1,0 +1,34 @@
+{
+  "name": "validate_document-tampered",
+  "description": "PDF firmado y alterado después",
+  "request": {
+    "action": "validate_document",
+    "filename": "tampered.pdf",
+    "subfolder": "TEMP"
+  },
+  "response": {
+    "status": "success",
+    "action": "validate_document",
+    "valid": true,
+    "signatures": [
+      {
+        "field_name": "FirmaDigital1",
+        "name": "PRUEBA PEREZ JUAN CARLOS",
+        "dni": "12345678",
+        "location": "Firma GRA 1.1.8, PKCS12, macOS, tester, 10.0.0.10, td-capture | SGD Web",
+        "reason": "Soy el autor del documento",
+        "date": "<PDF_DATE>",
+        "is_visto_bueno": false,
+        "valid": true,
+        "structural_valid": true,
+        "crypto_valid": true,
+        "trust_chain_verified": true,
+        "error": "",
+        "width_pt": 142.5,
+        "height_pt": 40.0
+      }
+    ],
+    "count": 1,
+    "message": "Documento válido"
+  }
+}

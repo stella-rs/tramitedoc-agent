@@ -1,0 +1,27 @@
+{
+  "name": "sign_document-3p-first",
+  "description": "3 páginas, solo la primera",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/a4-3p.pdf",
+    "filename": "3p-first.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru",
+    "page_mode": "first"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/3p-first[F].pdf",
+    "filename": "3p-first[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:30431>",
+    "size": 30431,
+    "pages_stamped": 1
+  }
+}

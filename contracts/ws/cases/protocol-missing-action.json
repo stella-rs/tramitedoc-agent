@@ -1,0 +1,12 @@
+{
+  "name": "protocol-missing-action",
+  "description": "Sin campo action",
+  "request": {
+    "foo": "bar"
+  },
+  "response": {
+    "status": "error",
+    "error": "unknown_command",
+    "message": "Command not recognized: "
+  }
+}

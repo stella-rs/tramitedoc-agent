@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package tramitedoc.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Administración del modo servidor: API keys, dominios permitidos y auditoría.
+// Requiere un JWT de Zitadel con rol de administrador.
+service AdminService {
+  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
+  rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse);
+  rpc GetApiKey(GetApiKeyRequest) returns (GetApiKeyResponse);
+  rpc UpdateApiKey(UpdateApiKeyRequest) returns (UpdateApiKeyResponse);
+  rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
+  rpc AddAllowedDomain(AddAllowedDomainRequest) returns (AddAllowedDomainResponse);
+  rpc RemoveAllowedDomain(RemoveAllowedDomainRequest) returns (RemoveAllowedDomainResponse);
+  rpc ListAuditEntries(ListAuditEntriesRequest) returns (ListAuditEntriesResponse);
+}
+
+message ApiKey {
+  string id = 1;
+  string name = 2;
+  bool is_active = 3;
+  // Si es verdadero, solo se aceptan PFX de los dominios permitidos.
+  bool check_domains = 4;
+  repeated string allowed_domains = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp last_used_at = 7;
+  // Ausente = sin expiración.
+  google.protobuf.Timestamp expires_at = 8;
+}
+
+message CreateApiKeyRequest {
+  string name = 1;
+  bool check_domains = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message CreateApiKeyResponse {
+  ApiKey api_key = 1;
+  // Valor en claro. Se devuelve una sola vez; solo se guarda su hash.
+  string secret = 2;
+}
+
+message ListApiKeysRequest {}
+
+message ListApiKeysResponse {
+  repeated ApiKey api_keys = 1;
+}
+
+message GetApiKeyRequest {
+  string id = 1;
+}
+
+message GetApiKeyResponse {
+  ApiKey api_key = 1;
+}
+
+message UpdateApiKeyRequest {
+  string id = 1;
+  optional string name = 2;
+  optional bool check_domains = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  // Quita la expiración (tiene prioridad sobre `expires_at`).
+  bool clear_expires_at = 5;
+}
+
+message UpdateApiKeyResponse {
+  ApiKey api_key = 1;
+}
+
+message RevokeApiKeyRequest {
+  string id = 1;
+}
+
+message RevokeApiKeyResponse {}
+
+message AddAllowedDomainRequest {
+  string api_key_id = 1;
+  string domain = 2;
+}
+
+message AddAllowedDomainResponse {}
+
+message RemoveAllowedDomainRequest {
+  string api_key_id = 1;
+  string domain = 2;
+}
+
+message RemoveAllowedDomainResponse {}
+
+message AuditEntry {
+  int64 id = 1;
+  string api_key_id = 2;
+  string api_key_name = 3;
+  // "sign_document" | "sign_membrete_document"
+  string action = 4;
+  // Dominio del PFX (no la URL completa).
+  string pfx_domain = 5;
+  // SHA-256 hex del PDF firmado.
+  string pdf_sha256 = 6;
+  uint32 pages_stamped = 7;
+  bool success = 8;
+  string error = 9;
+  google.protobuf.Timestamp time = 10;
+}
+
+message ListAuditEntriesRequest {
+  // Máximo 200; 0 = 50.
+  uint32 page_size = 1;
+  // Token opaco devuelto por la página anterior.
+  string page_token = 2;
+}
+
+message ListAuditEntriesResponse {
+  repeated AuditEntry entries = 1;
+  string next_page_token = 2;
+}

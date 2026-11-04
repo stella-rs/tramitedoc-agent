@@ -1,0 +1,270 @@
+# Plan de migración de tramitedoc-agent a Rust
+
+Reescritura del agente (hoy Python, ~6.900 líneas) en Rust, con **arquitectura hexagonal** y
+**gRPC** como nueva interfaz de comunicación. Windows 7 queda fuera de alcance.
+
+La versión Python se mantiene en producción hasta que la versión Rust alcance paridad funcional y
+pase la validación de firmas. No hay "big bang": cada fase termina con algo verificable.
+
+---
+
+## 1. Objetivos
+
+- Un solo binario nativo por plataforma (Windows, macOS, Linux), sin runtime de Python ni PyInstaller.
+- Paridad funcional con los 14 comandos WebSocket actuales y la API REST.
+- Firmas PAdES equivalentes o mejores que las de pyHanko (B-B, B-T, B-LT).
+- Dominio aislado de transporte e infraestructura (hexagonal), testeable sin hardware.
+- gRPC como contrato principal entre sistemas (SGD backend, `tramitedoc-gui`, otros servicios).
+
+## 2. Arquitectura objetivo
+
+### 2.1 Workspace
+
+Mismo estilo que `einvoice-svc`: un workspace con crates de dominio puros y servicios que los
+componen.
+
+```
+tramitedoc-agent/
+├── Cargo.toml                     # workspace
+├── proto/tramitedoc/v1/           # contratos gRPC (buf)
+│   ├── common.proto               # DocumentSource, StoredFile, Document, Rect
+│   ├── system.proto               # versión y modo (salud: grpc.health.v1)
+│   ├── certificates.proto         # listar, detalle (solo escritorio)
+│   ├── signing.proto              # firma estándar, visto bueno, numerador, membrete
+│   ├── documents.proto            # listar firmas, validar
+│   ├── desktop.proto              # abrir, leer, convertir, carpetas, equipo (solo escritorio)
+│   └── admin.proto                # API keys, auditoría (solo modo servidor)
+├── contracts/ws/                  # contrato WebSocket congelado (fixtures del agente Python)
+├── testdata/                      # PKI de prueba, PDFs de entrada y corpus golden
+├── crates/
+│   ├── td-domain/                 # entidades, errores, PUERTOS (traits). Sin I/O.
+│   ├── td-proto/                  # tipos y stubs generados desde proto/ (servidor y clientes)
+│   ├── td-application/            # casos de uso; dependen solo de td-domain
+│   ├── td-pades/                  # motor PAdES: PDF incremental, CMS, DSS. Sin red ni disco.
+│   ├── td-stamp/                  # sellos visibles (vector, membrete, visto bueno)
+│   ├── td-x509/                   # cadenas, TSL INDECOPI (parser), utilidades DER
+│   └── adapters/
+│       ├── td-ws/                 # inbound: WebSocket JSON (compatible con el protocolo actual)
+│       ├── td-grpc/               # inbound: tonic
+│       ├── td-http/               # inbound: REST axum (compatibilidad, modo servidor)
+│       ├── td-certstore-windows/  # outbound: CNG / CAPI (crate `windows`)
+│       ├── td-certstore-macos/    # outbound: Keychain (`security-framework`)
+│       ├── td-pkcs11/             # outbound: PKCS#11 (`cryptoki`)
+│       ├── td-dnie/               # outbound: PC/SC (`pcsc`), detección de versión
+│       ├── td-net/                # outbound: TSA, OCSP, CRL, AIA, TSL, descargas
+│       ├── td-os/                 # outbound: abrir archivos/carpetas, LibreOffice, sesión Windows
+│       └── td-postgres/           # outbound: API keys y auditoría (`sqlx`)
+└── services/
+    ├── tramitedoc-agent/          # binario de escritorio: WS + gRPC local
+    └── tramitedoc-api/            # binario servidor: gRPC + REST + Postgres
+```
+
+Separar el binario de escritorio del de servidor evita que el instalador de Windows cargue con
+Postgres, JWT y Zitadel, y reduce la superficie de ataque del agente local.
+
+### 2.2 Puertos principales (`td-domain`)
+
+| Puerto                            | Responsabilidad                                    | Adaptadores                   |
+| --------------------------------- | -------------------------------------------------- | ----------------------------- |
+| `CertificateStore`                | Enumerar certificados con clave privada utilizable | Windows, macOS, PKCS#11, DNIe |
+| `Signer`                          | **Firmar un digest** (nunca exponer la clave)      | Los mismos que arriba         |
+| `Timestamper`                     | Obtener un token RFC 3161                          | `td-net` (HTTP)               |
+| `RevocationSource`                | OCSP, CRL y certificados intermedios por AIA       | `td-net`                      |
+| `TrustList`                       | ¿El emisor está acreditado por INDECOPI?           | `td-net` + cache              |
+| `DocumentSource` / `DocumentSink` | Leer y escribir PDF (disco, URL, base64)           | `td-os`, `td-net`             |
+| `DocumentOpener`                  | Abrir archivo o carpeta con la app del SO          | `td-os`                       |
+| `PdfConverter`                    | Convertir ofimática a PDF                          | `td-os` (LibreOffice)         |
+| `ApiKeyRepository`, `AuditLog`    | Modo servidor                                      | `td-postgres`                 |
+| `Clock`                           | Hora inyectable para pruebas                       | sistema / fijo                |
+
+Regla: `td-domain`, `td-application`, `td-pades` y `td-stamp` **no dependen** de `tokio`, `tonic`,
+`axum`, `sqlx` ni de APIs del SO. Eso permite probar la firma completa con un `Signer` en memoria.
+
+### 2.3 Comunicación
+
+```
+SGD web (navegador) ──WebSocket JSON──► tramitedoc-agent (local)
+tramitedoc-gui (Tauri) ──gRPC (tonic)──► tramitedoc-agent (local)
+SGD backend ──gRPC──► tramitedoc-api (servidor)   [REST se mantiene por compatibilidad]
+```
+
+- **El navegador sigue usando WebSocket.** Un navegador no habla gRPC nativo; gRPC-Web contra
+  `localhost` añade complejidad (CORS, proxy) sin beneficio. El adaptador `td-ws` traduce el JSON
+  actual a los mismos casos de uso.
+- **gRPC para todo lo demás.** La GUI de Tauri ya es Rust en su lado nativo, así que puede usar un
+  cliente `tonic` directo y compartir los tipos generados.
+- **REST queda congelado**: se mantiene mientras el SGD backend migra a gRPC y luego se depreca.
+
+## 3. Fases
+
+Estimación para **una persona**. Con dos personas, las fases 1–2 y la fase 3 pueden avanzar en
+paralelo porque `td-pades` no depende de los adaptadores.
+
+### Fase 0 — Preparación (1 semana)
+
+- Congelar el contrato WebSocket: grabar request/response reales de los 14 comandos como fixtures.
+- Armar el **corpus golden**: PDFs firmados por la versión Python en todos los casos (DNIe,
+  certificado de software, con y sin TSA, membrete, visto bueno, firmas múltiples, PDFs con
+  formularios, PDFs ya firmados, PDF/A, PDFs "rotos" que hoy pyHanko acepta).
+- Escribir los `.proto` y configurar `buf` (lint + breaking change detection en CI).
+- Esqueleto del workspace, CI con matriz Windows / macOS / Linux, `cargo deny`, `clippy`.
+
+**Salida:** contratos versionados y un corpus contra el cual medir cada fase.
+
+**Estado (2026-11-04):** hecho, excepto los casos que requieren hardware o documentos reales.
+
+- Contrato WebSocket: 60 casos en `contracts/ws/cases/` (15 comandos, errores y casos borde),
+  capturados del dispatcher real. Ver `contracts/ws/README.md`.
+- Corpus golden: 17 PDFs firmados con pyHanko en `testdata/golden/`, generados con una PKI de
+  prueba. Pendientes: DNIe, almacenes del SO, TSA real y PDFs reales del SGD
+  (`testdata/README.md`).
+- `.proto` en `proto/tramitedoc/v1/` con `buf lint` (STANDARD) y `buf breaking` en los PR.
+- Workspace Rust compilando (`crates/`, `services/`) y CI en `.github/workflows/rust.yml`:
+  fmt, clippy, tests en Linux/macOS/Windows, buf y cargo-deny.
+
+### Fase 1 — Núcleo y adaptadores sin criptografía (2 semanas)
+
+- `td-domain`, `td-application`, configuración, `tracing` con el mismo formato de logs.
+- `td-ws` compatible byte a byte con el protocolo actual (`status`, `action`, `error`, `message`).
+- `td-grpc` con `system.proto`, `tonic-health` y reflection.
+- Comandos: `health_check`, `list_sign_apps`, `download_and_open`, `open_base64_doc`, `read_file`,
+  `download_to_temp`, `open_folder`, `convert_to_pdf`.
+- Watchdog de sesión de Windows (liberar el puerto en cambio de usuario) y reintento de bind.
+
+**Salida:** el SGD web funciona contra el agente Rust para todo lo que no sea firmar.
+
+### Fase 2 — Certificados y DNIe (2–3 semanas)
+
+- `CertificateStore` + `Signer` para Windows (CNG y CAPI), macOS (Keychain), PKCS#11 y DNIe
+  (v1/v2 por CNG/CAPI, v3 con controladores RENIEC).
+- `td-x509` + TSL INDECOPI con la misma lógica de 3 niveles, cache de 24 h y _fail-open_.
+- Comandos: `list_certificates`, `certificate_details`.
+
+**Salida:** se listan y se "firman digests" con cada tipo de certificado en las 3 plataformas.
+
+### Fase 3 — Firma PAdES B-B / B-T y sellos visibles (4–6 semanas)
+
+La fase más larga y la más crítica.
+
+- `td-pades`: actualización incremental, campo de firma, `ByteRange` con placeholder,
+  `SignedData` CMS (`cms`, `x509-cert`) con atributos firmados PAdES, sellado de tiempo RFC 3161.
+- `td-stamp`: sellos vector, membrete y visto bueno; fuentes embebidas con subset; logo.
+  Evaluar reutilizar `sunat-pdf` (canvas y fuentes) de `einvoice-svc`.
+- Comandos: `sign_document`, `sign_membrete_document`, `list_document_signatures`.
+
+**Salida:** las firmas del corpus golden validan en Adobe Acrobat, en el validador de FirmaPerú y
+en pyHanko, y los sellos coinciden visualmente con la versión Python.
+
+### Fase 4 — LTV (B-LT) y validación (3–4 semanas)
+
+- Construcción de cadena (AIA), OCSP, CRL y diccionario DSS.
+- Validación: integridad, cadena de confianza, revocación, cobertura del documento.
+- Comando: `validate_document`.
+
+**Salida:** `validate_document` devuelve los mismos estados que hoy para todo el corpus.
+
+### Fase 5 — Modo servidor (2 semanas)
+
+- `tramitedoc-api`: gRPC (`signing`, `documents`, `admin`) + REST compatible.
+- `td-postgres`: API keys, dominios permitidos, auditoría (reutilizar el patrón de
+  `einvoice-api/security/api_keys.rs`). Migraciones con `sqlx`.
+- Autenticación: API key por metadata gRPC y JWT de Zitadel para administración.
+
+**Salida:** el SGD backend puede firmar por gRPC; los clientes REST siguen funcionando.
+
+### Fase 6 — Empaquetado y salida a producción (1–2 semanas)
+
+- Instalador Windows (Inno Setup actual), firma de código del `.exe`, notarización en macOS.
+- Publicación en R2 **con los mismos nombres** (`v<versión>/tramitedoc-agent.exe`, `latest.json`).
+- Beta con un grupo reducido de usuarios conviviendo con la versión Python; plan de rollback
+  (volver a publicar el binario Python en `latest.json`).
+
+**Total estimado: 15–20 semanas para una persona** (≈ 3 meses con dos personas).
+Es más que la estimación inicial porque incluye gRPC, el modo servidor separado y el empaquetado.
+
+## 4. Puntos donde hay que tener cuidado
+
+### 4.1 Seguridad (corregir en la reescritura)
+
+- **El WebSocket escucha en `0.0.0.0` y no valida `Origin`** (`server.py`, `_bind_with_retry`).
+  Cualquier equipo de la red, o cualquier página abierta en el navegador, puede invocar
+  `read_file`, `sign_document`, etc. La versión Rust debe escuchar en `127.0.0.1` y aceptar solo
+  orígenes en una lista blanca configurable. Coordinar con el SGD antes de activarlo.
+- El gRPC local también debe escuchar solo en `127.0.0.1` y exigir un token de sesión.
+- Limitar `read_file`, `open_folder` y `download_to_temp` a carpetas permitidas (evitar path traversal).
+- Mantener el tamaño máximo de mensaje (hoy 20 MB) explícito en WS y gRPC.
+- **`validate_document` acepta PDFs alterados** (hallazgo de la fase 0): ignora `intact` y `valid`
+  de pyHanko, y marca `trust_chain_verified: true` aunque la cadena no se construya. La versión
+  Rust reporta `intact`, `signature_valid` y `trusted` por separado (`documents.proto`). Conviene
+  corregirlo también en Python.
+
+### 4.2 Compatibilidad
+
+- El formato de respuesta WebSocket **debe ser idéntico** (viene del agente Go original y lo
+  consume `useAgentWebSocket` del SGD). Usar los fixtures de la fase 0 como tests de contrato.
+- Nombres de binarios y `latest.json` en R2: `scripts/fetch-agent.ps1` de `tramitedoc-gui`
+  depende de ellos.
+- Puerto `8765` por defecto y variables de configuración actuales.
+- Preservar el comportamiento ante fallas de TSA: hoy, si la TSA no responde, la firma no debe
+  perderse (ver comentario en `pdf_signer.py` sobre `validation_context`). Definir y documentar si
+  cae a B-B o falla. Fase 0: con TSA configurada y una cadena que no se puede validar, hoy la firma
+  **falla por completo** (caso `sign_document-tsa`).
+- La documentación de la API WebSocket no coincide con el código (`year` vs `subfolder`,
+  `get_machine_info`, `local_path`, `vb_orden`, `tsa_url`, `client_*`). Manda el código; ver
+  `contracts/ws/README.md`.
+- Cada página firmada es una **firma distinta** (`FirmaDigital1..N`), no un sello repetido.
+
+### 4.3 PDF y PAdES
+
+- **Nunca reescribir revisiones anteriores**: solo actualización incremental. Reescribir el PDF
+  invalida firmas previas.
+- Soportar tablas xref clásicas, xref streams y object streams; PDFs cifrados y con formularios.
+- PDFs malformados: pyHanko es tolerante; `lopdf` puede no serlo. Decidir con el corpus qué se
+  repara y qué se rechaza con un error claro.
+- Tamaño del placeholder `/Contents`: debe alcanzar para la cadena completa + token TSA + LTV.
+- CMS: los `SignedAttributes` se codifican en DER con el SET ordenado; incluir
+  `signing-certificate-v2`, `message-digest` y `content-type` correctos, o Adobe marca la firma
+  como inválida.
+- Sellos: subset de fuentes con `ToUnicode` (tildes y ñ), y las mismas posiciones que calcula
+  `stamper/injector.py`.
+
+### 4.4 Certificados y hardware
+
+- La clave del DNIe **nunca sale de la tarjeta**: el puerto `Signer` firma digests; toda la
+  arquitectura debe asumir firma remota (también facilita HSM o firma en la nube después).
+- CNG/CAPI y PC/SC son bloqueantes y pueden abrir diálogos de PIN: ejecutar en
+  `spawn_blocking` / hilo dedicado y considerar el apartment COM y la ventana padre del diálogo.
+- Diferencias DNIe v1/v2 frente a v3 (controladores RENIEC) y lectores PC/SC en macOS.
+- Watchdog de sesión de Windows (cambio rápido de usuario): portar la lógica actual.
+
+### 4.5 Red
+
+- Redes institucionales con proxy y bloqueo de dominios (la TSL de INDECOPI ya sufre esto).
+  `reqwest` no usa el proxy del sistema de Windows por defecto: resolverlo explícitamente.
+- Raíces TLS: usar el almacén del SO (`rustls-platform-verifier`) para tolerar proxies con
+  inspección TLS; hoy se usa `certifi`.
+- Timeouts cortos y _fail-open_ donde hoy existe (TSL), con logs claros.
+
+### 4.6 Arquitectura
+
+- No filtrar tipos de `tonic`, `axum` o `serde_json` hacia `td-domain`: los adaptadores traducen.
+- Un error de dominio por caso de uso, mapeado a códigos WS, gRPC (`Status`) y HTTP en cada adaptador.
+- Valorar extraer piezas compartidas con `einvoice-svc` (PDF, X.509, telemetría, API keys) a un
+  repositorio de crates comunes solo cuando haya un segundo uso real.
+
+## 5. Estrategia de pruebas
+
+- **Unitarias** en `td-pades` y `td-stamp` con un `Signer` en memoria y `Clock` fijo (resultados
+  deterministas, comparables byte a byte).
+- **Contrato**: fixtures WS de la fase 0 y `buf breaking` para los `.proto`.
+- **Golden**: cada PDF del corpus se firma con Rust y se valida con pyHanko, Adobe y FirmaPerú.
+- **Hardware**: pruebas manuales documentadas por plataforma con DNIe y certificados de software
+  (no automatizables en CI).
+- **Paralelo**: durante la beta, comparar resultados de `validate_document` entre ambas versiones.
+
+## 6. Decisiones pendientes
+
+- ¿Qué hacer con un PDF malformado que hoy se firma? (reparar / rechazar)
+- Ante falla de TSA: ¿B-B o error?
+- ¿Cuándo se depreca REST para el SGD backend?
+- ¿Lista blanca de orígenes del WebSocket: fija en el binario o configurable por institución?

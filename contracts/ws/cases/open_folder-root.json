@@ -1,0 +1,18 @@
+{
+  "name": "open_folder-root",
+  "description": "Abrir raíz",
+  "request": {
+    "action": "open_folder"
+  },
+  "response": {
+    "status": "success",
+    "action": "open_folder",
+    "path": "<DOCS>",
+    "message": "Carpeta abierta correctamente"
+  },
+  "side_effects": {
+    "opened": [
+      "<DOCS>"
+    ]
+  }
+}

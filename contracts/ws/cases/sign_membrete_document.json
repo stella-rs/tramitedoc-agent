@@ -1,0 +1,28 @@
+{
+  "name": "sign_membrete_document",
+  "description": "Firma con membrete",
+  "request": {
+    "action": "sign_membrete_document",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "membrete.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru",
+    "nombre_doc": "CARTA N° 000078-2026-GRA/GG-ORADM",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_membrete_document",
+    "path": "<DOCS>/TEMP/membrete[F].pdf",
+    "filename": "membrete[F].pdf",
+    "message": "Documento firmado con membrete correctamente",
+    "data": "<base64:29868>",
+    "size": 29868,
+    "pages_stamped": 1
+  }
+}

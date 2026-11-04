@@ -1,0 +1,12 @@
+{
+  "name": "protocol-unknown-command",
+  "description": "Acción desconocida",
+  "request": {
+    "action": "does_not_exist"
+  },
+  "response": {
+    "status": "error",
+    "error": "unknown_command",
+    "message": "Command not recognized: does_not_exist"
+  }
+}

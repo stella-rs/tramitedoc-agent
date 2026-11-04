@@ -1,0 +1,28 @@
+{
+  "name": "sign_document-vb-orden",
+  "description": "Visto bueno con vb_orden=3 (slot fijo)",
+  "request": {
+    "action": "sign_document",
+    "filename": "vb-orden3.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Doy V° B°",
+    "lugar": "Ayacucho, Peru",
+    "visto_bueno": true,
+    "vb_orden": 3,
+    "local_path": "<DOCS>/TEMP/vb[F].pdf"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/vb-orden3[F].pdf",
+    "filename": "vb-orden3[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:78519>",
+    "size": 78519,
+    "pages_stamped": 1
+  }
+}
