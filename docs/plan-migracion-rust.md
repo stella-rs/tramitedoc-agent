@@ -133,6 +133,35 @@ paralelo porque `td-pades` no depende de los adaptadores.
 
 **Salida:** el SGD web funciona contra el agente Rust para todo lo que no sea firmar.
 
+**Estado (2026-11-04):** implementada; falta probarla en un Windows real y contra el SGD.
+
+- Comandos: `health_check`, `get_machine_info`, `list_sign_apps`, `download_and_open`,
+  `open_base64_doc`, `read_file`, `download_to_temp`, `open_folder`, `convert_to_pdf`. Los de
+  firma y certificados responden `handler_error` con un mensaje explícito hasta su fase.
+- Contrato: los 20 fixtures de fase 1 se reproducen contra el agente Rust ensamblado (descargas
+  HTTP y archivos reales) y coinciden con el agente Python
+  (`services/tramitedoc-agent/tests/contract_phase1.rs`).
+- WebSocket de punta a punta: formato JSON idéntico (separadores de Python), orden de respuestas,
+  mensajes de hasta 20 MiB, `Origin` y rutas. gRPC: token, `SystemService` y `DesktopService`,
+  health y reflection.
+- Windows: instancia única, watchdog de sesión, `ShellExecute` y Word por COM. Compilan para
+  `x86_64-pc-windows-msvc`, pero **no se ejecutaron en Windows** todavía (el CI corre los tests
+  en `windows-latest`; la parte de sesión y Word requiere prueba manual).
+
+Diferencias **intencionales** con el agente Python:
+
+| Tema | Python | Rust |
+|---|---|---|
+| Escucha | `0.0.0.0:8765` | `127.0.0.1:8765` y `[::1]:8765` |
+| `Origin` | no se valida | lista `allowed_origins` en `config.json`; vacía = cualquiera (con advertencia) |
+| Rutas | `..` permitía salir de `documents_path` | `Ruta no permitida: "..."` |
+| `convert_to_pdf` con LibreOffice | salida `conv_temp_<nombre>.pdf` | `<nombre>.pdf` (igual que con Word) |
+| MAC en `get_machine_info` | `uuid.getnode()` (a veces aleatoria) | primera MAC universal del equipo |
+| gRPC local | no existe | `127.0.0.1:8766`, token en `<estado>/grpc-token` (permisos `0600`) |
+
+Configuración nueva en `config.json` (el agente Python la ignora): `grpc_port` (0 = desactivado) y
+`allowed_origins`. **Antes de producción** hay que poner en `allowed_origins` los orígenes del SGD.
+
 ### Fase 2 — Certificados y DNIe (2–3 semanas)
 
 - `CertificateStore` + `Signer` para Windows (CNG y CAPI), macOS (Keychain), PKCS#11 y DNIe
@@ -240,9 +269,12 @@ Es más que la estimación inicial porque incluye gRPC, el modo servidor separad
 ### 4.5 Red
 
 - Redes institucionales con proxy y bloqueo de dominios (la TSL de INDECOPI ya sufre esto).
-  `reqwest` no usa el proxy del sistema de Windows por defecto: resolverlo explícitamente.
-- Raíces TLS: usar el almacén del SO (`rustls-platform-verifier`) para tolerar proxies con
-  inspección TLS; hoy se usa `certifi`.
+  `reqwest` lee el proxy del sistema (registro de Windows, System Configuration de macOS) con la
+  feature `system-proxy`, que está activada (corrección hecha en la fase 1; la versión anterior de
+  este plan decía lo contrario).
+- Raíces TLS: almacén del SO **y** raíces de Mozilla (`rustls-tls-native-roots` +
+  `rustls-tls`), equivalente a `certifi` + `load_default_certs()`. Si hay proxies con
+  inspección TLS cuya CA solo está en el almacén del SO, ya queda cubierto.
 - Timeouts cortos y _fail-open_ donde hoy existe (TSL), con logs claros.
 
 ### 4.6 Arquitectura

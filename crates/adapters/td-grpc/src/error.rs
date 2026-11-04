@@ -1,0 +1,15 @@
+use td_domain::DomainError;
+use tonic::Status;
+
+/// Traduce errores de dominio a códigos gRPC.
+pub fn to_status(e: DomainError) -> Status {
+    let msg = e.to_string();
+    match e {
+        DomainError::InvalidParams(_) => Status::invalid_argument(msg),
+        DomainError::NotFound(_) => Status::not_found(msg),
+        DomainError::CanRequired | DomainError::InvalidPin(_) => Status::failed_precondition(msg),
+        DomainError::UnsupportedDocument(_) => Status::invalid_argument(msg),
+        DomainError::Unavailable(_) => Status::unavailable(msg),
+        DomainError::Internal(_) => Status::internal(msg),
+    }
+}

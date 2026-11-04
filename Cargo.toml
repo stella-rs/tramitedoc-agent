@@ -16,7 +16,24 @@ publish = false
 # Núcleo
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# Runtime e infraestructura
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "fs", "time", "process", "signal", "sync", "io-util"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+tokio-tungstenite = "0.29"
+tokio-stream = { version = "0.1", features = ["net"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "rustls-tls-native-roots", "http2", "charset", "system-proxy"] }
+url = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+mac_address = "1"
+getrandom = "0.3"
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_System_RemoteDesktop", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+tempfile = "3"
 
 # gRPC
 prost = "0.14"
@@ -25,6 +42,8 @@ tonic = "0.14"
 tonic-prost = "0.14"
 tonic-prost-build = "0.14"
 protoc-bin-vendored = "3"
+tonic-health = "0.14"
+tonic-reflection = "0.14"
 
 # Crates internos
 td-domain = { path = "crates/td-domain" }
@@ -33,6 +52,10 @@ td-pades = { path = "crates/td-pades" }
 td-stamp = { path = "crates/td-stamp" }
 td-x509 = { path = "crates/td-x509" }
 td-proto = { path = "crates/td-proto" }
+td-ws = { path = "crates/adapters/td-ws" }
+td-grpc = { path = "crates/adapters/td-grpc" }
+td-net = { path = "crates/adapters/td-net" }
+td-os = { path = "crates/adapters/td-os" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

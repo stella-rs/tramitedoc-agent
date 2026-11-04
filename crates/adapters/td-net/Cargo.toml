@@ -1,6 +1,6 @@
 [package]
 name = "td-net"
-description = "Outbound: TSA, OCSP, CRL, AIA, TSL y descargas"
+description = "Outbound: descargas http(s); luego TSA, OCSP, CRL, AIA y TSL"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,12 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+reqwest.workspace = true
+url.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
 
 [lints]
 workspace = true

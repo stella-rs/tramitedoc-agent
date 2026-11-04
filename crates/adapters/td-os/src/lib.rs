@@ -1,3 +1,17 @@
-//! Outbound: abrir archivos y carpetas, LibreOffice, sesión de Windows.
-//!
-//! Esqueleto de la fase 0; se implementa según `docs/plan-migracion-rust.md`.
+//! Adaptadores de salida hacia el sistema operativo.
+
+pub mod clock;
+pub mod convert;
+pub mod files;
+pub mod launcher;
+pub mod machine;
+pub mod platform;
+pub mod sign_apps;
+pub mod windows;
+
+pub use clock::SystemClock;
+pub use convert::OfficeConverter;
+pub use files::LocalFileStore;
+pub use launcher::SystemLauncher;
+pub use machine::SystemMachineInfo;
+pub use sign_apps::SignAppScanner;
