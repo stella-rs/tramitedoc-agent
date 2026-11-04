@@ -70,7 +70,7 @@ async fn save_then_read_document() {
         .into_inner();
     assert_eq!(
         saved.path,
-        agent.docs.join("TEMP/g.pdf").display().to_string()
+        agent.docs.join("TEMP").join("g.pdf").display().to_string()
     );
     assert_eq!(agent.opened.lock().unwrap().len(), 1);
 
