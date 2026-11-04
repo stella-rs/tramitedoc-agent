@@ -1,0 +1,26 @@
+{
+  "name": "sign_document-utf8",
+  "description": "Texto con tildes y ñ en el sello",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/a4-utf8.pdf",
+    "filename": "utf8.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Jefa de Área de Señalización",
+    "ruc": "20123456789",
+    "motivo": "Doy conformidad — revisión técnica",
+    "lugar": "Ayacucho, Peru"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/utf8[F].pdf",
+    "filename": "utf8[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:29610>",
+    "size": 29610,
+    "pages_stamped": 1
+  }
+}

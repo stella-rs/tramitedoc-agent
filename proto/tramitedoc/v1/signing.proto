@@ -1,0 +1,137 @@
+syntax = "proto3";
+
+package tramitedoc.v1;
+
+import "tramitedoc/v1/common.proto";
+
+// Firma PAdES de documentos PDF.
+service SigningService {
+  // Firma un documento. Una misma petición puede producir varias firmas
+  // (una por página seleccionada), igual que la versión actual.
+  rpc SignDocument(SignDocumentRequest) returns (SignDocumentResponse);
+}
+
+// Con qué se firma.
+message SignerRef {
+  oneof signer {
+    // Certificado del equipo (`CertificateService.ListCertificates`). Solo escritorio.
+    CertificateSigner certificate = 1;
+    // Archivo PKCS#12 (.pfx / .p12).
+    Pkcs12Signer pkcs12 = 2;
+  }
+}
+
+message CertificateSigner {
+  string certificate_id = 1;
+  // PIN del token o tarjeta. Nunca se registra en logs.
+  string pin = 2;
+}
+
+message Pkcs12Signer {
+  oneof source {
+    string url = 1;
+    bytes content = 2;
+  }
+  string password = 3;
+}
+
+enum PageMode {
+  PAGE_MODE_UNSPECIFIED = 0; // equivale a ALL
+  PAGE_MODE_ALL = 1;
+  PAGE_MODE_FIRST = 2;
+  PAGE_MODE_LAST = 3;
+  PAGE_MODE_LIST = 4;
+}
+
+message PageSelection {
+  PageMode mode = 1;
+  // Números de página (base 1) cuando `mode` es PAGE_MODE_LIST.
+  repeated uint32 pages = 2;
+}
+
+// Posición del sello como fracción del ancho/alto de la página (0.0–1.0),
+// medida desde la esquina superior izquierda. Ausente = posición por defecto.
+message StampPosition {
+  double x = 1;
+  double y = 2;
+}
+
+message Logo {
+  oneof source {
+    string url = 1;
+    bytes content = 2;
+    // Ruta local (solo escritorio).
+    string local_path = 3;
+  }
+}
+
+// Firma estándar: logo + nombre, cargo y fecha. Campo PDF `FirmaDigitalN`.
+message StandardAppearance {
+  StampPosition position = 1;
+  PageSelection pages = 2;
+}
+
+// Visto bueno: sello vertical a la izquierda, apilable. Campo PDF `VistoDigitalN`.
+message VistoBuenoAppearance {
+  StampPosition position = 1;
+  PageSelection pages = 2;
+  // Posición (base 1) del revisor en la lista de V°B°: slot fijo del sello.
+  // 0 = se apila sobre el visto bueno más alto existente.
+  uint32 order = 3;
+}
+
+// Numerador: solo `document_name` + `place_and_date`, sin logo ni bloque de
+// firma. Campo PDF `NumeracionDigitalN`.
+message NumeradorAppearance {
+  StampPosition position = 1;
+  string document_name = 2;
+  string place_and_date = 3;
+}
+
+// Membrete: banda de ancho completo en la primera página con el bloque de
+// firma a la derecha y los datos del documento a la izquierda.
+message MembreteAppearance {
+  string document_name = 1;
+  string place_and_date = 2;
+}
+
+message SignDocumentRequest {
+  DocumentSource document = 1;
+  SignerRef signer = 2;
+
+  oneof appearance {
+    StandardAppearance standard = 3;
+    VistoBuenoAppearance visto_bueno = 4;
+    NumeradorAppearance numerador = 5;
+    MembreteAppearance membrete = 6;
+  }
+
+  // Datos visibles en el sello.
+  string position_title = 7; // cargo
+  string ruc = 8;
+  string reason = 9;         // motivo; vacío = "Firma Digital"
+  string place = 10;         // lugar; vacío = valor por defecto del servidor
+  Logo logo = 11;
+
+  // TSA RFC 3161 para PAdES-B-T/B-LT. Vacío = la configurada en el servidor.
+  string tsa_url = 12;
+
+  // Cliente que solicita la firma; va en la "Ubicación" PAdES para trazabilidad.
+  string client_name = 13;
+  string client_version = 14;
+}
+
+enum PadesLevel {
+  PADES_LEVEL_UNSPECIFIED = 0;
+  PADES_LEVEL_B_B = 1;
+  PADES_LEVEL_B_T = 2;
+  PADES_LEVEL_B_LT = 3;
+}
+
+message SignDocumentResponse {
+  Document document = 1;
+  // Firmas agregadas (una por página firmada).
+  repeated string field_names = 2;
+  uint32 pages_stamped = 3;
+  PadesLevel level = 4;
+}

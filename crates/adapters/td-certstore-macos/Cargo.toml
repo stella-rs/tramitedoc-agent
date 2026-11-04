@@ -1,0 +1,14 @@
+[package]
+name = "td-certstore-macos"
+description = "Outbound: Keychain de macOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+td-domain.workspace = true
+
+[lints]
+workspace = true

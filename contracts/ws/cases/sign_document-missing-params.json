@@ -1,0 +1,12 @@
+{
+  "name": "sign_document-missing-params",
+  "description": "Sin url ni filename",
+  "request": {
+    "action": "sign_document"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "url (o local_path) y filename son requeridos"
+  }
+}

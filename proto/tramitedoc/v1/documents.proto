@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package tramitedoc.v1;
+
+import "google/protobuf/timestamp.proto";
+import "tramitedoc/v1/common.proto";
+
+// Lectura y validación de firmas en documentos PDF.
+service DocumentService {
+  rpc ListSignatures(ListSignaturesRequest) returns (ListSignaturesResponse);
+  rpc ValidateDocument(ValidateDocumentRequest) returns (ValidateDocumentResponse);
+}
+
+enum SignatureKind {
+  SIGNATURE_KIND_UNSPECIFIED = 0;
+  SIGNATURE_KIND_STANDARD = 1;
+  SIGNATURE_KIND_VISTO_BUENO = 2;
+  SIGNATURE_KIND_NUMERADOR = 3;
+}
+
+message SignatureInfo {
+  string field_name = 1;
+  SignatureKind kind = 2;
+  // Nombre limpio del firmante (sin sufijos FIR/FAU del certificado).
+  string signer_name = 3;
+  string dni = 4;
+  string subject = 5;
+  string issuer = 6;
+  string serial_number = 7;
+  string location = 8;
+  string reason = 9;
+  // Fecha declarada por el firmante (/M). No es confiable sin sello de tiempo.
+  google.protobuf.Timestamp signing_time = 10;
+  // Página (base 1) y rectángulo del sello. Ausente en firmas invisibles.
+  uint32 page = 11;
+  Rect rect = 12;
+}
+
+message ListSignaturesRequest {
+  DocumentSource document = 1;
+}
+
+message ListSignaturesResponse {
+  repeated SignatureInfo signatures = 1;
+}
+
+enum Coverage {
+  COVERAGE_UNSPECIFIED = 0;
+  // La firma cubre todo el archivo.
+  COVERAGE_ENTIRE_FILE = 1;
+  // Cubre su revisión completa; después solo hay actualizaciones incrementales.
+  COVERAGE_ENTIRE_REVISION = 2;
+  // Cubre solo una parte: el documento fue modificado de forma no permitida.
+  COVERAGE_PARTIAL = 3;
+}
+
+enum RevocationStatus {
+  REVOCATION_STATUS_UNSPECIFIED = 0;
+  REVOCATION_STATUS_GOOD = 1;
+  REVOCATION_STATUS_REVOKED = 2;
+  // No se pudo consultar OCSP/CRL.
+  REVOCATION_STATUS_UNKNOWN = 3;
+}
+
+message SignatureValidation {
+  SignatureInfo signature = 1;
+  // El digest del contenido firmado coincide: el documento no fue alterado.
+  bool intact = 2;
+  // La firma criptográfica es correcta para el certificado.
+  bool signature_valid = 3;
+  // Se construyó una cadena hasta una raíz de confianza.
+  bool trusted = 4;
+  // El emisor figura en la TSL de INDECOPI.
+  bool issuer_accredited = 5;
+  Coverage coverage = 6;
+  RevocationStatus revocation = 7;
+  // Sello de tiempo verificado, si existe.
+  google.protobuf.Timestamp timestamp = 8;
+  // La firma incluye información de validación a largo plazo (DSS).
+  bool has_ltv = 9;
+  // Resumen: intact && signature_valid && coverage != PARTIAL && revocation != REVOKED.
+  // `trusted` se informa aparte para que cada cliente decida su política.
+  bool valid = 10;
+  // Motivos legibles cuando `valid` es falso o hay advertencias.
+  repeated string problems = 11;
+}
+
+message ValidateDocumentRequest {
+  DocumentSource document = 1;
+}
+
+message ValidateDocumentResponse {
+  // Todas las firmas son válidas (`SignatureValidation.valid`). Falso si no hay firmas.
+  bool valid = 1;
+  repeated SignatureValidation signatures = 2;
+}

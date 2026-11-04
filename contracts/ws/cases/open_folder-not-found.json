@@ -1,0 +1,13 @@
+{
+  "name": "open_folder-not-found",
+  "description": "Carpeta inexistente",
+  "request": {
+    "action": "open_folder",
+    "subfolder": "NOPE"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "La carpeta no existe: 'NOPE'"
+  }
+}

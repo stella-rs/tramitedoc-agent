@@ -1,0 +1,20 @@
+{
+  "name": "list_sign_apps",
+  "description": "Apps de firma instaladas (stub)",
+  "request": {
+    "action": "list_sign_apps"
+  },
+  "response": {
+    "status": "success",
+    "action": "list_sign_apps",
+    "sign_apps": [
+      {
+        "id": "refirma",
+        "name": "ReFirma PDF",
+        "path": "C:\\Program Files\\ReFirma\\ReFirma.exe",
+        "version": "<VERSION>",
+        "is_default": true
+      }
+    ]
+  }
+}

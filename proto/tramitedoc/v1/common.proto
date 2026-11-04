@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package tramitedoc.v1;
+
+// Tipos compartidos por los servicios de tramitedoc.
+
+// Origen de un documento. En el servidor solo se aceptan `content` y `url`;
+// `local_path` y `stored` existen únicamente en el agente de escritorio.
+message DocumentSource {
+  oneof source {
+    // Contenido del PDF. El límite de tamaño lo define el servidor
+    // (por defecto 32 MiB, configurable).
+    bytes content = 1;
+    // URL http(s) desde la que el agente descarga el documento.
+    string url = 2;
+    // Ruta absoluta en el equipo del usuario (solo agente de escritorio).
+    string local_path = 3;
+    // Archivo dentro de `documents_path` (solo agente de escritorio).
+    StoredFile stored = 4;
+  }
+  // Nombre lógico del archivo (se usa para nombrar la salida, p. ej. `doc[F].pdf`).
+  string filename = 5;
+}
+
+// Archivo dentro de la carpeta de documentos del agente.
+message StoredFile {
+  // Subcarpeta relativa a `documents_path` (p. ej. "2026" o "TEMP").
+  // No puede contener `..` ni ser absoluta.
+  string subfolder = 1;
+  string filename = 2;
+}
+
+// Documento resultante de una operación.
+message Document {
+  string filename = 1;
+  bytes content = 2;
+  // Ruta donde el agente de escritorio guardó el archivo. Vacío en el servidor.
+  string path = 3;
+}
+
+// Rectángulo en puntos PDF: esquina inferior izquierda y superior derecha.
+message Rect {
+  double llx = 1;
+  double lly = 2;
+  double urx = 3;
+  double ury = 4;
+}

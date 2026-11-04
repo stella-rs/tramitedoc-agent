@@ -1,0 +1,26 @@
+{
+  "name": "sign_document-a4-default",
+  "description": "A4 1 página, page_mode por defecto (all)",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "a4-default.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/a4-default[F].pdf",
+    "filename": "a4-default[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:29608>",
+    "size": 29608,
+    "pages_stamped": 1
+  }
+}

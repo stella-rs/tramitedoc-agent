@@ -1,0 +1,19 @@
+{
+  "name": "open_folder",
+  "description": "Abrir carpeta del año",
+  "request": {
+    "action": "open_folder",
+    "subfolder": "2020"
+  },
+  "response": {
+    "status": "success",
+    "action": "open_folder",
+    "path": "<DOCS>/2020",
+    "message": "Carpeta abierta correctamente"
+  },
+  "side_effects": {
+    "opened": [
+      "<DOCS>/2020"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "read_file-not-found",
+  "description": "Archivo inexistente",
+  "request": {
+    "action": "read_file",
+    "filename": "no-existe.pdf",
+    "subfolder": "2020"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "Archivo no encontrado: <DOCS>/2020/no-existe.pdf"
+  }
+}

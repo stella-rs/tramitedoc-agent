@@ -1,0 +1,14 @@
+{
+  "name": "convert_to_pdf-no-fallback",
+  "description": "Sin conversor ni PDF previo",
+  "request": {
+    "action": "convert_to_pdf",
+    "filename": "solo.docx",
+    "subfolder": "2020"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "No se encontró software de conversión (Word/LibreOffice) ni un archivo PDF previo llamado 'solo.pdf'. Por favor, guarda el documento como PDF manualmente antes de cargar."
+  }
+}

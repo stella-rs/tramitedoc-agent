@@ -1,0 +1,13 @@
+{
+  "name": "list_certificates-can-required",
+  "description": "DNIe v3 sin CAN válido",
+  "request": {
+    "action": "list_certificates",
+    "can": "000000"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "CAN_REQUIRED"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "sign_document-tsa",
+  "description": "PAdES-B-T con sello de tiempo",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "tsa.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru",
+    "tsa_url": "http://timestamp.digicert.com"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "The signer's certificate could not be validated"
+  }
+}

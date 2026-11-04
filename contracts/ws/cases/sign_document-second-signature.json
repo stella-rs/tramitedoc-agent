@@ -1,0 +1,26 @@
+{
+  "name": "sign_document-second-signature",
+  "description": "Segunda firma sobre un PDF ya firmado (local_path)",
+  "request": {
+    "action": "sign_document",
+    "filename": "a4-second.pdf",
+    "pfx_url": "<HTTP>/fau.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru",
+    "local_path": "<DOCS>/TEMP/a4-default[F].pdf"
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/a4-second[F].pdf",
+    "filename": "a4-second[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:58302>",
+    "size": 58302,
+    "pages_stamped": 1
+  }
+}

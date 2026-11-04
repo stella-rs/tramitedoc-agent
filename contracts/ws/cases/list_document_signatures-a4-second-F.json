@@ -1,0 +1,58 @@
+{
+  "name": "list_document_signatures-a4-second-F",
+  "description": "Firmas de a4-second[F].pdf",
+  "request": {
+    "action": "list_document_signatures",
+    "filename": "a4-second[F].pdf",
+    "subfolder": "TEMP"
+  },
+  "response": {
+    "status": "success",
+    "action": "list_document_signatures",
+    "signatures": [
+      {
+        "field_name": "FirmaDigital1",
+        "name": "PRUEBA PEREZ JUAN CARLOS",
+        "dni": "12345678",
+        "subject": "Common Name: PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard, Given Name: JUAN CARLOS, Surname: PRUEBA PEREZ, Serial Number: PNOPE-12345678, Country: PE",
+        "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+        "serial": "4097",
+        "location": "Firma GRA 1.1.8, PKCS12, macOS, tester, 10.0.0.10, td-capture | SGD Web",
+        "reason": "Soy el autor del documento",
+        "date": "<PDF_DATE>",
+        "rect": [
+          446.25,
+          785.16,
+          588.75,
+          825.16
+        ],
+        "is_visto_bueno": false,
+        "valid": true,
+        "width_pt": 142.5,
+        "height_pt": 40.0
+      },
+      {
+        "field_name": "FirmaDigital2",
+        "name": "TESTER QUISPE MARIA",
+        "dni": "87654321",
+        "subject": "Common Name: TESTER QUISPE MARIA FAU 20123456789 soft, Serial Number: PNOPE-87654321, Organizational Unit: 20123456789, Organization: ENTIDAD DE PRUEBA, Country: PE",
+        "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+        "serial": "4098",
+        "location": "Firma GRA 1.1.8, PKCS12, macOS, tester, 10.0.0.10, td-capture | SGD Web",
+        "reason": "Soy el autor del documento",
+        "date": "<PDF_DATE>",
+        "rect": [
+          446.25,
+          785.16,
+          585.45,
+          825.16
+        ],
+        "is_visto_bueno": false,
+        "valid": true,
+        "width_pt": 139.2,
+        "height_pt": 40.0
+      }
+    ],
+    "count": 2
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "list_certificates",
+  "description": "Listar certificados",
+  "request": {
+    "action": "list_certificates",
+    "can": ""
+  },
+  "response": {
+    "status": "success",
+    "action": "list_certificates",
+    "certificates": [
+      {
+        "id": "PNOPE-12345678",
+        "subject": "CN=PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard,2.5.4.42=JUAN CARLOS,2.5.4.4=PRUEBA PEREZ,2.5.4.5=PNOPE-12345678,C=PE",
+        "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+        "serial_number": "4097",
+        "not_before": "2026-01-01 00:00:00+00:00",
+        "not_after": "2036-01-01 00:00:00+00:00",
+        "common_name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+        "is_valid": true,
+        "source": "dnie",
+        "dni": "12345678"
+      }
+    ],
+    "count": 1
+  }
+}

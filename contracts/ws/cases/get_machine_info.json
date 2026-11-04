@@ -1,0 +1,21 @@
+{
+  "name": "get_machine_info",
+  "description": "Información del equipo (no documentado en api-websocket.md)",
+  "request": {
+    "action": "get_machine_info"
+  },
+  "response": {
+    "status": "success",
+    "action": "get_machine_info",
+    "hostname": "<HOSTNAME>",
+    "username": "<USERNAME>",
+    "ip_address": "<IP_ADDRESS>",
+    "mac_address": "<MAC_ADDRESS>",
+    "platform": "<PLATFORM>",
+    "platform_release": "<PLATFORM_RELEASE>",
+    "platform_version": "<PLATFORM_VERSION>",
+    "architecture": "<ARCHITECTURE>",
+    "agent_version": "<VERSION>",
+    "websocket_port": 8765
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "sign_document-3p-list",
+  "description": "3 páginas, lista [1, 3]",
+  "request": {
+    "action": "sign_document",
+    "url": "<HTTP>/source/a4-3p.pdf",
+    "filename": "3p-list.pdf",
+    "pfx_url": "<HTTP>/fir.pfx",
+    "pfx_password": "prueba123",
+    "logo_url": "<HTTP>/assets/logo.png",
+    "cargo": "Especialista de Pruebas",
+    "ruc": "20123456789",
+    "motivo": "Soy el autor del documento",
+    "lugar": "Ayacucho, Peru",
+    "page_mode": "list",
+    "pages": [
+      1,
+      3
+    ]
+  },
+  "response": {
+    "status": "success",
+    "action": "sign_document",
+    "path": "<DOCS>/TEMP/3p-list[F].pdf",
+    "filename": "3p-list[F].pdf",
+    "message": "Documento firmado correctamente",
+    "data": "<base64:59128>",
+    "size": 59128,
+    "pages_stamped": 2
+  }
+}

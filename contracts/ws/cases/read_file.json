@@ -1,0 +1,16 @@
+{
+  "name": "read_file",
+  "description": "Leer archivo por subfolder",
+  "request": {
+    "action": "read_file",
+    "filename": "b64.pdf",
+    "subfolder": "2020"
+  },
+  "response": {
+    "status": "success",
+    "action": "read_file",
+    "filename": "b64.pdf",
+    "data": "<base64:758>",
+    "size": 758
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "download_to_temp",
+  "description": "Descargar a TEMP",
+  "request": {
+    "action": "download_to_temp",
+    "url": "<HTTP>/source/a4-1p.pdf",
+    "filename": "descarga.pdf"
+  },
+  "response": {
+    "status": "success",
+    "action": "download_to_temp",
+    "path": "<DOCS>/TEMP/descarga.pdf",
+    "filename": "descarga.pdf"
+  }
+}

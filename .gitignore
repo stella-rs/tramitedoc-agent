@@ -49,3 +49,6 @@ temp/
 certs/
 *.pfx
 *.cer
+
+# Rust
+/target/

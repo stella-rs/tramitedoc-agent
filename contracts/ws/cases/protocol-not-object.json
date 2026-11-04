@@ -1,0 +1,10 @@
+{
+  "name": "protocol-not-object",
+  "description": "JSON válido que no es objeto",
+  "request": "[1, 2, 3]",
+  "response": {
+    "status": "error",
+    "error": "invalid_json",
+    "message": "Expected JSON object"
+  }
+}
