@@ -1,0 +1,406 @@
+<title>Exclusiones Tramitedoc</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #f4f5f1;
+    --surface: #ffffff;
+    --surface-2: #eef0ea;
+    --border: #d9dcd3;
+    --text: #1f2623;
+    --text-muted: #5b655f;
+    --accent: #1d6f5c;
+    --accent-soft: #e4f2ee;
+    --accent-strong: #14453a;
+    --warn: #a8531c;
+    --warn-soft: #fbeee2;
+    --warn-border: #ecd2b8;
+    --code-bg: #eef0ea;
+    --shadow: 0 1px 2px rgba(31, 38, 35, 0.06), 0 8px 24px rgba(31, 38, 35, 0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141a17;
+      --surface: #1b2320;
+      --surface-2: #212a26;
+      --border: #303b35;
+      --text: #e7ece8;
+      --text-muted: #99a49d;
+      --accent: #52d3b0;
+      --accent-soft: #1a3630;
+      --accent-strong: #8ce9cd;
+      --warn: #e2984f;
+      --warn-soft: #382512;
+      --warn-border: #4d3620;
+      --code-bg: #10201b;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.25);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #141a17;
+    --surface: #1b2320;
+    --surface-2: #212a26;
+    --border: #303b35;
+    --text: #e7ece8;
+    --text-muted: #99a49d;
+    --accent: #52d3b0;
+    --accent-soft: #1a3630;
+    --accent-strong: #8ce9cd;
+    --warn: #e2984f;
+    --warn-soft: #382512;
+    --warn-border: #4d3620;
+    --code-bg: #10201b;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.25);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    padding: 0 20px;
+    padding-block: 48px 80px;
+    line-height: 1.55;
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  header.hero {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    margin: 0;
+    text-wrap: balance;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .lede {
+    color: var(--text-muted);
+    font-size: 1.02rem;
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  .lede strong { color: var(--text); font-weight: 600; }
+
+  /* Quick reference paths */
+  .paths {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .paths h2 {
+    margin: 0 0 2px 0;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .path-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .path-row .label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    min-width: 15ch;
+  }
+
+  .path-row code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--text);
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .copy-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { border-color: var(--accent); }
+  .copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* AV sections */
+  .av-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .av-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .av-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .av-badge svg { width: 18px; height: 18px; }
+
+  .av-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .av-header .av-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  ol.steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  ol.steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 14px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+  }
+  ol.steps li:first-child { border-top: none; }
+
+  ol.steps li::before {
+    content: counter(step);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  ol.steps li .step-text { padding-top: 2px; }
+  ol.steps li .step-text code {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.88em;
+  }
+
+  .note {
+    display: flex;
+    gap: 10px;
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+  .note svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--warn); margin-top: 1px; }
+  .note strong { color: var(--warn); }
+
+  .defender-note {
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  .defender-note strong { color: var(--text); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  footer a { color: var(--accent); }
+
+  @media (max-width: 480px) {
+    .path-row { flex-direction: column; align-items: stretch; }
+    .path-row .label { min-width: 0; }
+    ol.steps li { grid-template-columns: 26px 1fr; }
+  }
+</style>
+
+<div class="page">
+
+  <header class="hero">
+    <span class="eyebrow">OTIC · Gobierno Regional de Ayacucho</span>
+    <h1>Exclusiones de antivirus para Tramitedoc Agent</h1>
+    <p class="lede">Cuando el antivirus de una PC bloquea la firma o el guardado de documentos, casi siempre es porque no reconoce estas dos rutas. Agrégalas como excepción en el antivirus que tenga instalado esa máquina — con eso alcanza en la mayoría de los casos.</p>
+  </header>
+
+  <section class="paths">
+    <h2>Las dos rutas a excluir</h2>
+    <div class="path-row">
+      <span class="label">Carpeta del agente</span>
+      <code id="path1">C:\Tramitedoc</code>
+      <button class="copy-btn" data-target="path1">Copiar</button>
+    </div>
+    <div class="path-row">
+      <span class="label">Documentos del usuario</span>
+      <code id="path2">C:\Users\&lt;usuario&gt;\Documents\TDOCUMENTOS</code>
+      <button class="copy-btn" data-target="path2">Copiar</button>
+    </div>
+  </section>
+
+  <!-- ESET -->
+  <section class="av-section">
+    <div class="av-header">
+      <span class="av-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+      </span>
+      <div>
+        <h2>ESET NOD32 / ESET Internet Security</h2>
+        <div class="av-sub">Configuración avanzada (F5) → Motor de detección → Exclusiones</div>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span></span><div class="step-text">Abre ESET → ícono de engranaje → <code>Configuración avanzada</code> (o presiona F5).</div></li>
+      <li><span></span><div class="step-text"><code>Motor de detección</code> → <code>Exclusiones</code> → en "Exclusiones de detección", clic en <code>Editar</code>.</div></li>
+      <li><span></span><div class="step-text">Clic en <code>Agregar</code>, pega la primera ruta y marca <code>Todas las amenazas</code>. Repite con la segunda ruta.</div></li>
+      <li><span></span><div class="step-text">Guarda con <code>Aceptar</code> en cada ventana hasta cerrar la Configuración avanzada.</div></li>
+    </ol>
+    <div class="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span>Si el bloqueo sigue apareciendo con la excepción ya puesta, es el <strong>HIPS</strong> (no el antivirus) el que interfiere: <code>Motor de detección</code> → <code>Sistema de prevención de intrusiones del host (HIPS)</code> → <code>Reglas</code> → agrega una regla que permita a la ruta del agente el acceso a archivos.</span>
+    </div>
+  </section>
+
+  <!-- Comodo -->
+  <section class="av-section">
+    <div class="av-header">
+      <span class="av-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+      </span>
+      <div>
+        <h2>Comodo Antivirus / Internet Security</h2>
+        <div class="av-sub">Containment automático + Exclusiones de Antivirus</div>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span></span><div class="step-text">Clic derecho en el ícono de Comodo (bandeja del sistema) → abre la ventana principal.</div></li>
+      <li><span></span><div class="step-text"><code>Configuración avanzada</code> → <code>Configuración de Containment</code> → <code>Reglas de containment automático</code> → <code>Agregar</code>.</div></li>
+      <li><span></span><div class="step-text">Acción: <code>Ignorar</code>. En "Aplicar a": <code>Rutas de archivos</code> → selecciona las dos carpetas (o el instalador/ejecutable puntual).</div></li>
+      <li><span></span><div class="step-text"><code>Antivirus</code> → <code>Exclusiones</code> → agrega las mismas dos rutas en "Rutas excluidas" para que tampoco las escanee en tiempo real.</div></li>
+    </ol>
+    <div class="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span>Si sigue bloqueado, agrega también el <code>tramitedoc-agent.exe</code> a <code>Archivos de confianza</code> (lista de archivos → Archivos de confianza → Agregar → Examinar archivos). Los nombres exactos de menú varían un poco entre versiones de Comodo, pero estas tres secciones (Containment, Exclusiones, Archivos de confianza) están presentes en todas.</span>
+    </div>
+  </section>
+
+  <!-- Windows Defender -->
+  <section class="av-section">
+    <div class="av-header">
+      <span class="av-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+      </span>
+      <div>
+        <h2>Windows Defender</h2>
+        <div class="av-sub">Referencia manual — el instalador ya lo hace automáticamente</div>
+      </div>
+    </div>
+    <div class="defender-note">
+      El instalador de Tramitedoc Agent ya agrega estas exclusiones solo, sin pedirle nada al usuario. Esta sección es solo para <strong>verificar a mano</strong> si algo falló: Seguridad de Windows → Protección antivirus y contra amenazas → <strong>Administrar la configuración</strong> → Exclusiones → Agregar o quitar exclusiones. Y para Acceso controlado a la carpeta: la misma pantalla → <strong>Administrar la protección contra ransomware</strong> → Permitir una aplicación a través de Acceso controlado a la carpeta.
+    </div>
+  </section>
+
+  <footer>
+    <span><strong>Si ninguna excepción manual funciona:</strong> es probable que esa máquina esté controlada por una consola central (ESET PROTECT, Kaspersky Security Center, etc.). En ese caso, el área de TI de esa institución tiene que agregar la excepción desde su consola — se aplica a todas sus PCs de una vez, en vez de repetir esto máquina por máquina.</span>
+    <span>Contacto: <a href="mailto:otic@regionayacucho.gob.pe">otic@regionayacucho.gob.pe</a></span>
+  </footer>
+
+</div>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.dataset.target);
+      var text = target.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copiado';
+        setTimeout(function () { btn.textContent = original; }, 1400);
+      };
+      try {
+        navigator.clipboard.writeText(text).then(done).catch(function () {});
+      } catch (e) {}
+    });
+  });
+</script>

@@ -1,0 +1,26 @@
+info:
+  name: sign oficial
+  type: websocket
+  seq: 9
+
+websocket:
+  url: ws://localhost:8765
+  message:
+    type: json
+    data: |-
+      {                          
+          "action": "sign_membrete_document",                             
+          "url": "https://files-demo.regionayacucho.gob.pe/public/files/zAFPEYTNtDGkAa2LvOxE3xzRub-9jJfnwaCF555OFkM",                      
+          "filename": "sign-first[VB][VB][VB].pdf",                                
+          "certificate_id": "70207697-native",                           
+          "pin": "769770",                            
+          "cargo": "Director Regional",                             
+          "motivo": "Firma Digital",                                 
+          "lugar_y_fecha": "Ayacucho, 05 de Mayo del 2026",                            
+          "nombre_doc": "CARTA N° 000078-2025-GRA/GG-ORADM"                             
+        }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

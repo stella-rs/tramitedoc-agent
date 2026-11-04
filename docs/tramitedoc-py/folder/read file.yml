@@ -1,0 +1,20 @@
+info:
+  name: read file
+  type: websocket
+  seq: 4
+
+websocket:
+  url: ws://localhost:8765
+  message:
+    type: json
+    data: |-
+      {
+        "action": "read_file",
+        "filename": "INFORME-R103-2025-GG-OTIC-MFRG[F].pdf",
+        "subfolder": "TEMP"
+      }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

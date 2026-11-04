@@ -1,0 +1,15 @@
+info:
+  name: certificate detail
+  type: websocket
+  seq: 2
+
+websocket:
+  url: ws://localhost:8765
+  message:
+    type: json
+    data: '{ "action": "certificate_details", "certificate_id": "28269279-57d9b81c15ed2fa0e46" }'
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

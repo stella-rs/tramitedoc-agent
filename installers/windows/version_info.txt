@@ -1,0 +1,37 @@
+# UTF-8
+#
+# Metadatos de version de Windows (VERSIONINFO) para tramitedoc-agent.exe.
+# PLACEHOLDER_VERSION y PLACEHOLDER_VERSION_TUPLE se sustituyen en build time
+# (target `build` del Makefile) con la version real de project.yml.
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(PLACEHOLDER_VERSION_TUPLE),
+    prodvers=(PLACEHOLDER_VERSION_TUPLE),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo(
+      [
+        StringTable(
+          u'040904B0',
+          [
+            StringStruct(u'CompanyName', u'Gobierno Regional de Ayacucho - OTIC'),
+            StringStruct(u'FileDescription', u'Tramitedoc Agent - agente de firma digital de documentos'),
+            StringStruct(u'FileVersion', u'PLACEHOLDER_VERSION'),
+            StringStruct(u'InternalName', u'tramitedoc-agent'),
+            StringStruct(u'LegalCopyright', u'Gobierno Regional de Ayacucho - OTIC'),
+            StringStruct(u'OriginalFilename', u'tramitedoc-agent.exe'),
+            StringStruct(u'ProductName', u'Tramitedoc Agent'),
+            StringStruct(u'ProductVersion', u'PLACEHOLDER_VERSION'),
+          ]
+        )
+      ]
+    ),
+    VarFileInfo([VarStruct(u'Translation', [1033, 1200])])
+  ]
+)

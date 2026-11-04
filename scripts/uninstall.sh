@@ -1,0 +1,29 @@
+#!/bin/bash
+# uninstall.sh
+
+PLIST_PATH="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
+BINARY_DEST="/usr/local/bin/tramitedoc-agent"
+
+echo "Detecting OS..."
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+
+if [ "$OS" = "darwin" ]; then
+    echo "Stopping macOS service..."
+    launchctl unload "$PLIST_PATH" 2>/dev/null || true
+    rm -f "$PLIST_PATH"
+else
+    echo "Stopping Linux service..."
+    systemctl --user stop tramitedoc.service 2>/dev/null || true
+    systemctl --user disable tramitedoc.service 2>/dev/null || true
+    rm -f "$HOME/.config/systemd/user/tramitedoc.service"
+    systemctl --user daemon-reload
+fi
+
+echo "Removing binary..."
+sudo rm -f "$BINARY_DEST"
+
+echo "Killing remaining processes..."
+sudo pkill -f tramitedoc-agent 2>/dev/null || true
+
+echo "✓ Uninstall complete."
+echo "Note: Configuration folders in Application Support or .config were not removed."

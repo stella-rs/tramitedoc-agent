@@ -1,0 +1,35 @@
+info:
+  name: sign first page pfx
+  type: websocket
+  seq: 10
+
+websocket:
+  url: ws://localhost:8765
+  message:
+    type: json
+    data: |-
+      {
+          "action": "sign_document",
+          "url": "https://files-demo.regionayacucho.gob.pe/public/files/2_QnGt1ZaQhFVTQvE62BDUttvvUvGYGmS6YfssPHjII",
+          "filename": "sign-first-doc-pfx-2.pdf",
+          "subfolder": "TEMP",
+          "certificate_id": "",
+          "pin": "",
+          "pfx_url": "https://files-demo.regionayacucho.gob.pe/public/files/YYlWJUkl5L0ytqlp45ZQYPNWdlJxACz8AkyfawJB5R4",
+          "pfx_password": "Cert1221***",
+          "cargo": "Gerente General",
+          "ruc": "",
+          "motivo": "Aprobación",
+          "lugar": "Ayacucho Peru",
+          "logo_url": "",
+          "stamp_x": 0,
+          "stamp_y": 0,
+          "visto_bueno": false,
+          "page_mode": "first",
+          "pages": ""
+        }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

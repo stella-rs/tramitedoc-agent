@@ -1,0 +1,33 @@
+info:
+  name: sign all page VB
+  type: websocket
+  seq: 7
+
+websocket:
+  url: ws://localhost:8765
+  message:
+    type: json
+    data: |-
+      {
+        "action": "sign_document",
+        "url": "https://files-demo.regionayacucho.gob.pe/public/files/eeb4b332-228c-4d3e-b441-97fef13536bf",
+        "filename": "all-page-vb.pdf",
+        "subfolder": "TEMP",
+        "certificate_id": "70207697-native",
+        "pin": "769770",
+        "cargo": "Gerente General",
+        "ruc": "",
+        "motivo": "Aprobación",
+        "lugar": "Ayacucho Peru",
+        "logo_url": "",
+        "stamp_x": 0,
+        "stamp_y": 0,
+        "visto_bueno": true,
+        "page_mode": "all",
+        "pages": ""
+      }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

@@ -1,0 +1,61 @@
+services:
+
+  # ------------------------------------------------------------------
+  # Base de datos (desarrollo local)
+  # ------------------------------------------------------------------
+  tramitedoc-db:
+    image: postgres:16-alpine
+    container_name: tramitedoc-db
+    environment:
+      POSTGRES_DB:       tramitedoc
+      POSTGRES_USER:     tramitedoc
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tramitedoc_dev}
+    ports:
+      - "5434:5432"
+    volumes:
+      - tramitedoc_pgdata:/var/lib/postgresql/data
+      - ./src/tramitedoc_agent/db/migrations/001_initial.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tramitedoc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Builders de binarios Linux (solo con: docker compose --profile build up)
+  # ------------------------------------------------------------------
+  builder-linux-amd64:
+    profiles: [build]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.linux-amd64
+    container_name: tramitedoc-builder-linux-amd64
+    volumes:
+      - ./dist/release:/output
+    command: >
+      sh -c "cp /app/dist/tramitedoc-agent-linux-amd64 /output/ &&
+             chmod +x /output/tramitedoc-agent-linux-amd64 &&
+             echo '✅ Linux AMD64 binary copied to /output/'"
+    platform: linux/amd64
+
+  builder-linux-arm64:
+    profiles: [build]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.linux-arm64
+    container_name: tramitedoc-builder-linux-arm64
+    volumes:
+      - ./dist/release:/output
+    command: >
+      sh -c "cp /app/dist/tramitedoc-agent-linux-arm64 /output/ &&
+             chmod +x /output/tramitedoc-agent-linux-arm64 &&
+             echo '✅ Linux ARM64 binary copied to /output/'"
+    platform: linux/arm64
+
+volumes:
+  tramitedoc_pgdata:
+
+networks:
+  default:
+    name: tramitedoc-network

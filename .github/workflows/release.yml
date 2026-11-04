@@ -1,0 +1,171 @@
+name: Build and Release
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build for ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact_name: tramitedoc-agent.exe
+            setup_name: tramitedoc-agent-setup-windows.exe
+            platform: windows
+          - os: macos-latest
+            artifact_name: tramitedoc-agent
+            asset_name: tramitedoc-agent-darwin-arm64
+            platform: darwin_arm64
+          - os: [self-hosted, macOS, x64]
+            artifact_name: tramitedoc-agent
+            asset_name: tramitedoc-agent-darwin-amd64
+            platform: darwin_amd64
+          - os: ubuntu-latest
+            artifact_name: tramitedoc-agent
+            asset_name: tramitedoc-agent-linux-amd64
+            platform: linux_amd64
+          - os: ubuntu-24.04-arm
+            artifact_name: tramitedoc-agent
+            asset_name: tramitedoc-agent-linux-arm64
+            platform: linux_arm64
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+          Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.local\bin"
+
+      - name: Install uv
+        if: matrix.os != 'windows-latest'
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "latest"
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install system dependencies (Linux)
+        if: startsWith(matrix.os, 'ubuntu')
+        run: sudo apt-get install -y libpcsclite-dev swig
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Build with PyInstaller
+        shell: bash
+        run: |
+          NOCONSOLE=$([ "${{ matrix.os }}" == "windows-latest" ] && echo "--noconsole" || echo "")
+          PYTHONPATH=src uv run pyinstaller --noconfirm --onefile \
+            --name "tramitedoc-agent" \
+            --add-data "configs/assets$(if [ "${{ matrix.os }}" == "windows-latest" ]; then echo ';assets'; else echo ':assets'; fi)" \
+            --collect-submodules tramitedoc_agent \
+            $NOCONSOLE \
+            src/tramitedoc_agent/main.py
+
+      - name: Patch installer.iss
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          VERSION=$(grep '^version:' project.yml | awk '{print $2}' | tr -d '"')
+          sed -i "s/PLACEHOLDER_VERSION/$VERSION/" installers/windows/installer.iss
+
+      - name: Build Inno Setup Installer
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: iscc installers/windows/installer.iss
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: |
+            dist/${{ matrix.artifact_name }}
+            dist/release/${{ matrix.setup_name }}
+          if-no-files-found: ignore
+
+  publish-r2:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Install AWS CLI
+        run: |
+          curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
+          unzip -q awscliv2.zip
+          sudo ./aws/install --update
+
+      - name: Prepare and Upload to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          BUCKET=${{ vars.R2_BUCKET_NAME }}
+          ENDPOINT=${{ vars.R2_ENDPOINT_URL }}
+          PUBLIC_URL=${{ vars.R2_PUBLIC_URL }}
+          DATE=$(date +%Y-%m-%d)
+
+          # 1. Subir binarios a la carpeta de la versión
+          aws s3 cp artifacts/windows/tramitedoc-agent.exe s3://$BUCKET/v$VERSION/tramitedoc-agent.exe --endpoint-url $ENDPOINT
+          aws s3 cp artifacts/windows/release/tramitedoc-agent-setup-windows.exe s3://$BUCKET/v$VERSION/tramitedoc-agent-windows-setup.exe --endpoint-url $ENDPOINT
+          aws s3 cp artifacts/darwin_arm64/tramitedoc-agent s3://$BUCKET/v$VERSION/tramitedoc-agent-darwin-arm64 --endpoint-url $ENDPOINT
+          aws s3 cp artifacts/darwin_amd64/tramitedoc-agent s3://$BUCKET/v$VERSION/tramitedoc-agent-darwin-amd64 --endpoint-url $ENDPOINT
+          aws s3 cp artifacts/linux_amd64/tramitedoc-agent s3://$BUCKET/v$VERSION/tramitedoc-agent-linux-amd64 --endpoint-url $ENDPOINT
+          aws s3 cp artifacts/linux_arm64/tramitedoc-agent s3://$BUCKET/v$VERSION/tramitedoc-agent-linux-arm64 --endpoint-url $ENDPOINT
+
+          # 2. Generar y subir latest.json
+          cat > latest.json << EOF
+          {
+            "version": "$VERSION",
+            "release_date": "$DATE",
+            "downloads": {
+              "windows": "$PUBLIC_URL/v$VERSION/tramitedoc-agent-windows-setup.exe",
+              "linux_amd64": "$PUBLIC_URL/v$VERSION/tramitedoc-agent-linux-amd64",
+              "linux_arm64": "$PUBLIC_URL/v$VERSION/tramitedoc-agent-linux-arm64",
+              "darwin_amd64": "$PUBLIC_URL/v$VERSION/tramitedoc-agent-darwin-amd64",
+              "darwin_arm64": "$PUBLIC_URL/v$VERSION/tramitedoc-agent-darwin-arm64"
+            }
+          }
+          EOF
+          aws s3 cp latest.json s3://$BUCKET/latest.json --endpoint-url $ENDPOINT --cache-control "no-cache"
+
+          # 3. Subir scripts de instalación al root
+          aws s3 cp scripts/install.sh s3://$BUCKET/install.sh --endpoint-url $ENDPOINT --cache-control "no-cache"
+          aws s3 cp scripts/uninstall.sh s3://$BUCKET/uninstall.sh --endpoint-url $ENDPOINT --cache-control "no-cache"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/windows/release/tramitedoc-agent-setup-windows.exe
+            artifacts/darwin_arm64/tramitedoc-agent
+            artifacts/darwin_amd64/tramitedoc-agent
+            artifacts/linux_amd64/tramitedoc-agent
+            artifacts/linux_arm64/tramitedoc-agent
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
