@@ -1,7 +1,8 @@
 use prost_types::Timestamp;
 use td_application::signatures::{self, DocumentRef, SignatureListing};
-use td_application::{SignKind, SignOptions, SigningUseCases};
+use td_application::{SignKind, SignOptions, SigningUseCases, ValidationUseCases};
 use td_domain::DomainError;
+use td_pades::validate::{Coverage as VCoverage, Revocation as VRevocation};
 use td_proto::v1::document_service_server::DocumentService;
 use td_proto::v1::document_source::Source as DocSource;
 use td_proto::v1::pkcs12_signer::Source as PfxSource;
@@ -180,7 +181,9 @@ impl SigningService for SigningApi {
             }),
             field_names: signed.field_names,
             pages_stamped: signed.pages_stamped as u32,
-            level: if signed.timestamped {
+            level: if signed.ltv {
+                PadesLevel::BLt
+            } else if signed.timestamped {
                 PadesLevel::BT
             } else {
                 PadesLevel::BB
@@ -260,11 +263,48 @@ fn to_info(s: SignatureListing) -> SignatureInfo {
 
 pub struct DocumentApi {
     signing: SigningUseCases,
+    validation: ValidationUseCases,
 }
 
 impl DocumentApi {
-    pub fn new(signing: SigningUseCases) -> Self {
-        Self { signing }
+    pub fn new(signing: SigningUseCases, validation: ValidationUseCases) -> Self {
+        Self {
+            signing,
+            validation,
+        }
+    }
+
+    async fn bytes(&self, doc: Option<DocumentSource>) -> Result<Vec<u8>, Status> {
+        let doc = doc.ok_or_else(|| Status::invalid_argument("falta el documento"))?;
+        let r = match doc.source {
+            Some(DocSource::Content(b)) => return Ok(b),
+            Some(DocSource::Url(url)) => DocumentRef {
+                url,
+                ..Default::default()
+            },
+            Some(DocSource::LocalPath(p)) => DocumentRef {
+                local_path: p,
+                ..Default::default()
+            },
+            Some(DocSource::Stored(f)) => DocumentRef {
+                filename: f.filename,
+                subfolder: if f.subfolder.is_empty() {
+                    "TEMP".into()
+                } else {
+                    f.subfolder
+                },
+                ..Default::default()
+            },
+            None => return Err(to_status(DomainError::invalid("falta el documento"))),
+        };
+        signatures::load(
+            &self.signing.files,
+            &self.signing.downloader,
+            &self.signing.config.documents_path,
+            &r,
+        )
+        .await
+        .map_err(to_status)
     }
 }
 
@@ -274,61 +314,7 @@ impl DocumentService for DocumentApi {
         &self,
         req: Request<ListSignaturesRequest>,
     ) -> Result<Response<ListSignaturesResponse>, Status> {
-        let doc = req
-            .into_inner()
-            .document
-            .ok_or_else(|| Status::invalid_argument("falta el documento"))?;
-        let bytes = match doc.source {
-            Some(DocSource::Content(b)) => b,
-            Some(DocSource::Url(url)) => {
-                let r = DocumentRef {
-                    url,
-                    ..Default::default()
-                };
-                signatures::load(
-                    &self.signing.files,
-                    &self.signing.downloader,
-                    &self.signing.config.documents_path,
-                    &r,
-                )
-                .await
-                .map_err(to_status)?
-            }
-            Some(DocSource::LocalPath(p)) => {
-                let r = DocumentRef {
-                    local_path: p,
-                    ..Default::default()
-                };
-                signatures::load(
-                    &self.signing.files,
-                    &self.signing.downloader,
-                    &self.signing.config.documents_path,
-                    &r,
-                )
-                .await
-                .map_err(to_status)?
-            }
-            Some(DocSource::Stored(f)) => {
-                let r = DocumentRef {
-                    filename: f.filename,
-                    subfolder: if f.subfolder.is_empty() {
-                        "TEMP".into()
-                    } else {
-                        f.subfolder
-                    },
-                    ..Default::default()
-                };
-                signatures::load(
-                    &self.signing.files,
-                    &self.signing.downloader,
-                    &self.signing.config.documents_path,
-                    &r,
-                )
-                .await
-                .map_err(to_status)?
-            }
-            None => return Err(to_status(DomainError::invalid("falta el documento"))),
-        };
+        let bytes = self.bytes(req.into_inner().document).await?;
         let signatures = signatures::list(&bytes)
             .map_err(to_status)?
             .into_iter()
@@ -339,11 +325,51 @@ impl DocumentService for DocumentApi {
 
     async fn validate_document(
         &self,
-        _req: Request<ValidateDocumentRequest>,
+        req: Request<ValidateDocumentRequest>,
     ) -> Result<Response<ValidateDocumentResponse>, Status> {
-        Err(Status::unimplemented(
-            "La validación criptográfica llega en la fase 4",
-        ))
+        let bytes = self.bytes(req.into_inner().document).await?;
+        let results = self
+            .validation
+            .validate_bytes(&bytes)
+            .await
+            .map_err(to_status)?;
+        let signatures: Vec<SignatureValidation> = results
+            .into_iter()
+            .map(|r| {
+                let c = r.check;
+                SignatureValidation {
+                    valid: c.valid(),
+                    intact: c.intact,
+                    signature_valid: c.signature_valid,
+                    trusted: c.trusted,
+                    // Las raíces de confianza son las de la TSL (más las que configure la entidad).
+                    issuer_accredited: c.trusted,
+                    coverage: match c.coverage {
+                        VCoverage::EntireFile => Coverage::EntireFile,
+                        VCoverage::EntireRevision => Coverage::EntireRevision,
+                        VCoverage::Partial => Coverage::Partial,
+                    }
+                    .into(),
+                    revocation: match c.revocation {
+                        VRevocation::Good => RevocationStatus::Good,
+                        VRevocation::Revoked => RevocationStatus::Revoked,
+                        VRevocation::Unknown => RevocationStatus::Unknown,
+                    }
+                    .into(),
+                    timestamp: c.timestamp.map(|s| Timestamp {
+                        seconds: s,
+                        nanos: 0,
+                    }),
+                    has_ltv: c.has_ltv,
+                    problems: c.problems,
+                    signature: Some(to_info(r.listing)),
+                }
+            })
+            .collect();
+        Ok(Response::new(ValidateDocumentResponse {
+            valid: !signatures.is_empty() && signatures.iter().all(|s| s.valid),
+            signatures,
+        }))
     }
 }
 

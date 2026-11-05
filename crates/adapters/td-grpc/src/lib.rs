@@ -14,7 +14,7 @@ mod system;
 use std::future::Future;
 use std::time::Duration;
 
-use td_application::{CertificateUseCases, DesktopUseCases, SigningUseCases};
+use td_application::{CertificateUseCases, DesktopUseCases, SigningUseCases, ValidationUseCases};
 use td_proto::v1::certificate_service_server::CertificateServiceServer;
 use td_proto::v1::desktop_service_server::DesktopServiceServer;
 use td_proto::v1::document_service_server::DocumentServiceServer;
@@ -75,6 +75,7 @@ pub async fn serve(
     app: DesktopUseCases,
     certs: CertificateUseCases,
     signing: SigningUseCases,
+    validation: ValidationUseCases,
     token: String,
     shutdown: impl Future<Output = ()>,
 ) -> Result<(), tonic::transport::Error> {
@@ -103,7 +104,7 @@ pub async fn serve(
     let signing_svc = SigningServiceServer::new(SigningApi::new(signing.clone()))
         .max_decoding_message_size(MAX_MESSAGE_BYTES)
         .max_encoding_message_size(MAX_MESSAGE_BYTES);
-    let documents = DocumentServiceServer::new(DocumentApi::new(signing))
+    let documents = DocumentServiceServer::new(DocumentApi::new(signing, validation))
         .max_decoding_message_size(MAX_MESSAGE_BYTES)
         .max_encoding_message_size(MAX_MESSAGE_BYTES);
 

@@ -6,6 +6,7 @@ use serde_json::{Map, Value, json};
 use td_application::signatures::{self, DocumentRef};
 use td_application::{
     CertificateUseCases, DesktopUseCases, Folder, SignKind, SignOptions, SigningUseCases,
+    ValidationUseCases,
 };
 use td_domain::{DomainError, Result};
 use tracing::{error, info, warn};
@@ -30,21 +31,28 @@ impl From<DomainError> for Failure {
 }
 
 /// Comandos del agente Python que llegan en fases posteriores.
-const LATER_PHASES: &[&str] = &["validate_document"];
+const LATER_PHASES: &[&str] = &[];
 
 #[derive(Clone)]
 pub struct Dispatcher {
     app: DesktopUseCases,
     certs: CertificateUseCases,
     signing: SigningUseCases,
+    validation: ValidationUseCases,
 }
 
 impl Dispatcher {
-    pub fn new(app: DesktopUseCases, certs: CertificateUseCases, signing: SigningUseCases) -> Self {
+    pub fn new(
+        app: DesktopUseCases,
+        certs: CertificateUseCases,
+        signing: SigningUseCases,
+        validation: ValidationUseCases,
+    ) -> Self {
         Self {
             app,
             certs,
             signing,
+            validation,
         }
     }
 
@@ -130,6 +138,7 @@ impl Dispatcher {
             "sign_document" => self.sign(SignKind::Document, p).await,
             "sign_membrete_document" => self.sign(SignKind::Membrete, p).await,
             "list_document_signatures" => self.list_signatures(p).await,
+            "validate_document" => self.validate(p).await,
             "certificate_details" => return Some(self.certificate_details(p).await),
             a if LATER_PHASES.contains(&a) => Err(DomainError::unavailable(format!(
                 "El comando '{a}' todavía no está disponible en el agente Rust (llega en una fase posterior)"
@@ -248,6 +257,65 @@ impl Dispatcher {
             })
             .collect();
         Ok(obj(json!({"signatures": items, "count": list.len()})))
+    }
+
+    /// Mismo formato que el agente Python, pero `crypto_valid` exige que el
+    /// documento no haya sido alterado y `trust_chain_verified` es real.
+    async fn validate(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let doc = DocumentRef {
+            url: p.text("url"),
+            local_path: p.text("local_path"),
+            filename: p.text("filename"),
+            subfolder: p
+                .0
+                .get("subfolder")
+                .map(|_| p.text("subfolder"))
+                .unwrap_or_else(|| "TEMP".into()),
+        };
+        let results = self.validation.validate(&doc).await?;
+        let mut overall = true;
+        let mut message = "Documento válido".to_string();
+        let size = |r: &[f64], a: usize, b: usize| {
+            if r.len() == 4 {
+                json!(round1(r[a] - r[b]))
+            } else {
+                json!(0)
+            }
+        };
+        let items: Vec<Value> = results
+            .iter()
+            .map(|r| {
+                let (l, c) = (&r.listing, &r.check);
+                let crypto_valid = c.intact && c.signature_valid && c.coverage != td_pades::validate::Coverage::Partial
+                    && c.revocation != td_pades::validate::Revocation::Revoked;
+                let valid = c.structural_valid && crypto_valid;
+                let error = if valid {
+                    String::new()
+                } else if !c.structural_valid {
+                    "Firma estructuralmente inválida".into()
+                } else {
+                    c.problems.join("; ")
+                };
+                if !valid {
+                    overall = false;
+                    message = if c.structural_valid {
+                        format!("Signature {} crypto invalid: {error}", l.field_name)
+                    } else {
+                        format!("Signature {} tampered", l.field_name)
+                    };
+                }
+                json!({
+                    "field_name": l.field_name, "name": l.name, "dni": l.dni, "location": l.location,
+                    "reason": l.reason, "date": l.date, "is_visto_bueno": l.is_visto_bueno, "valid": valid,
+                    "structural_valid": c.structural_valid, "crypto_valid": crypto_valid,
+                    "trust_chain_verified": c.trusted, "error": error,
+                    "width_pt": size(&l.rect, 2, 0), "height_pt": size(&l.rect, 3, 1),
+                })
+            })
+            .collect();
+        Ok(obj(
+            json!({"valid": overall, "signatures": items, "count": results.len(), "message": message}),
+        ))
     }
 
     async fn certificate_details(

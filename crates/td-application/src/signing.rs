@@ -79,6 +79,8 @@ pub struct SignedDocument {
     pub field_names: Vec<String>,
     /// Se agregó sello de tiempo (PAdES-B-T).
     pub timestamped: bool,
+    /// Se incrustó información de validación completa (PAdES-B-LT).
+    pub ltv: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -104,6 +106,8 @@ pub struct SigningUseCases {
     pub machine: Arc<dyn MachineInfoProvider>,
     pub clock: Arc<dyn Clock>,
     pub config: SigningConfig,
+    /// Para PAdES-B-LT: cadenas y revocación. `None` = no se agrega LTV.
+    pub ltv: Option<crate::ValidationUseCases>,
 }
 
 /// `resolve_pages` (`stamper/pages.py`), páginas base 1.
@@ -281,6 +285,27 @@ impl SigningUseCases {
             };
             current = sign_pdf(&current, &spec, signer.as_ref(), timestamper.as_deref()).await?;
         }
+        // PAdES-B-LT: solo con sello de tiempo y si la información quedó completa.
+        let mut ltv = false;
+        if timestamper.is_some()
+            && let Some(validation) = &self.ltv
+        {
+            match td_pades::ltv::add_ltv(&current, &validation.context().await).await {
+                Ok((with_dss, report)) if report.complete => {
+                    info!(
+                        "LTV: {} certificados, {} OCSP, {} CRL",
+                        report.certs, report.ocsps, report.crls
+                    );
+                    current = with_dss;
+                    ltv = true;
+                }
+                Ok((_, report)) => tracing::warn!(
+                    "LTV incompleto; se entrega PAdES-B-T: {}",
+                    report.problems.join("; ")
+                ),
+                Err(e) => tracing::warn!("No se pudo agregar LTV; se entrega PAdES-B-T: {e}"),
+            }
+        }
         self.files.write(&signed_path, &current).await?;
         info!("Documento firmado exitosamente: {}", signed_path.display());
         Ok(SignedDocument {
@@ -290,6 +315,7 @@ impl SigningUseCases {
             pages_stamped: pages.len(),
             field_names,
             timestamped: timestamper.is_some(),
+            ltv,
         })
     }
 
