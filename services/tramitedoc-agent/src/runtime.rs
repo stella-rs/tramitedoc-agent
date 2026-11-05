@@ -149,6 +149,7 @@ pub fn build_use_cases(cfg: &AgentConfig, deps: AgentDeps) -> UseCases {
             contact_info: cfg.contact_email.clone(),
             default_logo_url: cfg.logo_url.clone(),
             default_tsa_url: cfg.tsa_url.clone(),
+            storage: td_application::Storage::Disk,
         },
         ltv: cfg.ltv.then(|| validation.clone()),
     };

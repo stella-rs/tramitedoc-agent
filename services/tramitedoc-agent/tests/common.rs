@@ -143,6 +143,7 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
             contact_info: "otic@regionayacucho.gob.pe".into(),
             default_logo_url: String::new(),
             default_tsa_url: String::new(),
+            storage: td_application::Storage::Disk,
         },
         ltv: None,
     };
