@@ -18,6 +18,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from cryptography import x509  # noqa: E402
 from cryptography.hazmat.primitives import serialization  # noqa: E402
 
+from asn1crypto import x509 as ax509  # noqa: E402
+
+from tramitedoc_agent.handlers.signatures import _extract_name_and_dni  # noqa: E402
 from tramitedoc_agent.signature.certificates import common, macos, unix, windows  # noqa: E402
 
 PKI = ROOT / "testdata" / "pki"
@@ -44,6 +47,11 @@ def main() -> None:
             "keychain": model(macos._cert_to_model(cert)),
             "is_signature_cert": common.is_signature_cert(cert),
             "is_personal_signing_cert": macos._is_personal_signing_cert(cert),
+            "human": {
+                "subject": ax509.Certificate.load(der).subject.human_friendly,
+                "issuer": ax509.Certificate.load(der).issuer.human_friendly,
+                "name_and_dni": list(_extract_name_and_dni(ax509.Certificate.load(der))),
+            },
             "details": {
                 "subject": cert.subject.rfc4514_string(),
                 "issuer": cert.issuer.rfc4514_string(),

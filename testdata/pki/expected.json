@@ -35,6 +35,14 @@
     },
     "is_signature_cert": true,
     "is_personal_signing_cert": false,
+    "human": {
+      "subject": "Common Name: Apple Development: tester (TEST)",
+      "issuer": "Common Name: Apple Worldwide Developer Relations TEST, Organization: Apple Inc. TEST",
+      "name_and_dni": [
+        "Apple Development: tester (TEST)",
+        ""
+      ]
+    },
     "details": {
       "subject": "CN=Apple Development: tester (TEST)",
       "issuer": "CN=Apple Worldwide Developer Relations TEST,O=Apple Inc. TEST",
@@ -78,6 +86,14 @@
     },
     "is_signature_cert": true,
     "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: CURVA ELIPTICA LUIS FIR 55667788 soft, Serial Number: PNOPE-55667788, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "CURVA ELIPTICA LUIS",
+        "55667788"
+      ]
+    },
     "details": {
       "subject": "CN=CURVA ELIPTICA LUIS FIR 55667788 soft,2.5.4.5=PNOPE-55667788,C=PE",
       "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
@@ -121,6 +137,14 @@
     },
     "is_signature_cert": true,
     "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: VENCIDO ROJAS ANA FIR 11223344 hard, Serial Number: DNI:11223344, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "VENCIDO ROJAS ANA",
+        "11223344"
+      ]
+    },
     "details": {
       "subject": "CN=VENCIDO ROJAS ANA FIR 11223344 hard,2.5.4.5=DNI:11223344,C=PE",
       "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
@@ -164,6 +188,14 @@
     },
     "is_signature_cert": true,
     "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: TESTER QUISPE MARIA FAU 20123456789 soft, Serial Number: PNOPE-87654321, Organizational Unit: 20123456789, Organization: ENTIDAD DE PRUEBA, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "TESTER QUISPE MARIA",
+        "87654321"
+      ]
+    },
     "details": {
       "subject": "CN=TESTER QUISPE MARIA FAU 20123456789 soft,2.5.4.5=PNOPE-87654321,OU=20123456789,O=ENTIDAD DE PRUEBA,C=PE",
       "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
@@ -207,6 +239,14 @@
     },
     "is_signature_cert": true,
     "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard, Given Name: JUAN CARLOS, Surname: PRUEBA PEREZ, Serial Number: PNOPE-12345678, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "PRUEBA PEREZ JUAN CARLOS",
+        "12345678"
+      ]
+    },
     "details": {
       "subject": "CN=PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard,2.5.4.42=JUAN CARLOS,2.5.4.4=PRUEBA PEREZ,2.5.4.5=PNOPE-12345678,C=PE",
       "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
@@ -250,6 +290,14 @@
     },
     "is_signature_cert": true,
     "is_personal_signing_cert": true,
+    "human": {
+      "subject": "Common Name: SIN USO DE CLAVE FAU 20123456789 soft, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "SIN USO DE CLAVE",
+        ""
+      ]
+    },
     "details": {
       "subject": "CN=SIN USO DE CLAVE FAU 20123456789 soft,C=PE",
       "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
@@ -293,6 +341,14 @@
     },
     "is_signature_cert": false,
     "is_personal_signing_cert": false,
+    "human": {
+      "subject": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "issuer": "Common Name: Tramitedoc TEST Root CA - NO CONFIAR, Organization: Stella Projects TEST, Country: PE",
+      "name_and_dni": [
+        "Tramitedoc TEST Root CA - NO CONFIAR",
+        ""
+      ]
+    },
     "details": {
       "subject": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
       "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",

@@ -1,6 +1,7 @@
 """Empaqueta la PKI de prueba en PKCS#12 (contraseña `prueba123`).
 
   fir.p12         PBES2 / AES-256 (lo que genera hoy cualquier herramienta)
+  fau.p12         PBES2 / AES-256 (FAU, para la segunda firma de los contratos)
   fir-legacy.p12  PBES1 / 3DES + RC2 (frecuente en .pfx antiguos de entidades)
   ec256.p12       clave EC P-256
   ec256-legacy.p12  EC P-256 con PBES1 (para `security import` de macOS)
@@ -36,6 +37,7 @@ def main() -> None:
     )
     for out, name, enc in [
         ("fir.p12", "fir", serialization.BestAvailableEncryption(PASSWORD)),
+        ("fau.p12", "fau", serialization.BestAvailableEncryption(PASSWORD)),
         ("fir-legacy.p12", "fir", legacy),
         ("ec256.p12", "ec256", serialization.BestAvailableEncryption(PASSWORD)),
         # `security import` de macOS solo acepta PKCS#12 con cifrado legacy.
