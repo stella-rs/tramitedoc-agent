@@ -8,6 +8,14 @@ all-features = true
 # Falla con vulnerabilidades conocidas y crates sin mantenimiento.
 unmaintained = "workspace"
 yanked = "deny"
+ignore = [
+  # Marvin Attack en `rsa` 0.9 (sin versión estable corregida: 0.10 sigue en RC).
+  # El ataque necesita medir el tiempo de muchísimos DESCIFRADOS RSA con
+  # textos elegidos por el atacante. Aquí `rsa` solo FIRMA, en el equipo del
+  # usuario, digests de documentos propios con la clave de su .pfx: no hay
+  # oráculo de descifrado. Revisar al pasar a `rsa` 0.10.
+  { id = "RUSTSEC-2023-0071", reason = "solo firma local con PKCS#12; sin oráculo de descifrado (ver comentario)" },
+]
 
 [licenses]
 confidence-threshold = 0.9

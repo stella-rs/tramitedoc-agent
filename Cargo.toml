@@ -8,7 +8,7 @@ members = ["crates/td-*", "crates/adapters/*", "services/*"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"  # let chains
 license = "MIT"
 publish = false
 
@@ -19,6 +19,17 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# X.509 y criptografía
+x509-cert = { version = "0.2", default-features = false, features = ["std"] }
+sha1 = "0.10"
+sha2 = { version = "0.10", features = ["oid"] }
+rsa = { version = "0.9", features = ["sha2"] }
+p256 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
+p384 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
+p12-keystore = "0.4"
+pcsc = "2"
+security-framework = "3"
 
 # Runtime e infraestructura
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "fs", "time", "process", "signal", "sync", "io-util"] }
@@ -32,7 +43,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 sysinfo = { version = "0.37", default-features = false, features = ["system"] }
 mac_address = "1"
 getrandom = "0.3"
-windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_System_RemoteDesktop", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_System_RemoteDesktop", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Security_Cryptography"] }
 tempfile = "3"
 
 # gRPC
@@ -56,6 +67,10 @@ td-ws = { path = "crates/adapters/td-ws" }
 td-grpc = { path = "crates/adapters/td-grpc" }
 td-net = { path = "crates/adapters/td-net" }
 td-os = { path = "crates/adapters/td-os" }
+td-pkcs12 = { path = "crates/adapters/td-pkcs12" }
+td-dnie = { path = "crates/adapters/td-dnie" }
+td-certstore-macos = { path = "crates/adapters/td-certstore-macos" }
+td-certstore-windows = { path = "crates/adapters/td-certstore-windows" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
