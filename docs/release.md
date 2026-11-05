@@ -5,10 +5,10 @@ Este repositorio publica la **2.x**. Las **1.x** se publican desde
 archivo, así que `scripts/install.sh` y `tramitedoc-gui/scripts/fetch-agent.ps1`
 funcionan con las dos.
 
-| Workflow | Cuándo | Qué hace |
-| --- | --- | --- |
+| Workflow           | Cuándo               | Qué hace                                                                                                                                                                            |
+| ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `release-rust.yml` | tag `v2.*` (o mayor) | Agente para Windows, macOS (arm64 y x86_64) y Linux (amd64 y arm64), instalador de Windows e imagen `ghcr.io/<owner>/tramitedoc-api`. En PRs que tocan el empaquetado solo compila. |
-| `promote.yml` | manual | Apunta `latest.json` o `beta.json` a una versión ya publicada (promoción o rollback). |
+| `promote.yml`      | manual               | Apunta `latest.json` o `beta.json` a una versión ya publicada (promoción o rollback).                                                                                               |
 
 ## Canales
 
@@ -51,10 +51,10 @@ Los pasos de firma corren solo si los secretos existen. En **pre-release** son
 opcionales (se publica sin firmar, con aviso). En una versión **estable** son
 obligatorios: el workflow falla sin ellos.
 
-| Plataforma | Secretos | Qué se firma |
-| --- | --- | --- |
-| Windows (eSigner de SSL.com, el certificado EV de `installers/windows/sign.ps1`) | `ES_USERNAME`, `ES_PASSWORD`, `ES_CREDENTIAL_ID`, `ES_TOTP_SECRET` | `tramitedoc-agent.exe` (antes de empaquetarlo) y el instalador. Se verifica con `Get-AuthenticodeSignature`. |
-| macOS (Developer ID) | `APPLE_CERT_P12` (base64), `APPLE_CERT_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Binario con hardened runtime, notarizado con `notarytool`. Un ejecutable suelto no se puede engrapar: Gatekeeper consulta el ticket en línea la primera vez. |
+| Plataforma                                                                       | Secretos                                                                                                                      | Qué se firma                                                                                                                                                 |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Windows (eSigner de SSL.com, el certificado EV de `installers/windows/sign.ps1`) | `ES_USERNAME`, `ES_PASSWORD`, `ES_CREDENTIAL_ID`, `ES_TOTP_SECRET`                                                            | `tramitedoc-agent.exe` (antes de empaquetarlo) y el instalador. Se verifica con `Get-AuthenticodeSignature`.                                                 |
+| macOS (Developer ID)                                                             | `APPLE_CERT_P12` (base64), `APPLE_CERT_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Binario con hardened runtime, notarizado con `notarytool`. Un ejecutable suelto no se puede engrapar: Gatekeeper consulta el ticket en línea la primera vez. |
 
 R2 usa los secretos y variables del entorno `cloudflare` (`R2_ACCESS_KEY_ID`,
 `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_ENDPOINT_URL`, `R2_PUBLIC_URL`).

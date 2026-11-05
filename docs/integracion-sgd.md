@@ -8,10 +8,10 @@
 
 Tramitedoc expone **dos modos** de integración:
 
-| Modo | Cuándo usarlo | Protocolo | Auth |
-|------|--------------|-----------|------|
-| **WebSocket** | Firma con DNIe/token físico del usuario | `ws://localhost:8765` | Sin auth (localhost) |
-| **REST API** | Firma con PFX remoto desde el servidor SGD | `https://api.firma.regionayacucho.gob.pe` | `Bearer tda_<key>` |
+| Modo          | Cuándo usarlo                              | Protocolo                                 | Auth                 |
+| ------------- | ------------------------------------------ | ----------------------------------------- | -------------------- |
+| **WebSocket** | Firma con DNIe/token físico del usuario    | `ws://localhost:8765`                     | Sin auth (localhost) |
+| **REST API**  | Firma con PFX remoto desde el servidor SGD | `https://api.firma.regionayacucho.gob.pe` | `Bearer tda_<key>`   |
 
 El SGD usa **ambos** según el caso de uso. El WebSocket requiere el agente instalado en la PC del usuario. La REST API corre en la nube y no requiere nada instalado.
 
@@ -35,22 +35,22 @@ agent-websocket/
 import { useAgentWebSocket } from "@/lib/agent-websocket";
 
 const {
-  agentInfo,           // { status, version, platform, documents_path }
-  certificates,        // Certificate[]
+  agentInfo, // { status, version, platform, documents_path }
+  certificates, // Certificate[]
   isListingCertificates,
   certError,
-  signingStatus,       // "idle" | "signing" | "success" | "error"
-  signResponse,        // SignResponse | null
-  listCertificates,    // (can?: string) => void
-  signDocument,        // (req: SignRequest) => void
-  signMembretoDocument,// (req: SignMembretoRequest) => void
-  resetSigningStatus,  // () => void
-  downloadAndOpen,     // (url, filename, subfolder?) => Promise
-  readFile,            // (filename, subfolder?) => Promise<{data: base64, size}>
-  convertToPdf,        // (filename, subfolder?) => Promise<{data: base64}>
+  signingStatus, // "idle" | "signing" | "success" | "error"
+  signResponse, // SignResponse | null
+  listCertificates, // (can?: string) => void
+  signDocument, // (req: SignRequest) => void
+  signMembretoDocument, // (req: SignMembretoRequest) => void
+  resetSigningStatus, // () => void
+  downloadAndOpen, // (url, filename, subfolder?) => Promise
+  readFile, // (filename, subfolder?) => Promise<{data: base64, size}>
+  convertToPdf, // (filename, subfolder?) => Promise<{data: base64}>
   listDocumentSignatures, // (params) => Promise<DocumentSignature[]>
-  validateDocument,    // (params) => Promise<{valid, signatures[]}>
-  sendAction,          // genérico: (payload: object) => void
+  validateDocument, // (params) => Promise<{valid, signatures[]}>
+  sendAction, // genérico: (payload: object) => void
 } = useAgentWebSocket();
 ```
 
@@ -83,7 +83,7 @@ const handleSign = () => {
     cargo: usuario.cargo,
     motivo: "Aprobación",
     lugar: "Ayacucho, Peru",
-    logo_url: institucion.logoUrl,  // URL del logo institucional
+    logo_url: institucion.logoUrl, // URL del logo institucional
     page_mode: "first",
     visto_bueno: false,
     stamp_x: 0,
@@ -130,11 +130,11 @@ signMembretoDocument({
 signDocument({
   action: "sign_document",
   // ... campos base igual que firma normal
-  visto_bueno: true,       // ← diferencia clave
+  visto_bueno: true, // ← diferencia clave
   page_mode: "list",
-  pages: [1, 3],           // páginas específicas
-  stamp_x: 0,              // usa default (1% desde izquierda)
-  stamp_y: 0,              // usa default (85% desde arriba)
+  pages: [1, 3], // páginas específicas
+  stamp_x: 0, // usa default (1% desde izquierda)
+  stamp_y: 0, // usa default (85% desde arriba)
 });
 // Los sellos VB se apilan automáticamente si ya hay vistos buenos
 ```
@@ -160,11 +160,11 @@ sendAction({
 // types.ts — los más usados en el SGD
 
 interface Certificate {
-  id: string;          // usar en certificate_id al firmar
+  id: string; // usar en certificate_id al firmar
   common_name: string; // nombre para mostrar al usuario
-  dni: string;         // DNI del titular
-  is_valid: boolean;   // filtrar inválidos
-  not_after: string;   // fecha de vencimiento ISO
+  dni: string; // DNI del titular
+  is_valid: boolean; // filtrar inválidos
+  not_after: string; // fecha de vencimiento ISO
   source: "dnie" | "windows" | string;
 }
 
@@ -179,30 +179,30 @@ interface SignRequest {
   lugar: string;
   visto_bueno?: boolean;
   page_mode?: "all" | "first" | "last" | "list";
-  pages?: number[];      // solo cuando page_mode = "list"
-  logo_path?: string;    // ruta local (agente desktop)
-  logo_url?: string;     // URL pública (recomendado en API mode)
-  stamp_x: number;       // 0 = default
-  stamp_y: number;       // 0 = default
+  pages?: number[]; // solo cuando page_mode = "list"
+  logo_path?: string; // ruta local (agente desktop)
+  logo_url?: string; // URL pública (recomendado en API mode)
+  stamp_x: number; // 0 = default
+  stamp_y: number; // 0 = default
 }
 
 interface SignResponse {
   status: "success" | "error";
   action: "sign_document" | "sign_membrete_document";
-  filename?: string;     // "doc[F].pdf"
-  data?: string;         // base64 del PDF firmado
-  size?: number;         // bytes
+  filename?: string; // "doc[F].pdf"
+  data?: string; // base64 del PDF firmado
+  size?: number; // bytes
   pages_stamped?: number;
   message: string;
 }
 
 interface DocumentSignature {
-  field_name: string;    // "FirmaDigital1", "VistoDigital1"
-  name: string;          // nombre del firmante
+  field_name: string; // "FirmaDigital1", "VistoDigital1"
+  name: string; // nombre del firmante
   dni: string;
   is_visto_bueno: boolean;
   valid: boolean;
-  date: string;          // "20260601094049-05'00'"
+  date: string; // "20260601094049-05'00'"
   reason: string;
   location: string;
 }
@@ -224,21 +224,11 @@ const TRAMITEDOC_API_KEY = process.env.TRAMITEDOC_API_KEY; // tda_xxx
 ### Patrón: firmar un documento
 
 ```typescript
-async function firmarDocumento(params: {
-  pdfUrl: string;
-  filename: string;
-  pfxUrl: string;
-  pfxPassword: string;
-  cargo: string;
-  motivo: string;
-  logoUrl: string;
-  pageMode?: "first" | "last" | "all" | "list";
-  vistosBueno?: boolean;
-}): Promise<{ blob: Blob; filename: string; pagesStamped: number }> {
+async function firmarDocumento(params: { pdfUrl: string; filename: string; pfxUrl: string; pfxPassword: string; cargo: string; motivo: string; logoUrl: string; pageMode?: "first" | "last" | "all" | "list"; vistosBueno?: boolean }): Promise<{ blob: Blob; filename: string; pagesStamped: number }> {
   const response = await fetch(`${TRAMITEDOC_API_URL}/api/sign`, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${TRAMITEDOC_API_KEY}`,
+      Authorization: `Bearer ${TRAMITEDOC_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -280,13 +270,13 @@ async function firmarMembrete(params: {
   pfxPassword: string;
   cargo: string;
   logoUrl: string;
-  lugarYFecha: string;   // "Ayacucho, 29 de Mayo del 2026"
-  nombreDoc: string;     // "OFICIO N° 000123-2026-GRA/GG"
+  lugarYFecha: string; // "Ayacucho, 29 de Mayo del 2026"
+  nombreDoc: string; // "OFICIO N° 000123-2026-GRA/GG"
 }): Promise<{ blob: Blob; filename: string }> {
   const response = await fetch(`${TRAMITEDOC_API_URL}/api/sign-membrete`, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${TRAMITEDOC_API_KEY}`,
+      Authorization: `Bearer ${TRAMITEDOC_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -317,13 +307,13 @@ async function firmarMembrete(params: {
 
 ### Headers de respuesta
 
-| Header | Ejemplo | Descripción |
-|--------|---------|-------------|
-| `Content-Type` | `application/pdf` | Siempre PDF binario |
-| `Content-Disposition` | `attachment; filename="doc[F].pdf"` | Nombre para descarga |
-| `X-Filename` | `doc[F].pdf` | Nombre del archivo firmado |
-| `X-Pages-Stamped` | `3` | Número de páginas firmadas |
-| `Content-Length` | `294987` | Tamaño en bytes |
+| Header                | Ejemplo                             | Descripción                |
+| --------------------- | ----------------------------------- | -------------------------- |
+| `Content-Type`        | `application/pdf`                   | Siempre PDF binario        |
+| `Content-Disposition` | `attachment; filename="doc[F].pdf"` | Nombre para descarga       |
+| `X-Filename`          | `doc[F].pdf`                        | Nombre del archivo firmado |
+| `X-Pages-Stamped`     | `3`                                 | Número de páginas firmadas |
+| `Content-Length`      | `294987`                            | Tamaño en bytes            |
 
 ### Patrón: listar firmas de un documento
 
@@ -335,7 +325,7 @@ async function listarFirmas(pdfUrl: string): Promise<{
   const response = await fetch(`${TRAMITEDOC_API_URL}/api/signatures`, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${TRAMITEDOC_API_KEY}`,
+      Authorization: `Bearer ${TRAMITEDOC_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ url: pdfUrl, filename: "documento.pdf" }),
@@ -352,17 +342,19 @@ async function validarDocumento(pdfUrl: string): Promise<{
   valid: boolean;
   count: number;
   message: string;
-  signatures: Array<DocumentSignature & {
-    structural_valid: boolean;
-    crypto_valid: boolean;          // false si el documento se modificó después de firmarse
-    trust_chain_verified: boolean;  // cadena hasta una raíz de la TSL (no entra en `valid`)
-    error: string;
-  }>;
+  signatures: Array<
+    DocumentSignature & {
+      structural_valid: boolean;
+      crypto_valid: boolean; // false si el documento se modificó después de firmarse
+      trust_chain_verified: boolean; // cadena hasta una raíz de la TSL (no entra en `valid`)
+      error: string;
+    }
+  >;
 }> {
   const response = await fetch(`${TRAMITEDOC_API_URL}/api/validate`, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${TRAMITEDOC_API_KEY}`,
+      Authorization: `Bearer ${TRAMITEDOC_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ url: pdfUrl, filename: "documento.pdf" }),
