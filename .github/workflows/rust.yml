@@ -123,6 +123,38 @@ jobs:
             echo "main aún no tiene proto/: se omite buf breaking"
           fi
 
+  architecture:
+    # Reglas de dependencias de la arquitectura hexagonal (ver Cargo.toml).
+    name: Arquitectura hexagonal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias entre crates
+        run: |
+          violations=$(cargo metadata --format-version 1 --no-deps | jq -r '
+              def layer: if . == "td-domain" then "domain"
+                elif (. == "td-pades" or . == "td-stamp" or . == "td-x509") then "core"
+                elif . == "td-application" then "application"
+                elif (. == "td-proto" or . == "td-legacy-json") then "shared"
+                elif startswith("td-") then "adapter" else "service" end;
+              def allowed: {domain: [], core: ["domain","core"], application: ["domain","core"],
+                shared: ["domain","core","application"], adapter: ["domain","core","application","shared"],
+                service: ["domain","core","application","shared","adapter"]};
+              [.packages[] | .name as $p | ($p|layer) as $l
+               | .dependencies[] | select(.kind == null and (.name|startswith("td-")))
+               | (.name|layer) as $d | select(allowed[$l] | index($d) | not)
+               | "\($p) (\($l)) -> \(.name) (\($d))"] | .[]')
+          if [ -n "$violations" ]; then
+            echo "::error::Dependencias no permitidas:"; echo "$violations"; exit 1
+          fi
+      - name: Núcleo sin E/S (dominio, aplicación, pades, stamp, x509)
+        run: |
+          if grep -rnE 'std::(fs|net|env|process)|tokio::|reqwest' \
+              crates/td-domain/src crates/td-application/src \
+              crates/td-pades/src crates/td-stamp/src crates/td-x509/src; then
+            echo "::error::El núcleo no hace E/S: usar un puerto de td-domain"; exit 1
+          fi
+
   deny:
     name: cargo-deny
     runs-on: ubuntu-latest

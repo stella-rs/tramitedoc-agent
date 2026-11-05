@@ -80,6 +80,7 @@ crates/
 ├── td-stamp/           sellos visibles (firma, visto bueno, numerador, membrete)
 ├── td-x509/            certificados, cadenas, OCSP/CRL, TSL de INDECOPI, DER
 ├── td-proto/           código generado desde proto/
+├── td-legacy-json/     JSON de firmas y validación de la 1.x (compartido por td-ws y td-http)
 └── adapters/
     ├── td-ws/                  entrada: WebSocket JSON (protocolo del SGD web)
     ├── td-grpc/                entrada: gRPC (escritorio y servidor)
@@ -89,12 +90,16 @@ crates/
     ├── td-dnie/                salida: DNIe por PC/SC (v1/v2 y v3 con CAN)
     ├── td-pkcs12/              salida: .pfx/.p12 en memoria
     ├── td-net/                 salida: descargas, TSA, OCSP/CRL/AIA, TSL, JWT de Zitadel
-    ├── td-os/                  salida: archivos, abrir con el SO, LibreOffice/Word, sesión de Windows
+    ├── td-os/                  salida: archivos, abrir con el SO, LibreOffice/Word, sesión de Windows, aleatoriedad
     └── td-postgres/            salida: API keys, dominios y auditoría (sqlx)
 services/
 ├── tramitedoc-agent/   binario de escritorio
 └── tramitedoc-api/     binario servidor
 ```
+
+Reglas: el núcleo (`td-domain`, `td-application`, `td-pades`, `td-stamp`, `td-x509`) no hace
+E/S y solo depende hacia adentro; un adaptador nunca depende de otro; los binarios son la raíz de
+composición. La CI lo verifica (job *Arquitectura hexagonal*).
 
 La clave privada nunca sale del dispositivo: el puerto `Signer` firma digests, así que el motor
 PAdES funciona igual con el DNIe, el almacén del SO o un `.pfx`.
