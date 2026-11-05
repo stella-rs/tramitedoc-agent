@@ -3038,6 +3038,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_spanned"
+version = "1.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4e7523beb55eece201a2356bee0bbca0d1ab466c14c07703b2e0ee6d42cb0c2c"
+dependencies = [
+ "serde_core",
+]
+
+[[package]]
 name = "serde_urlencoded"
 version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3528,7 +3537,7 @@ dependencies = [
 
 [[package]]
 name = "td-application"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "getrandom 0.3.4",
  "sha2 0.10.9",
@@ -3543,7 +3552,7 @@ dependencies = [
 
 [[package]]
 name = "td-certstore-macos"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "p256 0.14.0",
  "rsa",
@@ -3558,7 +3567,7 @@ dependencies = [
 
 [[package]]
 name = "td-certstore-windows"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "p256 0.14.0",
  "rsa",
@@ -3572,7 +3581,7 @@ dependencies = [
 
 [[package]]
 name = "td-dnie"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "base64 0.22.1",
  "pcsc",
@@ -3587,14 +3596,14 @@ dependencies = [
 
 [[package]]
 name = "td-domain"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "td-grpc"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "prost-types",
  "td-application",
@@ -3612,7 +3621,7 @@ dependencies = [
 
 [[package]]
 name = "td-http"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "axum",
  "chrono",
@@ -3626,7 +3635,7 @@ dependencies = [
 
 [[package]]
 name = "td-net"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
@@ -3645,7 +3654,7 @@ dependencies = [
 
 [[package]]
 name = "td-os"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "chrono",
  "mac_address",
@@ -3659,7 +3668,7 @@ dependencies = [
 
 [[package]]
 name = "td-pades"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -3675,7 +3684,7 @@ dependencies = [
 
 [[package]]
 name = "td-pkcs12"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "p12-keystore",
  "p256 0.14.0",
@@ -3689,7 +3698,7 @@ dependencies = [
 
 [[package]]
 name = "td-postgres"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "chrono",
  "sqlx",
@@ -3701,7 +3710,7 @@ dependencies = [
 
 [[package]]
 name = "td-proto"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "prost",
  "prost-types",
@@ -3713,7 +3722,7 @@ dependencies = [
 
 [[package]]
 name = "td-stamp"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "png",
  "serde_json",
@@ -3724,7 +3733,7 @@ dependencies = [
 
 [[package]]
 name = "td-ws"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3742,7 +3751,7 @@ dependencies = [
 
 [[package]]
 name = "td-x509"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "base64 0.22.1",
  "p256 0.14.0",
@@ -3938,6 +3947,45 @@ dependencies = [
  "pin-project-lite",
  "tokio",
 ]
+
+[[package]]
+name = "toml"
+version = "1.2.0+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c5ffcdf8f50436dbbfd675c1fe1b8e0854f42b7defea8584bdebe1aee900e561"
+dependencies = [
+ "indexmap",
+ "serde_core",
+ "serde_spanned",
+ "toml_datetime",
+ "toml_parser",
+ "toml_writer",
+ "winnow",
+]
+
+[[package]]
+name = "toml_datetime"
+version = "1.1.2+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2b86d767906c6c42421dcba507eb9d203e779497710a47782a224bb871653053"
+dependencies = [
+ "serde_core",
+]
+
+[[package]]
+name = "toml_parser"
+version = "1.1.5+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "baa693a8032d7e1cada7d0041e96126df243179ff061456783ac7f12bda4744c"
+dependencies = [
+ "winnow",
+]
+
+[[package]]
+name = "toml_writer"
+version = "1.2.0+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "tonic"
@@ -4147,7 +4195,7 @@ dependencies = [
 
 [[package]]
 name = "tramitedoc-agent"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4175,11 +4223,12 @@ dependencies = [
  "tonic",
  "tracing",
  "tracing-subscriber",
+ "winresource",
 ]
 
 [[package]]
 name = "tramitedoc-api"
-version = "0.1.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -4859,6 +4908,22 @@ name = "windows_x86_64_msvc"
 version = "0.53.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6bbff5f0aada427a1e5a6da5f1f98158182f26556f345ac9e04d36d0ebed650"
+
+[[package]]
+name = "winnow"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+
+[[package]]
+name = "winresource"
+version = "0.1.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a2bc6d36480b829272a5bdabf08e6dca8004761c1da7e35efef800540c66221b"
+dependencies = [
+ "toml",
+ "version_check",
+]
 
 [[package]]
 name = "wit-bindgen"

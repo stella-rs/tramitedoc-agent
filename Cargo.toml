@@ -6,7 +6,8 @@ resolver = "3"
 members = ["crates/td-*", "crates/adapters/*", "services/*"]
 
 [workspace.package]
-version = "0.1.0"
+# 2.x = versión Rust (la Python es 1.x). Debe coincidir con el tag `v<versión>`.
+version = "2.0.0-beta.1"
 edition = "2024"
 rust-version = "1.88"  # let chains
 license = "MIT"

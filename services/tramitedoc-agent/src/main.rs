@@ -1,5 +1,9 @@
 //! Agente de escritorio de tramitedoc: WebSocket (SGD web) + gRPC local.
 
+// Sin ventana de consola en Windows (como `pyinstaller --noconsole`): lo lanza
+// el Programador de tareas en cada sesión y registra en su archivo de log.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 use tramitedoc_agent::config::{self, AgentConfig, LoadOutcome};
 use tramitedoc_agent::runtime::{self, AgentDeps, VERSION};
 use tramitedoc_agent::{build_use_cases, logging};

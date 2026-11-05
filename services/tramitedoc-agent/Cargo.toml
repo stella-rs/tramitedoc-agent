@@ -34,6 +34,10 @@ td-certstore-macos.workspace = true
 [target.'cfg(windows)'.dependencies]
 td-certstore-windows.workspace = true
 
+# Icono y VERSIONINFO del .exe (usa rc.exe del Windows SDK).
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
 [dev-dependencies]
 td-pades.workspace = true
 td-os.workspace = true
