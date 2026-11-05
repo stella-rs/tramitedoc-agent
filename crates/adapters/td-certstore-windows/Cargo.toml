@@ -1,6 +1,6 @@
 [package]
 name = "td-certstore-windows"
-description = "Outbound: almacén de certificados de Windows (CNG/CAPI)"
+description = "Outbound: almacén MY de Windows (CryptoAPI) con firma CNG/CAPI"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,18 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-x509.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+rsa.workspace = true
+p256.workspace = true
+sha2.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true
