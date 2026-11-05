@@ -80,7 +80,7 @@ jobs:
         run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
           uv sync --python 3.12 --quiet
-          uv run python scripts/fase0/verify_pdf.py target/tmp/td-signed/*.pdf
+          uv run python scripts/fase0/verify_pdf.py target/tmp/td-signed/*.pdf target/tmp/td-signed-ltv/*.pdf
 
   proto:
     name: Protobuf (buf)

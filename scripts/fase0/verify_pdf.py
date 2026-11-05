@@ -14,6 +14,7 @@ from pathlib import Path
 
 from asn1crypto import pem, x509 as ax509
 from pyhanko.pdf_utils.reader import PdfFileReader
+from pyhanko.sign.validation.dss import DocumentSecurityStore
 from pyhanko.sign.validation import validate_pdf_signature
 from pyhanko.sign.validation.status import SignatureCoverageLevel
 from pyhanko_certvalidator import ValidationContext
@@ -43,6 +44,11 @@ def verify(path: str, vc: ValidationContext) -> bool:
     if True:
         with open(path, "rb") as f:
             reader = PdfFileReader(f, strict=False)
+            dss = DocumentSecurityStore.read_dss(reader) if "/DSS" in reader.root else None
+            if dss is not None:
+                # Con DSS: revocación obligatoria y solo con lo incrustado (sin red).
+                vc = dss.as_validation_context(
+                    {"trust_roots": [trust_root()], "allow_fetching": False, "revocation_mode": "hard-fail"})
             sigs = []
             for es in reader.embedded_signatures:
                 st = validate_pdf_signature(es, vc)
@@ -60,6 +66,9 @@ def verify(path: str, vc: ValidationContext) -> bool:
                     "rect": [float(x) for x in es.sig_field.get("/Rect", [])],
                 })
             print(json.dumps({"file": Path(path).name, "revisions": reader.xrefs.total_revisions,
+                              "dss": None if dss is None else {"certs": len(list(dss.load_certs())),
+                                                               "ocsps": len(dss.ocsps), "crls": len(dss.crls),
+                                                               "revocation": "hard-fail, solo DSS"},
                               "signatures": sigs}, ensure_ascii=False))
     return ok
 
