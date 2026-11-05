@@ -66,7 +66,11 @@ fn setup(name: &str, docs: &std::path::Path) {
 async fn phase1_fixtures_match_python_agent() {
     let agent = common::test_agent();
     let http = common::serve_testdata().await;
-    let dispatcher = Dispatcher::new(agent.app.clone(), agent.certs.clone());
+    let dispatcher = Dispatcher::new(
+        agent.app.clone(),
+        agent.certs.clone(),
+        agent.signing.clone(),
+    );
     let norm = Norm {
         docs: agent.docs.display().to_string(),
         http: http.clone(),

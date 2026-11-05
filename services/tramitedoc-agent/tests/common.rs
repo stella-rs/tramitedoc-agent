@@ -4,9 +4,13 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use td_application::{CertificateUseCases, DesktopDeps, DesktopUseCases};
+use td_application::{
+    CertificateUseCases, DesktopDeps, DesktopUseCases, SigningConfig, SigningUseCases,
+};
+use td_domain::model::MachineInfo;
 use td_domain::model::SignApp;
 use td_domain::model::TrustedIssuers;
+use td_domain::ports::MachineInfoProvider;
 use td_domain::ports::{BoxFuture, Launcher, PdfConverter};
 use td_domain::ports::{CertificateStore, TrustList};
 use td_domain::{DomainError, Result};
@@ -57,9 +61,25 @@ impl TrustList for NoTsl {
     }
 }
 
+/// Identidad fija del equipo, la misma de la captura: la "Ubicación" PAdES
+/// de auditoría incluye usuario, IP y hostname.
+pub struct CaptureMachine;
+
+impl MachineInfoProvider for CaptureMachine {
+    fn machine_info(&self) -> MachineInfo {
+        MachineInfo {
+            hostname: "td-capture".into(),
+            username: "tester".into(),
+            ip_address: "10.0.0.10".into(),
+            ..Default::default()
+        }
+    }
+}
+
 pub struct TestAgent {
     pub app: DesktopUseCases,
     pub certs: CertificateUseCases,
+    pub signing: SigningUseCases,
     pub docs: PathBuf,
     pub opened: Arc<Mutex<Vec<PathBuf>>>,
     _dir: tempfile::TempDir,
@@ -103,26 +123,48 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
         td_os::platform::python_platform(),
     );
     let certs = CertificateUseCases::new(stores, Arc::new(NoTsl));
+    let signing = SigningUseCases {
+        files: Arc::new(LocalFileStore),
+        downloader: Arc::new(td_net::HttpDownloader::new().unwrap()),
+        certificates: certs.clone(),
+        pkcs12: Arc::new(td_pkcs12::Pkcs12Files),
+        timestampers: Arc::new(td_net::tsa::HttpTimestampers),
+        machine: Arc::new(CaptureMachine),
+        clock: Arc::new(SystemClock),
+        // Igual que la captura (agente Python 1.1.8 en macOS), para comparar
+        // la "Ubicación" PAdES tal cual.
+        config: SigningConfig {
+            documents_path: docs.clone(),
+            assets_dir: dir.path().join("sin-assets"),
+            agent_version: "1.1.8".into(),
+            os_name: "macOS".into(),
+            contact_info: "otic@regionayacucho.gob.pe".into(),
+            default_logo_url: String::new(),
+            default_tsa_url: String::new(),
+        },
+    };
     TestAgent {
         app,
         certs,
+        signing,
         docs,
         opened,
         _dir: dir,
     }
 }
 
-/// Servidor HTTP mínimo que sirve `testdata/pdf/source/` bajo `/source/`.
+/// Servidor HTTP mínimo con el mismo contenido que el de la captura:
+/// `/source/*` (PDFs), `/fir.pfx`, `/fau.pfx` y `/assets/logo.png`.
 pub async fn serve_testdata() -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
-    let root = repo_root().join("testdata/pdf");
+    let repo = repo_root();
     tokio::spawn(async move {
         loop {
             let Ok((mut sock, _)) = listener.accept().await else {
                 continue;
             };
-            let root = root.clone();
+            let repo = repo.clone();
             tokio::spawn(async move {
                 let mut buf = vec![0u8; 8192];
                 let n = sock.read(&mut buf).await.unwrap_or(0);
@@ -133,8 +175,14 @@ pub async fn serve_testdata() -> String {
                     .unwrap_or("/")
                     .trim_start_matches('/')
                     .to_string();
+                let mapped = match path.as_str() {
+                    "fir.pfx" => repo.join("testdata/pki/fir.p12"),
+                    "fau.pfx" => repo.join("testdata/pki/fau.p12"),
+                    "assets/logo.png" => repo.join("configs/assets/logo.png"),
+                    p => repo.join("testdata/pdf").join(p),
+                };
                 let file = (!path.contains(".."))
-                    .then(|| root.join(&path))
+                    .then_some(mapped)
                     .filter(|p| p.is_file());
                 let (head, body) = match file {
                     Some(p) => ("200 OK", std::fs::read(p).unwrap()),
@@ -197,6 +245,8 @@ impl Norm {
         match key {
             "version" | "agent_version" => return "<VERSION>".into(),
             "platform" => return "<PLATFORM>".into(),
+            // Fecha PDF de firma (`^D?:?\d{14}[-+Z]`).
+            "date" if is_pdf_date(s) => return "<PDF_DATE>".into(),
             // Estricto: `certificate_details` usa `data` para un JSON en texto.
             "data" if s.len() > 64 => {
                 if let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(s) {
@@ -213,4 +263,14 @@ impl Norm {
         }
         out.replace(&format!("<DOCS>/{}", self.year), "<DOCS>/<YEAR>")
     }
+}
+
+fn is_pdf_date(s: &str) -> bool {
+    let s = s
+        .strip_prefix("D:")
+        .or_else(|| s.strip_prefix(':'))
+        .unwrap_or(s);
+    s.len() > 14
+        && s[..14].bytes().all(|b| b.is_ascii_digit())
+        && matches!(s.as_bytes()[14], b'-' | b'+' | b'Z')
 }

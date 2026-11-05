@@ -45,8 +45,8 @@ fn main() {
                 return 1;
             }
         };
-        let (app, certs) = build_use_cases(&cfg, deps);
-        match runtime::run(cfg, app, certs).await {
+        let uc = build_use_cases(&cfg, deps);
+        match runtime::run(cfg, uc).await {
             Ok(()) => 0,
             Err(runtime::RunError::Folders(_)) => 1,
             // Puerto ocupado tras los reintentos: casi siempre otra instancia

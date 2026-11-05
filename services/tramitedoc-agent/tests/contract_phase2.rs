@@ -134,7 +134,11 @@ async fn phase2_fixtures_match_python_agent() {
     ];
 
     let agent = common::test_agent_with_stores(stores);
-    let dispatcher = Dispatcher::new(agent.app.clone(), agent.certs.clone());
+    let dispatcher = Dispatcher::new(
+        agent.app.clone(),
+        agent.certs.clone(),
+        agent.signing.clone(),
+    );
     let norm = Norm {
         docs: agent.docs.display().to_string(),
         http: "<sin http>".into(),

@@ -23,6 +23,8 @@ pub struct AgentConfig {
     pub grpc_port: u16,
     /// Orígenes permitidos para el WebSocket. Vacío = cualquiera (compatibilidad).
     pub allowed_origins: Vec<String>,
+    /// `/ContactInfo` de las firmas.
+    pub contact_email: String,
 }
 
 impl Default for AgentConfig {
@@ -38,6 +40,7 @@ impl Default for AgentConfig {
             tsa_url: String::new(),
             grpc_port: DEFAULT_GRPC_PORT,
             allowed_origins: Vec::new(),
+            contact_email: "otic@regionayacucho.gob.pe".into(),
         }
     }
 }
@@ -127,6 +130,15 @@ pub fn log_path() -> PathBuf {
 /// Archivo con el token del gRPC local.
 pub fn grpc_token_path() -> PathBuf {
     state_dir().join("grpc-token")
+}
+
+/// Logos instalados (`logo.png`, `logo-vb.png`), en las mismas rutas que el agente Python.
+pub fn assets_path() -> PathBuf {
+    if cfg!(windows) {
+        PathBuf::from(r"C:\Tramitedoc\assets")
+    } else {
+        state_dir().join("assets")
+    }
 }
 
 pub fn default_documents_path() -> PathBuf {

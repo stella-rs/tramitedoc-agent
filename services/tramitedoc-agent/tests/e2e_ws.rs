@@ -28,7 +28,11 @@ async fn start(
     let addr = server.local_addrs()[0];
     let (tx, rx) = tokio::sync::oneshot::channel();
     tokio::spawn(server.serve(
-        Dispatcher::new(agent.app.clone(), agent.certs.clone()),
+        Dispatcher::new(
+            agent.app.clone(),
+            agent.certs.clone(),
+            agent.signing.clone(),
+        ),
         async {
             let _ = rx.await;
         },

@@ -15,11 +15,16 @@ async fn start() -> (String, common::TestAgent) {
     let agent = common::test_agent();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = format!("http://{}", listener.local_addr().unwrap());
-    let (app, certs) = (agent.app.clone(), agent.certs.clone());
+    let (app, certs, signing) = (
+        agent.app.clone(),
+        agent.certs.clone(),
+        agent.signing.clone(),
+    );
     tokio::spawn(td_grpc::serve(
         listener,
         app,
         certs,
+        signing,
         TOKEN.into(),
         std::future::pending(),
     ));
@@ -143,6 +148,7 @@ async fn certificate_service_with_simulated_dnie() {
         listener,
         agent.app.clone(),
         agent.certs.clone(),
+        agent.signing.clone(),
         TOKEN.into(),
         std::future::pending(),
     ));
@@ -182,4 +188,70 @@ async fn certificate_service_with_simulated_dnie() {
         .await
         .unwrap_err();
     assert_eq!(err.code(), tonic::Code::InvalidArgument);
+}
+
+#[tokio::test]
+async fn signing_service_signs_and_lists() {
+    use td_proto::v1::document_service_client::DocumentServiceClient;
+    use td_proto::v1::signing_service_client::SigningServiceClient;
+    use td_proto::v1::*;
+
+    let (addr, _agent) = start().await;
+    let http = common::serve_testdata().await;
+    let pdf = std::fs::read(common::repo_root().join("testdata/pdf/source/a4-3p.pdf")).unwrap();
+    let mut signing = SigningServiceClient::connect(addr.clone()).await.unwrap();
+    let resp = signing
+        .sign_document(authed(SignDocumentRequest {
+            document: Some(DocumentSource {
+                source: Some(document_source::Source::Content(pdf)),
+                filename: "grpc.pdf".into(),
+            }),
+            signer: Some(SignerRef {
+                signer: Some(signer_ref::Signer::Pkcs12(Pkcs12Signer {
+                    source: Some(pkcs12_signer::Source::Url(format!("{http}/fau.pfx"))),
+                    password: "prueba123".into(),
+                })),
+            }),
+            appearance: Some(sign_document_request::Appearance::VistoBueno(
+                VistoBuenoAppearance {
+                    position: None,
+                    pages: Some(PageSelection {
+                        mode: PageMode::List.into(),
+                        pages: vec![1, 3],
+                    }),
+                    order: 0,
+                },
+            )),
+            reason: "Doy V° B°".into(),
+            ..Default::default()
+        }))
+        .await
+        .unwrap()
+        .into_inner();
+    assert_eq!(resp.field_names, ["VistoDigital1", "VistoDigital2"]);
+    assert_eq!((resp.pages_stamped, resp.level()), (2, PadesLevel::BB));
+    let signed = resp.document.unwrap();
+    assert_eq!(signed.filename, "grpc[F].pdf");
+
+    let mut documents = DocumentServiceClient::connect(addr).await.unwrap();
+    let list = documents
+        .list_signatures(authed(ListSignaturesRequest {
+            document: Some(DocumentSource {
+                source: Some(document_source::Source::Content(signed.content)),
+                filename: String::new(),
+            }),
+        }))
+        .await
+        .unwrap()
+        .into_inner();
+    assert_eq!(list.signatures.len(), 2);
+    assert_eq!(list.signatures[0].kind(), SignatureKind::VistoBueno);
+    assert_eq!(
+        (
+            list.signatures[0].signer_name.as_str(),
+            list.signatures[0].dni.as_str()
+        ),
+        ("TESTER QUISPE MARIA", "87654321")
+    );
+    assert!(list.signatures[0].signing_time.is_some());
 }
