@@ -4,7 +4,11 @@ set -e
 
 # R2_PUBLIC_URL se reemplazará durante el despliegue o usa el dominio final
 R2_URL="https://pub-a33641c64e604943ba0aa9535af6c9a7.r2.dev"
-LATEST_JSON="${R2_URL}/latest.json"
+# Canal: latest (por defecto) o beta (prueba de la versión Rust):
+#   curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash
+CHANNEL="${TRAMITEDOC_CHANNEL:-latest}"
+case "$CHANNEL" in latest|beta) ;; *) echo "Canal no soportado: $CHANNEL (latest|beta)"; exit 1 ;; esac
+LATEST_JSON="${R2_URL}/${CHANNEL}.json"
 INSTALL_DIR="/usr/local/bin"
 
 
@@ -46,7 +50,7 @@ esac
 
 
 # Obtener latest.json
-echo -e "${YELLOW}Checking latest version from R2...${NC}"
+echo -e "${YELLOW}Checking ${CHANNEL} version from R2...${NC}"
 LATEST=$(curl -fsSL "$LATEST_JSON")
 VERSION=$(echo "$LATEST" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['version'])")
 DOWNLOAD_URL=$(echo "$LATEST" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['downloads']['${PLATFORM}'])")

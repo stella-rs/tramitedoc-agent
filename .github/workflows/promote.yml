@@ -1,0 +1,71 @@
+name: Promover versión (latest / beta)
+
+# Apunta un canal (`latest.json` o `beta.json`) a una versión YA publicada en R2.
+# Sirve para:
+#   - pasar una beta a todos:        version=2.0.0-beta.3  channel=latest
+#   - volver a la versión Python:    version=1.1.8         channel=latest
+# Comprueba antes que todos los archivos de esa versión existan.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión publicada (sin la v), p. ej. 2.0.0-beta.1 o 1.1.8"
+        required: true
+      channel:
+        description: "Canal a actualizar"
+        type: choice
+        options: [latest, beta]
+        default: latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-${{ inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      BUCKET: ${{ vars.R2_BUCKET_NAME }}
+      ENDPOINT: ${{ vars.R2_ENDPOINT_URL }}
+      PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+      VERSION: ${{ inputs.version }}
+      CHANNEL: ${{ inputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar versión
+        run: |
+          VERSION="${VERSION#v}"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::versión inválida: $VERSION"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Comprobar archivos publicados
+        run: |
+          # La versión Python no publicaba tramitedoc-agent.exe suelto en todas las
+          # versiones: para 1.x solo se exigen los que figuran en latest.json.
+          FILES=$(grep -v '^tramitedoc-agent.exe$' scripts/release/files.txt)
+          [[ "$VERSION" == 1.* ]] || FILES=$(cat scripts/release/files.txt)
+          for f in $FILES; do
+            aws s3api head-object --bucket "$BUCKET" --key "v$VERSION/$f" --endpoint-url "$ENDPOINT" >/dev/null \
+              || { echo "::error::no existe v$VERSION/$f"; exit 1; }
+            echo "ok v$VERSION/$f"
+          done
+      - name: Actualizar ${{ inputs.channel }}.json
+        run: |
+          if aws s3api head-object --bucket "$BUCKET" --key "v$VERSION/manifest.json" --endpoint-url "$ENDPOINT" >/dev/null 2>&1; then
+            aws s3 cp "s3://$BUCKET/v$VERSION/manifest.json" manifest.json --endpoint-url "$ENDPOINT"
+          else
+            # Versiones Python: sin manifiesto propio, se genera con los nombres de siempre.
+            scripts/release/manifest.sh "$VERSION" "$PUBLIC_URL" > manifest.json
+          fi
+          cat manifest.json
+          python3 -m json.tool manifest.json >/dev/null
+          aws s3 cp manifest.json "s3://$BUCKET/$CHANNEL.json" --endpoint-url "$ENDPOINT" \
+            --cache-control "no-cache" --content-type application/json
+          echo "### $CHANNEL.json → v$VERSION" >> "$GITHUB_STEP_SUMMARY"

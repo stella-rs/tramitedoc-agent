@@ -6,7 +6,8 @@ env:
 on:
   push:
     tags:
-      - 'v*'
+      # Solo la versión Python (1.x); la Rust (2.x) se publica con release-rust.yml.
+      - 'v1.*'
   workflow_dispatch:
 
 permissions:
