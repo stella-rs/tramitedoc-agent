@@ -1,0 +1,6 @@
+tramitedoc-agent.exe
+tramitedoc-agent-windows-setup.exe
+tramitedoc-agent-darwin-arm64
+tramitedoc-agent-darwin-amd64
+tramitedoc-agent-linux-amd64
+tramitedoc-agent-linux-arm64

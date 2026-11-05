@@ -1,0 +1,13 @@
+{
+  "name": "certificate_details-unknown-keychain",
+  "description": "Id de Keychain inexistente",
+  "request": {
+    "action": "certificate_details",
+    "certificate_id": "keychain-0000000000000000000000000000000000000000"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "'Identidad de Keychain no encontrada: keychain-0000000000000000000000000000000000000000'"
+  }
+}

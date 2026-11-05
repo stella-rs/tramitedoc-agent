@@ -9,6 +9,17 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-application.workspace = true
+td-proto.workspace = true
+td-x509.workspace = true
+td-pades.workspace = true
+prost-types.workspace = true
+tonic.workspace = true
+tonic-health.workspace = true
+tonic-reflection.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true

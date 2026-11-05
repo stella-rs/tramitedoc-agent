@@ -1,6 +1,6 @@
 [package]
 name = "td-stamp"
-description = "Sellos visibles: estándar, visto bueno, numerador y membrete"
+description = "Sellos visibles sin I/O: cajas (como injector.py) y apariencias (estándar, V°B°, numerador, membrete)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,12 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-pades.workspace = true
+skrifa.workspace = true
+png.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true

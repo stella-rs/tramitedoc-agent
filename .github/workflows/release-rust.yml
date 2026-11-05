@@ -1,0 +1,336 @@
+name: Release (Rust)
+
+# Agente (2.x) y servidor. Las versiones 1.x (Python) se publican desde el
+# repositorio tramitedoc-agent-py en el mismo bucket. Ver docs/release.md.
+#
+# - Tag `v2.0.0-beta.N` (pre-release): publica en R2 `v<versión>/` y actualiza
+#   SOLO `beta.json`. Los usuarios de `latest.json` siguen con la versión anterior.
+# - Tag `v2.0.0` (estable): además actualiza `latest.json`.
+# - Pull request: compila y empaqueta todo (incluido el instalador), sin publicar.
+# - Promover o volver atrás (rollback): workflow `promote.yml`.
+
+on:
+  push:
+    tags:
+      - "v[2-9].*"
+  pull_request:
+    paths:
+      - ".github/workflows/release-rust.yml"
+      - "installers/windows/**"
+      - "services/tramitedoc-agent/build.rs"
+      - "docker/Dockerfile.api"
+      - "scripts/release/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-rust-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    name: Versión
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          VERSION=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          echo "Versión del workspace: $VERSION"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            if [ "$TAG" != "v$VERSION" ]; then
+              echo "::error::El tag $TAG no coincide con la versión del workspace (v$VERSION)"
+              exit 1
+            fi
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$VERSION" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  agent:
+    name: Agente (${{ matrix.platform }})
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            platform: windows
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            platform: darwin_arm64
+            asset: tramitedoc-agent-darwin-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            platform: darwin_amd64
+            asset: tramitedoc-agent-darwin-amd64
+          # 22.04 (glibc 2.35) para que el binario corra en distribuciones más antiguas.
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            platform: linux_amd64
+            asset: tramitedoc-agent-linux-amd64
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            platform: linux_arm64
+            asset: tramitedoc-agent-linux-arm64
+    env:
+      # Firma de código (opcionales en pre-release, obligatorias en estable).
+      ES_USERNAME: ${{ secrets.ES_USERNAME }}
+      APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+      REQUIRE_SIGNING: ${{ needs.version.outputs.publish == 'true' && needs.version.outputs.prerelease == 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.target }}
+      - name: PC/SC (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libpcsclite-dev
+
+      - name: Firma obligatoria en versiones estables
+        if: env.REQUIRE_SIGNING == 'true'
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ] && [ -z "$ES_USERNAME" ]; then
+            echo "::error::Faltan los secretos de eSigner (ES_*) para firmar el .exe"; exit 1
+          fi
+          if [ "$RUNNER_OS" = "macOS" ] && [ -z "$APPLE_CERT_P12" ]; then
+            echo "::error::Faltan los secretos de Apple (APPLE_*) para firmar y notarizar"; exit 1
+          fi
+
+      - name: Compilar
+        run: cargo build --release --locked -p tramitedoc-agent --target ${{ matrix.target }}
+
+      - name: Preparar binario
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp target/${{ matrix.target }}/release/tramitedoc-agent.exe dist/tramitedoc-agent.exe
+          else
+            cp target/${{ matrix.target }}/release/tramitedoc-agent dist/${{ matrix.asset }}
+            chmod +x dist/${{ matrix.asset }}
+          fi
+
+      - name: Prueba de humo
+        if: matrix.target != 'x86_64-apple-darwin'
+        shell: bash
+        run: |
+          BIN=dist/${{ matrix.asset || 'tramitedoc-agent.exe' }}
+          OUT=$("$BIN" --version)
+          echo "$OUT"
+          [ "$OUT" = "tramitedoc-agent ${{ needs.version.outputs.version }}" ]
+
+      # --- Windows: firma del .exe, instalador y firma del instalador --------
+      - name: Firmar tramitedoc-agent.exe (eSigner)
+        if: runner.os == 'Windows' && env.ES_USERNAME != ''
+        uses: sslcom/esigner-codesign@develop
+        with:
+          command: sign
+          username: ${{ secrets.ES_USERNAME }}
+          password: ${{ secrets.ES_PASSWORD }}
+          credential_id: ${{ secrets.ES_CREDENTIAL_ID }}
+          totp_secret: ${{ secrets.ES_TOTP_SECRET }}
+          file_path: ${{ github.workspace }}\dist\tramitedoc-agent.exe
+          override: true
+          malware_block: false
+          environment_name: PROD
+
+      - name: Instalador (Inno Setup)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iss = 'installers\windows\installer.iss'
+          (Get-Content $iss -Raw).Replace('PLACEHOLDER_VERSION', '${{ needs.version.outputs.version }}') |
+            Set-Content $iss -NoNewline -Encoding utf8
+          iscc $iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc falló ($LASTEXITCODE)" }
+          Copy-Item dist\release\tramitedoc-agent-setup-windows.exe dist\tramitedoc-agent-windows-setup.exe
+
+      - name: Firmar instalador (eSigner)
+        if: runner.os == 'Windows' && env.ES_USERNAME != ''
+        uses: sslcom/esigner-codesign@develop
+        with:
+          command: sign
+          username: ${{ secrets.ES_USERNAME }}
+          password: ${{ secrets.ES_PASSWORD }}
+          credential_id: ${{ secrets.ES_CREDENTIAL_ID }}
+          totp_secret: ${{ secrets.ES_TOTP_SECRET }}
+          file_path: ${{ github.workspace }}\dist\tramitedoc-agent-windows-setup.exe
+          override: true
+          malware_block: false
+          environment_name: PROD
+
+      - name: Verificar firmas (Windows)
+        if: runner.os == 'Windows' && env.ES_USERNAME != ''
+        shell: pwsh
+        run: |
+          foreach ($f in 'dist\tramitedoc-agent.exe', 'dist\tramitedoc-agent-windows-setup.exe') {
+            $sig = Get-AuthenticodeSignature $f
+            if ($sig.Status -ne 'Valid') { throw "$f sin firma válida: $($sig.Status)" }
+            Write-Host "$f firmado por $($sig.SignerCertificate.Subject)"
+          }
+
+      # --- macOS: firma (hardened runtime) y notarización ---------------------
+      - name: Firmar y notarizar (macOS)
+        if: runner.os == 'macOS' && env.APPLE_CERT_P12 != ''
+        env:
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          KC="$RUNNER_TEMP/firma.keychain-db"; KCPW=$(openssl rand -hex 16)
+          echo "$APPLE_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$APPLE_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPW" "$KC" >/dev/null
+          mapfile -t KEYCHAINS < <(security list-keychains -d user | tr -d '" ')
+          security list-keychains -d user -s "$KC" "${KEYCHAINS[@]}"
+          BIN=dist/${{ matrix.asset }}
+          codesign --force --timestamp --options runtime --identifier pe.gob.regionayacucho.tramitedoc \
+            --keychain "$KC" --sign "$APPLE_SIGNING_IDENTITY" "$BIN"
+          codesign --verify --strict --verbose=2 "$BIN"
+          # Un ejecutable suelto no se puede "engrapar" (staple): Gatekeeper
+          # consulta el ticket en línea la primera vez.
+          ditto -c -k --keepParent "$BIN" "$RUNNER_TEMP/notarizar.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/notarizar.zip" --apple-id "$APPLE_ID" \
+            --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+          security delete-keychain "$KC"; rm -f "$RUNNER_TEMP/cert.p12"
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: |
+            dist/tramitedoc-agent.exe
+            dist/tramitedoc-agent-windows-setup.exe
+            dist/tramitedoc-agent-*-*
+          if-no-files-found: error
+
+  api-image:
+    name: Imagen tramitedoc-api
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Iniciar sesión en GHCR
+        if: needs.version.outputs.publish == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: tags
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tramitedoc-api"
+          CHANNEL=$([ "${{ needs.version.outputs.prerelease }}" = "true" ] && echo beta || echo latest)
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "tags=$IMAGE:${{ needs.version.outputs.version }},$IMAGE:$CHANNEL" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.api
+          push: ${{ needs.version.outputs.publish == 'true' }}
+          load: ${{ needs.version.outputs.publish != 'true' }}
+          tags: ${{ steps.tags.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Prueba de humo
+        if: needs.version.outputs.publish != 'true'
+        run: |
+          OUT=$(docker run --rm ${{ steps.tags.outputs.image }}:${{ needs.version.outputs.version }} --version)
+          echo "$OUT"
+          [ "$OUT" = "tramitedoc-api ${{ needs.version.outputs.version }}" ]
+
+  publish:
+    name: Publicar en R2
+    needs: [version, agent, api-image]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    permissions:
+      contents: write
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      BUCKET: ${{ vars.R2_BUCKET_NAME }}
+      ENDPOINT: ${{ vars.R2_ENDPOINT_URL }}
+      PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+      VERSION: ${{ needs.version.outputs.version }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Subir versión a R2
+        run: |
+          cd artifacts
+          ls -l
+          # Todos los archivos esperados, con los nombres de siempre.
+          mapfile -t FILES < ../scripts/release/files.txt
+          for f in "${FILES[@]}"; do [ -f "$f" ] || { echo "::error::falta $f"; exit 1; }; done
+          sha256sum "${FILES[@]}" > SHA256SUMS
+          ../scripts/release/manifest.sh "$VERSION" "$PUBLIC_URL" > manifest.json
+          for f in "${FILES[@]}" SHA256SUMS manifest.json; do
+            aws s3 cp "$f" "s3://$BUCKET/v$VERSION/$f" --endpoint-url "$ENDPOINT"
+          done
+
+      - name: Actualizar canales
+        run: |
+          CHANNELS="beta"
+          [ "$PRERELEASE" = "false" ] && CHANNELS="beta latest"
+          for c in $CHANNELS; do
+            aws s3 cp "s3://$BUCKET/v$VERSION/manifest.json" "s3://$BUCKET/$c.json" \
+              --endpoint-url "$ENDPOINT" --cache-control "no-cache" \
+              --content-type application/json --metadata-directive REPLACE
+            echo "$c.json → v$VERSION"
+          done
+          aws s3 cp scripts/install.sh "s3://$BUCKET/install.sh" --endpoint-url "$ENDPOINT" --cache-control "no-cache"
+          aws s3 cp scripts/uninstall.sh "s3://$BUCKET/uninstall.sh" --endpoint-url "$ENDPOINT" --cache-control "no-cache"
+
+      - name: Release de GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          files: |
+            artifacts/tramitedoc-agent-windows-setup.exe
+            artifacts/tramitedoc-agent.exe
+            artifacts/tramitedoc-agent-darwin-arm64
+            artifacts/tramitedoc-agent-darwin-amd64
+            artifacts/tramitedoc-agent-linux-amd64
+            artifacts/tramitedoc-agent-linux-arm64
+            artifacts/SHA256SUMS

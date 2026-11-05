@@ -1,13 +1,14 @@
 {
   "name": "certificate_details-unknown",
-  "description": "certificate_id inexistente",
+  "description": "Id desconocido: en macOS/Linux se lee el DNIe, sin comparar el id",
   "request": {
     "action": "certificate_details",
     "certificate_id": "NOPE"
   },
   "response": {
-    "status": "error",
-    "error": "handler_error",
-    "message": "Certificado no encontrado: NOPE"
+    "status": "success",
+    "action": "certificate_details",
+    "message": "Certificate details",
+    "data": "{\"subject\": \"CN=PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard,2.5.4.42=JUAN CARLOS,2.5.4.4=PRUEBA PEREZ,2.5.4.5=PNOPE-12345678,C=PE\", \"issuer\": \"CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE\", \"serial_number\": \"4097\", \"not_before\": \"2026-01-01T00:00:00+00:00\", \"not_after\": \"2036-01-01T00:00:00+00:00\", \"signature_algo\": \"sha256\"}"
   }
 }

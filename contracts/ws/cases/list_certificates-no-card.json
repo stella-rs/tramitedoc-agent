@@ -1,0 +1,50 @@
+{
+  "name": "list_certificates-no-card",
+  "description": "Sin lector: solo el Keychain",
+  "request": {
+    "action": "list_certificates"
+  },
+  "response": {
+    "status": "success",
+    "action": "list_certificates",
+    "certificates": [
+      {
+        "id": "keychain-eb181436d4ab29bb0af6ab352fda2fc9516780a2",
+        "subject": "CN=TESTER QUISPE MARIA FAU 20123456789 soft,2.5.4.5=PNOPE-87654321,OU=20123456789,O=ENTIDAD DE PRUEBA,C=PE",
+        "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+        "serial_number": "1002",
+        "not_before": "2026-01-01 00:00:00+00:00",
+        "not_after": "2036-01-01 00:00:00+00:00",
+        "common_name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+        "is_valid": true,
+        "source": "macos-keychain",
+        "dni": "87654321"
+      },
+      {
+        "id": "keychain-2dff0556a62b9229ee2b22419fe80a4fc1e83d2a",
+        "subject": "CN=SIN USO DE CLAVE FAU 20123456789 soft,C=PE",
+        "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+        "serial_number": "2002",
+        "not_before": "2026-01-01 00:00:00+00:00",
+        "not_after": "2036-01-01 00:00:00+00:00",
+        "common_name": "SIN USO DE CLAVE FAU 20123456789 soft",
+        "is_valid": true,
+        "source": "macos-keychain",
+        "dni": ""
+      },
+      {
+        "id": "keychain-9ef6926192e923fa72fac32978404adfdaec5a26",
+        "subject": "CN=VENCIDO ROJAS ANA FIR 11223344 hard,2.5.4.5=DNI:11223344,C=PE",
+        "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+        "serial_number": "2003",
+        "not_before": "2020-01-01 00:00:00+00:00",
+        "not_after": "2021-01-01 00:00:00+00:00",
+        "common_name": "VENCIDO ROJAS ANA FIR 11223344 hard",
+        "is_valid": false,
+        "source": "macos-keychain",
+        "dni": "11223344"
+      }
+    ],
+    "count": 3
+  }
+}

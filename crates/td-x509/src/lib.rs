@@ -1,2 +1,20 @@
-//! Utilidades X.509 (fase 2): nombre y DNI del firmante (FIR/FAU) y parser de
-//! la TSL de INDECOPI (coincidencia en 3 niveles, cache 24 h, fail-open).
+//! Utilidades X.509 puras (sin red, disco ni APIs del SO).
+//!
+//! Reproducen el comportamiento de la versión 1.x (`cryptography` +
+//! `signature/derutil.py`, `certificates/*.py`, `tsl.py`), porque el SGD
+//! muestra y compara esos valores tal cual.
+
+pub mod cert;
+pub mod der;
+pub mod der_util;
+pub mod dni;
+pub mod ecdsa;
+pub mod filters;
+pub mod models;
+pub mod name;
+pub mod ocsp;
+pub mod path;
+pub mod tsl;
+pub mod verify;
+
+pub use cert::ParsedCert;

@@ -37,7 +37,8 @@ message Certificate {
   string dni = 10;
   // El emisor figura en la TSL de INDECOPI. Falso también si la TSL no estuvo disponible.
   bool issuer_accredited = 11;
-  // Algoritmo de firma del certificado, p. ej. "sha256WithRSAEncryption".
+  // Hash del algoritmo de firma con que la CA firmó el certificado
+  // ("sha256", "sha384", ...) o "unknown".
   string signature_algorithm = 12;
   // Certificado en DER.
   bytes der = 13;

@@ -50,12 +50,56 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: PC/SC (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libpcsclite-dev
       - name: Formato
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked
+      # Pruebas con almacenes reales: el Keychain crea uno temporal; en Windows
+      # se importa la PKI de prueba en Cert:\CurrentUser\My del runner.
+      - name: PKI de prueba en el almacén MY (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $pw = ConvertTo-SecureString 'prueba123' -AsPlainText -Force
+          foreach ($p12 in 'fir-legacy.p12', 'ec256-legacy.p12') {
+            Import-PfxCertificate -FilePath "testdata/pki/$p12" -CertStoreLocation Cert:\CurrentUser\My -Password $pw | Out-Null
+          }
+          Get-ChildItem Cert:\CurrentUser\My | Select-Object Subject, HasPrivateKey
+          "TD_WINDOWS_STORE_TEST=1" >> $env:GITHUB_ENV
+      - name: Keychain real (macOS)
+        if: runner.os == 'macOS'
+        run: echo "TD_KEYCHAIN_TEST=1" >> "$GITHUB_ENV"
       - name: Tests (incluye los contratos WebSocket)
         run: cargo test --workspace --locked
+
+  # Modo servidor contra un PostgreSQL real (los services solo existen en Linux).
+  postgres:
+    name: PostgreSQL (td-postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: td
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # La base se borra al empezar la prueba (es del contenedor del job).
+      TD_TEST_DATABASE_URL: postgres://postgres:td@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Repositorio PostgreSQL (migraciones sobre una base ya existente)
+        run: cargo test -p td-postgres --locked -- --nocapture
 
   proto:
     name: Protobuf (buf)
@@ -77,6 +121,38 @@ jobs:
             buf breaking --against ".git#branch=origin/main"
           else
             echo "main aún no tiene proto/: se omite buf breaking"
+          fi
+
+  architecture:
+    # Reglas de dependencias de la arquitectura hexagonal (ver Cargo.toml).
+    name: Arquitectura hexagonal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias entre crates
+        run: |
+          violations=$(cargo metadata --format-version 1 --no-deps | jq -r '
+              def layer: if . == "td-domain" then "domain"
+                elif (. == "td-pades" or . == "td-stamp" or . == "td-x509") then "core"
+                elif . == "td-application" then "application"
+                elif (. == "td-proto" or . == "td-legacy-json") then "shared"
+                elif startswith("td-") then "adapter" else "service" end;
+              def allowed: {domain: [], core: ["domain","core"], application: ["domain","core"],
+                shared: ["domain","core","application"], adapter: ["domain","core","application","shared"],
+                service: ["domain","core","application","shared","adapter"]};
+              [.packages[] | .name as $p | ($p|layer) as $l
+               | .dependencies[] | select(.kind == null and (.name|startswith("td-")))
+               | (.name|layer) as $d | select(allowed[$l] | index($d) | not)
+               | "\($p) (\($l)) -> \(.name) (\($d))"] | .[]')
+          if [ -n "$violations" ]; then
+            echo "::error::Dependencias no permitidas:"; echo "$violations"; exit 1
+          fi
+      - name: Núcleo sin E/S (dominio, aplicación, pades, stamp, x509)
+        run: |
+          if grep -rnE 'std::(fs|net|env|process)|tokio::|reqwest' \
+              crates/td-domain/src crates/td-application/src \
+              crates/td-pades/src crates/td-stamp/src crates/td-x509/src; then
+            echo "::error::El núcleo no hace E/S: usar un puerto de td-domain"; exit 1
           fi
 
   deny:

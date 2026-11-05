@@ -1,0 +1,13 @@
+{
+  "name": "certificate_details-no-card",
+  "description": "Id desconocido y sin lector",
+  "request": {
+    "action": "certificate_details",
+    "certificate_id": "NOPE"
+  },
+  "response": {
+    "status": "error",
+    "error": "handler_error",
+    "message": "No se detectó ningún lector de tarjetas"
+  }
+}

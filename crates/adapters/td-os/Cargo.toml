@@ -1,6 +1,6 @@
 [package]
 name = "td-os"
-description = "Outbound: abrir archivos y carpetas, LibreOffice, sesión de Windows"
+description = "Outbound: archivos, abrir archivos y carpetas, apps de firma, datos del equipo, conversión a PDF y sesión de Windows"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,19 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+getrandom.workspace = true
+sysinfo.workspace = true
+mac_address.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true

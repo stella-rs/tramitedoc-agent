@@ -1,14 +1,17 @@
 [workspace]
 resolver = "3"
-# Dependencias permitidas (arquitectura hexagonal):
-#   td-domain ← td-application ← adapters/* ← services/*
+# Dependencias permitidas (arquitectura hexagonal; la CI las verifica en el
+# job `architecture` de .github/workflows/rust.yml):
+#   td-domain ← td-application ← td-proto, td-legacy-json ← adapters/* ← services/*
 #   td-pades, td-stamp, td-x509: núcleo puro, sin red, disco ni APIs del SO.
+#   Un adaptador nunca depende de otro; lo que comparten va en crates/td-*.
 members = ["crates/td-*", "crates/adapters/*", "services/*"]
 
 [workspace.package]
-version = "0.1.0"
+# 2.x = versión Rust (la Python es 1.x). Debe coincidir con el tag `v<versión>`.
+version = "2.0.0-beta.1"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"  # let chains
 license = "MIT"
 publish = false
 
@@ -16,7 +19,47 @@ publish = false
 # Núcleo
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# X.509 y criptografía
+x509-cert = { version = "0.2", default-features = false, features = ["std"] }
+sha1 = { version = "0.10", features = ["oid"] }
+sha2 = { version = "0.10", features = ["oid"] }
+rsa = { version = "0.9", features = ["sha2"] }
+p256 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
+p384 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
+p12-keystore = "0.4"
+pcsc = "2"
+
+# PDF
+lopdf = { version = "0.47", default-features = false }
+png = "0.18"
+skrifa = "0.49"
+flate2 = "1"
+security-framework = "3"
+
+# Runtime e infraestructura
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "fs", "time", "process", "signal", "sync", "io-util"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+tokio-tungstenite = "0.29"
+tokio-stream = { version = "0.1", features = ["net"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "rustls-tls-native-roots", "http2", "charset", "system-proxy"] }
+url = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+mac_address = "1"
+getrandom = "0.3"
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_System_RemoteDesktop", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Security_Cryptography"] }
+tempfile = "3"
+
+# Modo servidor
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "json", "query", "tokio", "matched-path"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-native-roots", "postgres", "migrate", "macros", "chrono"] }
+jsonwebtoken = { version = "10", default-features = false, features = ["rust_crypto"] }
+dotenvy = "0.15"
 
 # gRPC
 prost = "0.14"
@@ -25,6 +68,8 @@ tonic = "0.14"
 tonic-prost = "0.14"
 tonic-prost-build = "0.14"
 protoc-bin-vendored = "3"
+tonic-health = "0.14"
+tonic-reflection = "0.14"
 
 # Crates internos
 td-domain = { path = "crates/td-domain" }
@@ -33,6 +78,17 @@ td-pades = { path = "crates/td-pades" }
 td-stamp = { path = "crates/td-stamp" }
 td-x509 = { path = "crates/td-x509" }
 td-proto = { path = "crates/td-proto" }
+td-legacy-json = { path = "crates/td-legacy-json" }
+td-ws = { path = "crates/adapters/td-ws" }
+td-grpc = { path = "crates/adapters/td-grpc" }
+td-net = { path = "crates/adapters/td-net" }
+td-os = { path = "crates/adapters/td-os" }
+td-pkcs12 = { path = "crates/adapters/td-pkcs12" }
+td-dnie = { path = "crates/adapters/td-dnie" }
+td-certstore-macos = { path = "crates/adapters/td-certstore-macos" }
+td-certstore-windows = { path = "crates/adapters/td-certstore-windows" }
+td-postgres = { path = "crates/adapters/td-postgres" }
+td-http = { path = "crates/adapters/td-http" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

@@ -4,7 +4,7 @@ use serde::Deserialize;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
-/// Un caso capturado del agente Python.
+/// Un caso capturado de la versión 1.x.
 #[derive(Debug, Deserialize)]
 pub struct Case {
     pub name: String,

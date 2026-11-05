@@ -1,34 +1,12 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-.env
-build/
-develop-eggs/
+# Rust
+/target/
+
+# Builds locales (make build, make installer-windows)
 dist/
-downloads/
-eggs/
-.eggs/
-/lib/
-/lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+installers/windows/installer.iss.tmp
 
-# uv / virtualenv
-.venv/
-.uv/
-# uv.lock  # Descomenta si realmente quieres ignorar el lockfile
-
-# PyInstaller
-*.spec
+# Configuración local del servidor
+.env
 
 # IDEs
 .idea/
@@ -40,15 +18,12 @@ wheels/
 .DS_Store
 Thumbs.db
 
-# Logs & Temp
+# Logs y temporales
 logs/
 *.log
 temp/
 
-# Certificados de firma de codigo (privados, nunca deben subirse)
+# Certificados de firma de código (privados, nunca deben subirse)
 certs/
 *.pfx
 *.cer
-
-# Rust
-/target/

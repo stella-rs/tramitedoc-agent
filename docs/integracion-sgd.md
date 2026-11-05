@@ -354,7 +354,8 @@ async function validarDocumento(pdfUrl: string): Promise<{
   message: string;
   signatures: Array<DocumentSignature & {
     structural_valid: boolean;
-    crypto_valid: boolean;
+    crypto_valid: boolean;          // false si el documento se modificó después de firmarse
+    trust_chain_verified: boolean;  // cadena hasta una raíz de la TSL (no entra en `valid`)
     error: string;
   }>;
 }> {
@@ -372,7 +373,9 @@ async function validarDocumento(pdfUrl: string): Promise<{
 ```
 
 > **`/api/signatures`** → lista firmas con metadatos básicos (nombre, DNI, fecha, posición). No valida criptografía.
-> **`/api/validate`** → igual pero verifica integridad estructural y criptográfica de cada firma. Más lento.
+> **`/api/validate`** → igual pero verifica integridad, firma criptográfica, cadena de confianza y revocación de cada firma. Más lento.
+>
+> El servidor también expone gRPC (`proto/tramitedoc/v1`, `SigningService` y `DocumentService` con la misma API key en `authorization`) en el mismo puerto, para el backend del SGD.
 
 ### Manejo de errores REST
 

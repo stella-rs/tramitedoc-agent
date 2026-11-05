@@ -9,7 +9,47 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-application.workspace = true
+td-os.workspace = true
+td-net.workspace = true
+td-ws.workspace = true
+td-grpc.workspace = true
+td-pkcs12.workspace = true
+td-pades.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+getrandom.workspace = true
+
+# DNIe por PC/SC en macOS y Linux (en Windows llega por el almacén MY).
+[target.'cfg(not(windows))'.dependencies]
+td-dnie.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+td-certstore-macos.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+td-certstore-windows.workspace = true
+
+# Icono y VERSIONINFO del .exe (usa rc.exe del Windows SDK).
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+td-pades.workspace = true
+td-os.workspace = true
+tempfile.workspace = true
+base64.workspace = true
+futures-util.workspace = true
+tokio-tungstenite.workspace = true
 td-proto.workspace = true
+td-x509.workspace = true
+td-dnie = { workspace = true, features = ["test-util"] }
+tonic.workspace = true
+rsa.workspace = true
 
 [lints]
 workspace = true

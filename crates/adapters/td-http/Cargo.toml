@@ -1,6 +1,6 @@
 [package]
 name = "td-http"
-description = "Inbound: API REST de compatibilidad (modo servidor)"
+description = "Inbound: API REST del modo servidor (axum), compatible con la de FastAPI de la versión 1.x"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,13 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-application.workspace = true
+td-legacy-json.workspace = true
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true

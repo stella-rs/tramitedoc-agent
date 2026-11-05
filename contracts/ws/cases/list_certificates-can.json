@@ -1,0 +1,51 @@
+{
+  "name": "list_certificates-can",
+  "description": "CAN filtra el Keychain por DNI; el DNIe no se filtra",
+  "request": {
+    "action": "list_certificates",
+    "can": "87654321"
+  },
+  "response": {
+    "status": "success",
+    "action": "list_certificates",
+    "certificates": [
+      {
+        "id": "12345678-1001",
+        "subject": "CN=PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard,2.5.4.42=JUAN CARLOS,2.5.4.4=PRUEBA PEREZ,2.5.4.5=PNOPE-12345678,C=PE",
+        "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+        "serial_number": "1001",
+        "not_before": "2026-01-01 00:00:00+00:00",
+        "not_after": "2036-01-01 00:00:00+00:00",
+        "common_name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+        "is_valid": true,
+        "source": "dnie-v2-native",
+        "dni": "12345678"
+      },
+      {
+        "id": "keychain-eb181436d4ab29bb0af6ab352fda2fc9516780a2",
+        "subject": "CN=TESTER QUISPE MARIA FAU 20123456789 soft,2.5.4.5=PNOPE-87654321,OU=20123456789,O=ENTIDAD DE PRUEBA,C=PE",
+        "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+        "serial_number": "1002",
+        "not_before": "2026-01-01 00:00:00+00:00",
+        "not_after": "2036-01-01 00:00:00+00:00",
+        "common_name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+        "is_valid": true,
+        "source": "macos-keychain",
+        "dni": "87654321"
+      },
+      {
+        "id": "keychain-2dff0556a62b9229ee2b22419fe80a4fc1e83d2a",
+        "subject": "CN=SIN USO DE CLAVE FAU 20123456789 soft,C=PE",
+        "issuer": "CN=Tramitedoc TEST Root CA - NO CONFIAR,O=Stella Projects TEST,C=PE",
+        "serial_number": "2002",
+        "not_before": "2026-01-01 00:00:00+00:00",
+        "not_after": "2036-01-01 00:00:00+00:00",
+        "common_name": "SIN USO DE CLAVE FAU 20123456789 soft",
+        "is_valid": true,
+        "source": "macos-keychain",
+        "dni": ""
+      }
+    ],
+    "count": 3
+  }
+}

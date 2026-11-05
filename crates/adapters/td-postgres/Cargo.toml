@@ -1,6 +1,6 @@
 [package]
 name = "td-postgres"
-description = "Outbound: API keys y auditoría (modo servidor)"
+description = "Outbound: API keys, dominios permitidos y auditoría en PostgreSQL (sqlx)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,13 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+sqlx.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+td-application.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true

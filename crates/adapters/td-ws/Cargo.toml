@@ -1,6 +1,6 @@
 [package]
 name = "td-ws"
-description = "Inbound: WebSocket JSON compatible con el protocolo actual"
+description = "Inbound: WebSocket JSON compatible con el protocolo de la versión 1.x"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,8 +9,19 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-application.workspace = true
+td-legacy-json.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+base64.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+futures-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true

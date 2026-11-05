@@ -9,6 +9,15 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-x509.workspace = true
+td-pades.workspace = true
+td-stamp.workspace = true
+tracing.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true }
+tempfile.workspace = true
 
 [lints]
 workspace = true

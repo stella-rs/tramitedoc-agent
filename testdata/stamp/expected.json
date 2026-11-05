@@ -1,0 +1,5507 @@
+{
+ "fecha_unix": 1778100837,
+ "cases": [
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    793.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    769.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    389.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    59.80000000000007,
+    91.7,
+    126.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    607.1,
+    264.25,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    91.7,
+    197.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    438.7,
+    323.75,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    793.16,
+    585.45,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    585.45,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    769.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    389.0,
+    198.7,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    59.80000000000007,
+    91.2,
+    126.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    607.1,
+    263.75,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    91.2,
+    197.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    438.7,
+    323.25,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    777.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    761.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    381.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    5.95,
+    65.55000000000007,
+    121.2,
+    126.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    178.5,
+    612.85,
+    293.75,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    121.2,
+    192.05000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    238.0,
+    444.45,
+    353.25,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    777.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    761.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    381.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    54.05000000000007,
+    88.45,
+    126.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    601.35,
+    261.0,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    88.45,
+    203.55000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    432.95,
+    320.5,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    744.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    736.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    720.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    61.2,
+    364.0,
+    203.7,
+    396.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    6.12,
+    52.30000000000007,
+    91.87,
+    118.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    183.6,
+    567.1,
+    269.35,
+    633.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    6.12,
+    123.80000000000007,
+    91.87,
+    190.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    244.8,
+    408.7,
+    330.55,
+    475.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    459.0,
+    722.16,
+    711.0,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    122.4,
+    518.4,
+    282.4,
+    554.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    744.16,
+    598.2,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    736.16,
+    598.2,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    720.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    61.2,
+    364.0,
+    200.39999999999998,
+    396.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    6.12,
+    52.30000000000007,
+    91.37,
+    118.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    183.6,
+    567.1,
+    268.85,
+    633.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    6.12,
+    123.80000000000007,
+    91.37,
+    190.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    244.8,
+    408.7,
+    330.05,
+    475.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    459.0,
+    722.16,
+    711.0,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    122.4,
+    518.4,
+    282.4,
+    554.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    736.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    728.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    712.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    61.2,
+    356.0,
+    203.7,
+    396.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    6.12,
+    58.05000000000007,
+    121.37,
+    118.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    183.6,
+    572.85,
+    298.85,
+    633.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    6.12,
+    123.80000000000007,
+    121.37,
+    184.55000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    244.8,
+    414.45,
+    360.05,
+    475.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    459.0,
+    722.16,
+    711.0,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    122.4,
+    518.4,
+    282.4,
+    554.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    736.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    728.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    459.0,
+    712.16,
+    601.5,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    61.2,
+    356.0,
+    203.7,
+    396.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    6.12,
+    46.55000000000007,
+    88.62,
+    118.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    183.6,
+    561.35,
+    266.1,
+    633.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    6.12,
+    123.80000000000007,
+    88.62,
+    196.05000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    244.8,
+    402.95,
+    327.3,
+    475.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    459.0,
+    722.16,
+    711.0,
+    776.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/letter-1p.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    122.4,
+    518.4,
+    282.4,
+    554.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    43.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    51.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    67.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    297.5,
+    84.2,
+    329.5,
+    226.7
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    505.75,
+    8.42,
+    572.25,
+    94.17
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    119.0,
+    252.6,
+    185.5,
+    338.35
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    434.25,
+    8.42,
+    500.75,
+    94.17
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    336.8,
+    304.5,
+    422.55
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    65.89999999999998,
+    883.5
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    178.5,
+    168.4,
+    214.5,
+    328.4
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    43.89999999999998,
+    770.7
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    51.89999999999998,
+    770.7
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    67.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    297.5,
+    84.2,
+    329.5,
+    223.39999999999998
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    505.75,
+    8.42,
+    572.25,
+    93.67
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    119.0,
+    252.6,
+    185.5,
+    337.85
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    434.25,
+    8.42,
+    500.75,
+    93.67
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    336.8,
+    304.5,
+    422.05
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    65.89999999999998,
+    883.5
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    178.5,
+    168.4,
+    214.5,
+    328.4
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    51.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    59.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    75.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    297.5,
+    84.2,
+    337.5,
+    226.7
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    505.75,
+    8.42,
+    566.5,
+    123.67
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    119.0,
+    252.6,
+    179.75,
+    367.85
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    440.0,
+    8.42,
+    500.75,
+    123.67
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    238.0,
+    336.8,
+    298.75,
+    452.05
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    65.89999999999998,
+    883.5
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    178.5,
+    168.4,
+    214.5,
+    328.4
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    51.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    59.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    75.89999999999998,
+    774.0
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    297.5,
+    84.2,
+    337.5,
+    226.7
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    505.75,
+    8.42,
+    578.0,
+    90.92
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    119.0,
+    252.6,
+    191.25,
+    335.1
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    428.5,
+    8.42,
+    500.75,
+    90.92
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    336.8,
+    310.25,
+    419.3
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    11.899999999999977,
+    631.5,
+    65.89999999999998,
+    883.5
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "pdf/source/a4-rotated.pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    178.5,
+    168.4,
+    214.5,
+    328.4
+   ],
+   "rotate": 90
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    793.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    769.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    389.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.3,
+    91.7,
+    197.8
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    607.1,
+    264.25,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    91.7,
+    197.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    438.7,
+    323.75,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    793.16,
+    585.45,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    585.45,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    769.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    389.0,
+    198.7,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.3,
+    91.2,
+    197.8
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    607.1,
+    263.75,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    91.2,
+    197.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    438.7,
+    323.25,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    777.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    761.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    381.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    5.95,
+    131.3,
+    121.2,
+    192.05
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    178.5,
+    612.85,
+    293.75,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    121.2,
+    192.05000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    238.0,
+    444.45,
+    353.25,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    777.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    761.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    381.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.3,
+    88.45,
+    203.55
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    601.35,
+    261.0,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    88.45,
+    203.55000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    432.95,
+    320.5,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    793.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    769.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    389.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    202.8,
+    91.7,
+    269.3
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    607.1,
+    264.25,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    91.7,
+    197.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    438.7,
+    323.75,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    793.16,
+    585.45,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    585.45,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    769.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    389.0,
+    198.7,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    202.8,
+    91.2,
+    269.3
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    607.1,
+    263.75,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    91.2,
+    197.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    438.7,
+    323.25,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    777.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    761.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    381.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    5.95,
+    202.8,
+    121.2,
+    263.55
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    178.5,
+    612.85,
+    293.75,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    121.2,
+    192.05000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    238.0,
+    444.45,
+    353.25,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    777.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    761.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    381.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    202.8,
+    88.45,
+    275.05
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    601.35,
+    261.0,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    88.45,
+    203.55000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    432.95,
+    320.5,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/vb-stack[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    793.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    769.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    389.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    59.80000000000007,
+    91.7,
+    126.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    607.1,
+    264.25,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    91.7,
+    197.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR",
+    "12345678 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    438.7,
+    323.75,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    793.16,
+    585.45,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    585.45,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    769.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU 20123456789 soft",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    389.0,
+    198.7,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    59.80000000000007,
+    91.2,
+    126.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    607.1,
+    263.75,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    91.2,
+    197.80000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por TESTER",
+    "QUISPE MARIA FAU",
+    "20123456789 soft",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    438.7,
+    323.25,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "TESTER QUISPE MARIA FAU 20123456789 soft",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    777.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    761.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR 87654321",
+    "hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    381.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    5.95,
+    65.55000000000007,
+    121.2,
+    126.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    178.5,
+    612.85,
+    293.75,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    121.2,
+    192.05000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por WWWWWWWWWW",
+    "MMMMMMMMMMMM QQQQQQ FIR",
+    "87654321 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    238.0,
+    444.45,
+    353.25,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "WWWWWWWWWW MMMMMMMMMMMM QQQQQQ FIR 87654321 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {},
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    785.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Especialista de Pruebas"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Especialista de Pruebas",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    777.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "cargo": "Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+    "motivo": "Doy conformidad — revisión técnica"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC",
+    "Motivo: Doy conformidad — revisión",
+    "técnica",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    446.25,
+    761.16,
+    588.75,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "stamp_x": 0.1,
+    "stamp_y": 0.5
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo Peña",
+    "Íñiguez de los Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Soy el autor del documento",
+    "Fecha: 06.05.2026 15:53:57 -0500"
+   ],
+   "bounds": [
+    59.5,
+    381.0,
+    202.0,
+    421.0
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°"
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    54.05000000000007,
+    88.45,
+    126.30000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "stamp_x": 0.3,
+    "stamp_y": 0.2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    178.5,
+    601.35,
+    261.0,
+    673.6
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 2
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    5.95,
+    131.30000000000007,
+    88.45,
+    203.55000000000007
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "visto_bueno": true,
+    "motivo": "Doy V° B°",
+    "vb_orden": 3,
+    "stamp_x": 0.4,
+    "stamp_y": 0.4
+   },
+   "lines": [
+    "Firmado digitalmente por Ñuflo",
+    "Peña Íñiguez de los",
+    "Ángeles Zúñiga FIR",
+    "11223344 hard",
+    "Motivo: Doy V° B°",
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ],
+   "bounds": [
+    238.0,
+    432.95,
+    320.5,
+    505.2
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "lugar_y_fecha": "Ayacucho, 04 de noviembre del 2026"
+   },
+   "lines": [
+    "RESOLUCIÓN N° 000123-2026-GRA/GG",
+    "Ayacucho, 04 de noviembre del 2026"
+   ],
+   "bounds": [
+    446.25,
+    771.16,
+    698.25,
+    825.16
+   ],
+   "rotate": 0
+  },
+  {
+   "pdf": "golden/a4-default[F].pdf",
+   "name": "Ñuflo Peña Íñiguez de los Ángeles Zúñiga FIR 11223344 hard",
+   "variant": {
+    "membrete_solo": true,
+    "nombre_doc": "X",
+    "stamp_x": 0.2,
+    "stamp_y": 0.3
+   },
+   "lines": [
+    "X"
+   ],
+   "bounds": [
+    119.0,
+    553.4,
+    279.0,
+    589.4
+   ],
+   "rotate": 0
+  }
+ ],
+ "membrete": {
+  "pdf/source/a4-1p.pdf": [
+   85.0,
+   692.0,
+   566.7,
+   832.0
+  ],
+  "pdf/source/letter-1p.pdf": [
+   85.0,
+   642.0,
+   583.7,
+   782.0
+  ],
+  "pdf/source/a4-rotated.pdf": [
+   85.0,
+   692.0,
+   566.7,
+   832.0
+  ],
+  "golden/vb[F].pdf": [
+   85.0,
+   692.0,
+   566.7,
+   832.0
+  ],
+  "golden/vb-stack[F].pdf": [
+   85.0,
+   692.0,
+   566.7,
+   832.0
+  ],
+  "golden/a4-default[F].pdf": [
+   85.0,
+   692.0,
+   566.7,
+   832.0
+  ]
+ },
+ "wrap": [
+  {
+   "text": "Firmado digitalmente por PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
+   "width": 35,
+   "lines": [
+    "Firmado digitalmente por PRUEBA",
+    "PEREZ JUAN CARLOS FIR 12345678 hard"
+   ]
+  },
+  {
+   "text": "Cargo: Jefa de Área de Señalización y Control-de-Calidad GG-OTIC",
+   "width": 35,
+   "lines": [
+    "Cargo: Jefa de Área de Señalización",
+    "y Control-de-Calidad GG-OTIC"
+   ]
+  },
+  {
+   "text": "Motivo: Doy conformidad — revisión técnica",
+   "width": 35,
+   "lines": [
+    "Motivo: Doy conformidad — revisión",
+    "técnica"
+   ]
+  },
+  {
+   "text": "Fecha: 06.05.2026 15:53:57 -0500",
+   "width": 26,
+   "lines": [
+    "Fecha: 06.05.2026 15:53:57",
+    "-0500"
+   ]
+  },
+  {
+   "text": "supercalifragilisticoespialidoso-extraordinario",
+   "width": 12,
+   "lines": [
+    "supercalifra",
+    "gilisticoesp",
+    "ialidoso-ext",
+    "raordinario"
+   ]
+  },
+  {
+   "text": "a-b c--d ee-ff-gg h-i-j",
+   "width": 5,
+   "lines": [
+    "a-b c",
+    "--d",
+    "ee-",
+    "ff-gg",
+    "h-i-j"
+   ]
+  },
+  {
+   "text": "  espacios   iniciales y   finales  ",
+   "width": 10,
+   "lines": [
+    "  espacios",
+    "iniciales",
+    "y",
+    "finales"
+   ]
+  },
+  {
+   "text": "RESOLUCIÓN N° 000123-2026-GRA/GG-OTIC-ABCDE",
+   "width": 20,
+   "lines": [
+    "RESOLUCIÓN N°",
+    "000123-2026-GRA/GG-",
+    "OTIC-ABCDE"
+   ]
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "width": 35,
+   "lines": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxx"
+   ]
+  },
+  {
+   "text": "",
+   "width": 10,
+   "lines": []
+  }
+ ]
+}
