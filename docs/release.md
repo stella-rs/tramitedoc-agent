@@ -1,0 +1,101 @@
+# Publicación y salida a producción de la versión Rust
+
+La versión Rust es la **2.x**; la Python, la **1.x**. Conviven en el mismo
+bucket de R2 con los mismos nombres de archivo, así que `scripts/install.sh` y
+`tramitedoc-gui/scripts/fetch-agent.ps1` funcionan con las dos sin cambios.
+
+| Workflow | Cuándo | Qué hace |
+| --- | --- | --- |
+| `release.yml` | tag `v1.*` | Versión Python (sin cambios). |
+| `release-rust.yml` | tag `v2.*` (o mayor) | Agente para Windows, macOS (arm64 y x86_64) y Linux (amd64 y arm64), instalador de Windows e imagen `ghcr.io/<owner>/tramitedoc-api`. En PRs que tocan el empaquetado solo compila. |
+| `promote.yml` | manual | Apunta `latest.json` o `beta.json` a una versión ya publicada (promoción o rollback). |
+
+## Canales
+
+- **`beta.json`**: lo actualiza cualquier tag de la versión Rust. Un tag con
+  sufijo de pre-release (`v2.0.0-beta.1`) **solo** toca `beta.json`.
+- **`latest.json`**: lo que instalan todos. Lo actualiza un tag estable
+  (`v2.0.0`), o `promote.yml`.
+
+Cada versión queda en `v<versión>/` con los binarios, `SHA256SUMS` y
+`manifest.json` (el contenido que tendrá el canal).
+
+Instalar la beta:
+
+- **Windows**: el instalador de `beta.json` → `downloads.windows`.
+- **macOS / Linux**: `curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash`.
+- **tramitedoc-gui**: `$env:AGENT_VERSION="2.0.0-beta.1"` antes de `fetch-agent.ps1`.
+
+## Publicar
+
+1. Cambiar `version` en `[workspace.package]` de `Cargo.toml` (el tag tiene
+   que coincidir: el workflow falla si no).
+2. `git tag v2.0.0-beta.1 && git push origin v2.0.0-beta.1`.
+3. Revisar el release de GitHub (marcado como pre-release) y `beta.json`.
+
+## Promover y volver atrás
+
+`Actions → Promover versión → Run workflow`:
+
+- **Promover la beta a todos**: `version=2.0.0-beta.3`, `channel=latest`.
+- **Rollback a Python**: `version=1.1.8`, `channel=latest`. Los equipos que ya
+  tienen la 2.x siguen con ella hasta reinstalar: el instalador Python se
+  instala encima de la Rust (mismo `AppId`) y vuelve a crear la regla de
+  firewall y la exclusión de Defender.
+
+El workflow comprueba que todos los archivos de esa versión existan antes de
+tocar el canal.
+
+## Firma de código
+
+Los pasos de firma corren solo si los secretos existen. En **pre-release** son
+opcionales (se publica sin firmar, con aviso). En una versión **estable** son
+obligatorios: el workflow falla sin ellos.
+
+| Plataforma | Secretos | Qué se firma |
+| --- | --- | --- |
+| Windows (eSigner de SSL.com, el mismo certificado EV de `scripts/sign-windows-installer.ps1`) | `ES_USERNAME`, `ES_PASSWORD`, `ES_CREDENTIAL_ID`, `ES_TOTP_SECRET` | `tramitedoc-agent.exe` (antes de empaquetarlo) y el instalador. Se verifica con `Get-AuthenticodeSignature`. |
+| macOS (Developer ID) | `APPLE_CERT_P12` (base64), `APPLE_CERT_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Binario con hardened runtime, notarizado con `notarytool`. Un ejecutable suelto no se puede engrapar: Gatekeeper consulta el ticket en línea la primera vez. |
+
+R2 usa los mismos secretos y variables del entorno `cloudflare` que la versión
+Python (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`,
+`R2_ENDPOINT_URL`, `R2_PUBLIC_URL`).
+
+## Qué cambia al instalar la 2.x encima de la 1.x
+
+- Mismas rutas (`C:\Tramitedoc`, `%LOCALAPPDATA%\Tramitedoc\config.json`, logs),
+  misma tarea programada y el mismo mutex de instancia única. El `config.json`
+  existente se respeta.
+- El WebSocket escucha **solo en `127.0.0.1`** (antes, en todas las
+  interfaces). El instalador quita la regla de firewall que ya no hace falta.
+- Ya no se excluye `C:\Tramitedoc` del antivirus (era por el empaquetado de
+  PyInstaller). Se mantiene el permiso de "Acceso controlado a carpetas" para
+  el agente, ONLYOFFICE y Word.
+- `allowed_origins` vacío = cualquier origen, como la versión Python. Para
+  restringirlo, agregar los orígenes del SGD al `config.json`.
+
+## Beta: qué probar antes de promover
+
+En equipos reales del grupo piloto, con la versión Python como referencia:
+
+- [ ] **Instalar encima de la 1.x** y comprobar que arranca sola al iniciar
+      sesión, al desbloquear y con cambio rápido de usuario (dos usuarios).
+- [ ] Firmar desde el **SGD web** (WebSocket) con certificado del almacén de
+      Windows, con **DNIe** (v2 y v3 con CAN) y con `.pfx`.
+- [ ] Visto bueno, membrete y numerador: el sello coincide con el de la 1.x.
+- [ ] Las firmas validan en **Adobe Acrobat** y **FirmaPerú**.
+- [ ] Con TSA acreditada: PAdES-B-T y, con revocación disponible, B-LT.
+- [ ] `validate_document` da lo mismo que la 1.x en documentos reales, salvo
+      los alterados (que la 1.x daba por válidos).
+- [ ] Guardar en `Documentos\TDOCUMENTOS` con "Acceso controlado a carpetas"
+      activado.
+- [ ] Desinstalar, y **rollback**: instalar la 1.x encima de la 2.x.
+- [ ] macOS: Keychain y DNIe por PC/SC; el binario firmado pasa Gatekeeper.
+
+Servidor (`tramitedoc-api`):
+
+- [ ] Levantar la imagen contra una **copia** de la base de producción: las
+      keys existentes funcionan y `/api/admin/*` responde con
+      `ZITADEL_PROJECT_ID` configurado.
+- [ ] gRPC a través del proxy de producción (HTTP/2 hacia el backend).
+- [ ] El SGD backend firma por REST como hoy.

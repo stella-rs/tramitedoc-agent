@@ -376,6 +376,22 @@ del documento y la del logo pueden apuntar a cualquier host, incluida la red int
 - Beta con un grupo reducido de usuarios conviviendo con la versión Python; plan de rollback
   (volver a publicar el binario Python en `latest.json`).
 
+**Estado (2026-11-05):** el empaquetado y la publicación están listos (`docs/release.md`); faltan
+los secretos de firma de código en GitHub, la primera beta y la validación en equipos reales.
+
+- `release-rust.yml` (tags `v2.*`): agente para Windows, macOS arm64/x86_64 (el x86_64 ya no
+  necesita el runner propio) y Linux amd64/arm64 sobre Ubuntu 22.04 (glibc 2.35); instalador de
+  Windows; imagen `ghcr.io/<owner>/tramitedoc-api`. En PRs compila y empaqueta sin publicar.
+- **Canales**: una pre-release solo actualiza `beta.json`; una estable, también `latest.json`.
+  `promote.yml` apunta un canal a cualquier versión publicada (rollback a la 1.1.8 incluido).
+  `release.yml` (Python) queda limitado a los tags `v1.*`.
+- **Instalador**: el mismo `installer.iss` (mismo `AppId`, se instala encima en los dos
+  sentidos) con `/DAgentFlavor=rust`: sin regla de firewall (el agente escucha en loopback) y
+  sin exclusión de antivirus (era por PyInstaller); se quitan las que dejó la 1.x.
+- `.exe` sin consola, con icono y VERSIONINFO (`build.rs`). Versión del workspace: `2.0.0-beta.1`.
+- Firma de código: eSigner (Windows) y Developer ID + notarización (macOS) cuando existen los
+  secretos; obligatoria en versiones estables.
+
 **Total estimado: 15–20 semanas para una persona** (≈ 3 meses con dos personas).
 Es más que la estimación inicial porque incluye gRPC, el modo servidor separado y el empaquetado.
 
