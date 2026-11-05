@@ -259,7 +259,10 @@ impl SigningUseCases {
         let (pages, bounds, appearance, prefix) = match kind {
             SignKind::Membrete => {
                 let b = td_stamp::membrete(&pdf);
-                let logo = logo.or_else(|| self.default_logo(false));
+                let logo = match logo {
+                    Some(l) => Some(l),
+                    None => self.default_logo(false).await,
+                };
                 (
                     vec![1],
                     b,
@@ -281,8 +284,10 @@ impl SigningUseCases {
                 let b = td_stamp::calculate(&pdf, &data);
                 let logo = if data.membrete_solo {
                     None
+                } else if logo.is_some() {
+                    logo
                 } else {
-                    logo.or_else(|| self.default_logo(data.visto_bueno))
+                    self.default_logo(data.visto_bueno).await
                 };
                 let prefix = if data.membrete_solo {
                     "NumeracionDigital"
@@ -437,15 +442,18 @@ impl SigningUseCases {
     }
 
     /// Logo instalado: `logo-vb.png` para V°B°, `logo.png` para el resto.
-    fn default_logo(&self, visto_bueno: bool) -> Option<td_stamp::render::Logo> {
+    async fn default_logo(&self, visto_bueno: bool) -> Option<td_stamp::render::Logo> {
         let file = if visto_bueno {
             "logo-vb.png"
         } else {
             "logo.png"
         };
-        std::fs::read(self.config.assets_dir.join(file))
-            .ok()
-            .and_then(|b| td_stamp::render::Logo::from_png(&b).ok())
+        let bytes = self
+            .files
+            .read(&self.config.assets_dir.join(file))
+            .await
+            .ok()?;
+        td_stamp::render::Logo::from_png(&bytes).ok()
     }
 
     /// "Ubicación" PAdES con trazabilidad técnica, formato FirmaONPE:
