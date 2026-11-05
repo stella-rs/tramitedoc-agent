@@ -1,6 +1,6 @@
 [package]
 name = "td-certstore-macos"
-description = "Outbound: Keychain de macOS"
+description = "Outbound: identidades de firma del Keychain de macOS"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,19 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-x509.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework.workspace = true
+
+[dev-dependencies]
+rsa.workspace = true
+p256.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true
