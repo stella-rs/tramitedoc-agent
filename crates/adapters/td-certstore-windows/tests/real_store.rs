@@ -1,5 +1,4 @@
-//! Almacén MY real. Requiere `TD_WINDOWS_STORE_TEST=1` y que el CI haya
-//! importado `fir-legacy.p12` y `ec256-legacy.p12` en `Cert:\CurrentUser\My`.
+//! Real MY store; needs `TD_WINDOWS_STORE_TEST=1` and CI-imported `fir-legacy.p12`/`ec256-legacy.p12` in `Cert:\CurrentUser\My`.
 #![cfg(windows)]
 
 use std::sync::Arc;
@@ -21,7 +20,7 @@ impl Clock for Now {
     }
 }
 
-/// TSL no disponible: fail-open.
+/// TSL unavailable: fail-open.
 struct NoTsl;
 impl TrustList for NoTsl {
     fn trusted_issuers(&self) -> BoxFuture<'_, Arc<TrustedIssuers>> {
@@ -74,7 +73,7 @@ async fn lists_and_signs_with_the_my_store() {
         }
     }
 
-    // Búsqueda por número de serie y por CN, como la versión 1.x.
+    // Lookup by serial number and by CN, like 1.x.
     assert!(store.find("1001").await.unwrap().is_some());
     assert!(
         store

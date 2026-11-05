@@ -5,7 +5,7 @@ use td_domain::ports::Launcher;
 use td_domain::{DomainError, Result};
 use tracing::info;
 
-/// Abre archivos y carpetas con la aplicación predeterminada del SO.
+/// Opens files and folders with the OS default application.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemLauncher;
 
@@ -27,8 +27,7 @@ impl Launcher for SystemLauncher {
 
 #[cfg(windows)]
 fn open(path: &Path, folder: bool) -> Result<()> {
-    // El agente corre en segundo plano: sin esto Windows no deja que la app
-    // abierta pase al frente (solo parpadea en la barra de tareas).
+    // The agent runs in the background: without this Windows won't bring the opened app to the front (it just flashes in the taskbar).
     crate::windows::allow_foreground();
     if folder {
         spawn(Command::new("explorer").arg(path))

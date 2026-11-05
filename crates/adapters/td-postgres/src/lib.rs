@@ -1,12 +1,4 @@
-//! API keys, dominios permitidos y auditoría en PostgreSQL.
-//!
-//! Mismo esquema que la versión 1.x (`db/migrations/*.sql`, copiados tal
-//! cual en `migrations/`), así que la versión Rust puede usar la base de datos
-//! de producción actual. Las migraciones son idempotentes (`IF NOT EXISTS`):
-//! en una base creada por la 1.x, sqlx las vuelve a aplicar sin cambios y
-//! empieza a registrarlas en `_sqlx_migrations`.
-//!
-//! Consultas en tiempo de ejecución (no `query!`): compilar no necesita una base.
+//! API keys, domains and audit on the 1.x PostgreSQL schema (idempotent migrations); runtime queries, no DB to build.
 
 use std::time::Duration;
 
@@ -19,7 +11,7 @@ use td_domain::{DomainError, Result};
 
 pub static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
-/// Conexión a PostgreSQL (implementa [`ApiKeyRepository`] y [`AuditLog`]).
+/// PostgreSQL connection (implements [`ApiKeyRepository`] and [`AuditLog`]).
 #[derive(Clone)]
 pub struct Postgres {
     pool: PgPool,
@@ -57,7 +49,7 @@ fn key_row(r: &PgRow) -> std::result::Result<ApiKey, sqlx::Error> {
 }
 
 impl Postgres {
-    /// Pool como el de la 1.x (2–10 conexiones). Falla si la base no responde.
+    /// Pool like 1.x's (2–10 connections); fails if the database doesn't respond.
     pub async fn connect(url: &str) -> Result<Self> {
         let pool = PgPoolOptions::new()
             .min_connections(2)
@@ -156,8 +148,7 @@ impl ApiKeyRepository for Postgres {
 
     fn update<'a>(&'a self, id: &'a str, u: &'a ApiKeyUpdate) -> BoxFuture<'a, Result<()>> {
         Box::pin(async move {
-            // COALESCE deja el valor actual cuando el campo no viene; para la
-            // expiración, $4 indica si hay que tocarla (y $5 puede ser NULL).
+            // COALESCE keeps absent fields; $4 says whether to touch expiry ($5 may be NULL).
             sqlx::query(
                 "UPDATE api_keys SET \
                    name = COALESCE($2, name), \

@@ -1,8 +1,4 @@
-//! Adaptador WebSocket.
-//!
-//! Responde **exactamente** como la versión 1.x: el SGD web
-//! (`useAgentWebSocket`) depende de ese formato. El contrato está congelado en
-//! `contracts/ws/cases/*.json`; ver `contracts/ws/README.md`.
+//! WebSocket adapter answering exactly like 1.x (web SGD `useAgentWebSocket` relies on it; contract frozen in `contracts/ws`).
 
 pub mod contract;
 pub mod dispatch;

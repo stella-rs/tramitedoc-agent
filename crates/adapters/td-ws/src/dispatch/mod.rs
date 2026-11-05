@@ -1,0 +1,127 @@
+//! Command routing: translates protocol JSON into use-case calls.
+
+mod codec;
+mod documents;
+mod params;
+mod signing;
+mod system;
+
+use serde_json::{Map, Value};
+use td_application::{
+    CertificateUseCases, DesktopUseCases, SignKind, SigningUseCases, ValidationUseCases,
+};
+use td_domain::{DomainError, Result};
+use tracing::{error, info, warn};
+
+use crate::protocol::{action_text, error as error_msg, ok};
+
+pub use codec::{decode_base64_lenient, encode_base64};
+use params::Payload;
+
+/// Error with its own kind (almost always `handler_error`).
+struct Failure {
+    kind: &'static str,
+    message: String,
+}
+
+impl From<DomainError> for Failure {
+    fn from(e: DomainError) -> Self {
+        Self {
+            kind: "handler_error",
+            message: e.to_string(),
+        }
+    }
+}
+
+/// 1.x commands that arrive in later phases.
+const LATER_PHASES: &[&str] = &[];
+
+#[derive(Clone)]
+pub struct Dispatcher {
+    app: DesktopUseCases,
+    certs: CertificateUseCases,
+    signing: SigningUseCases,
+    validation: ValidationUseCases,
+}
+
+impl Dispatcher {
+    pub fn new(
+        app: DesktopUseCases,
+        certs: CertificateUseCases,
+        signing: SigningUseCases,
+        validation: ValidationUseCases,
+    ) -> Self {
+        Self {
+            app,
+            certs,
+            signing,
+            validation,
+        }
+    }
+
+    /// Handles one text message and returns the serialized response.
+    pub async fn handle(&self, raw: &str) -> String {
+        let cmd: Value = match serde_json::from_str(raw) {
+            Ok(v) => v,
+            Err(_) => return error_msg("invalid_json", "Failed to parse command"),
+        };
+        let Value::Object(cmd) = cmd else {
+            return error_msg("invalid_json", "Expected JSON object");
+        };
+        let action = action_text(cmd.get("action"));
+        info!("Comando recibido: {action}");
+
+        match self.route(&action, &Payload(&cmd)).await {
+            Some(Ok(fields)) => ok(&action, fields),
+            Some(Err(f)) => {
+                error!("Error en handler '{action}': {}", f.message);
+                error_msg(f.kind, &f.message)
+            }
+            None => {
+                warn!("Comando no reconocido: {action}");
+                error_msg(
+                    "unknown_command",
+                    &format!("Command not recognized: {action}"),
+                )
+            }
+        }
+    }
+
+    async fn route(
+        &self,
+        action: &str,
+        p: &Payload<'_>,
+    ) -> Option<std::result::Result<Map<String, Value>, Failure>> {
+        let result: Result<Map<String, Value>> = match action {
+            "health_check" => Ok(self.health_check()),
+            "get_machine_info" => Ok(self.machine_info()),
+            "list_sign_apps" => Ok(self.list_sign_apps()),
+            // `download_and_open` and `open_base64_doc` read `year` (not `subfolder`).
+            "download_and_open" => self.download_and_open(p).await,
+            "open_base64_doc" => self.open_base64_doc(p).await,
+            // `read_file` and `convert_to_pdf` accept `year` or `subfolder`.
+            "read_file" => self.read_file(p).await,
+            "download_to_temp" => self.download_to_temp(p).await,
+            "open_folder" => self.open_folder(p).await,
+            "convert_to_pdf" => self.convert_to_pdf(p).await,
+            "list_certificates" => self.list_certificates(p).await,
+            "sign_document" => self.sign(SignKind::Document, p).await,
+            "sign_membrete_document" => self.sign(SignKind::Membrete, p).await,
+            "list_document_signatures" => self.list_signatures(p).await,
+            "validate_document" => self.validate(p).await,
+            "certificate_details" => return Some(self.certificate_details(p).await),
+            a if LATER_PHASES.contains(&a) => Err(DomainError::unavailable(format!(
+                "El comando '{a}' todavía no está disponible en el agente Rust (llega en una fase posterior)"
+            ))),
+            _ => return None,
+        };
+        Some(result.map_err(Failure::from))
+    }
+}
+
+fn obj(v: Value) -> Map<String, Value> {
+    match v {
+        Value::Object(m) => m,
+        _ => unreachable!("se construye siempre con json!({{...}})"),
+    }
+}

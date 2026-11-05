@@ -1,8 +1,6 @@
-//! Nombres de plataforma compatibles con la versión 1.x.
+//! Platform names compatible with 1.x.
 
-/// Valor de `platform.system().lower()` en Python: "windows" | "darwin" | "linux".
-///
-/// Ojo: `std::env::consts::OS` devuelve "macos", no "darwin".
+/// Python's `platform.system().lower()`: "windows" | "darwin" | "linux" (note `std::env::consts::OS` says "macos", not "darwin").
 pub fn python_platform() -> &'static str {
     match std::env::consts::OS {
         "macos" => "darwin",
@@ -10,7 +8,7 @@ pub fn python_platform() -> &'static str {
     }
 }
 
-/// Aproximación a `platform.machine()` de Python.
+/// Approximation of Python's `platform.machine()`.
 pub fn python_machine() -> &'static str {
     match (std::env::consts::OS, std::env::consts::ARCH) {
         ("windows", "x86_64") => "AMD64",

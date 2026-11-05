@@ -16,7 +16,7 @@ tracing.workspace = true
 rsa = { workspace = true, optional = true }
 
 [features]
-# Tarjeta simulada para pruebas de otros crates.
+# Simulated card for other crates' tests.
 test-util = ["dep:rsa"]
 
 [dev-dependencies]

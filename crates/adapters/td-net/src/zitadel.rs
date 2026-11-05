@@ -1,14 +1,4 @@
-//! Administradores del modo servidor: JWT de Zitadel (`auth.py` de la versión 1.x).
-//!
-//! - Descubrimiento OIDC (`{issuer}/.well-known/openid-configuration`) una
-//!   sola vez; JWKS en caché por una hora y recargado si llega un `kid` nuevo.
-//! - Algoritmos RS256/RS384/ES256/ES384, `iss` exacto, `aud` solo si se
-//!   configura el client id, y rol `admin` en
-//!   `urn:zitadel:iam:org:project:{project_id}:roles`.
-//!
-//! Corrección respecto a la 1.x: sin `ZITADEL_PROJECT_ID` no se verificaba el
-//! rol, así que **cualquier** usuario de la organización era administrador.
-//! Aquí la administración queda cerrada hasta que se configure.
+//! Server-mode admins via Zitadel JWT (1.x `auth.py`): OIDC discovery, 1 h JWKS cache, `admin` role; closed without a project id (1.x fix).
 
 use std::time::{Duration, Instant};
 
@@ -25,7 +15,7 @@ use tracing::{error, info};
 use crate::USER_AGENT;
 
 const JWKS_TTL: Duration = Duration::from_secs(3600);
-/// Recarga del JWKS por un `kid` desconocido: como mucho una vez por minuto.
+/// JWKS reload for an unknown `kid`: at most once per minute.
 const JWKS_MIN_REFRESH: Duration = Duration::from_secs(60);
 const ALGORITHMS: [Algorithm; 4] = [
     Algorithm::RS256,
@@ -37,7 +27,7 @@ const ALGORITHMS: [Algorithm; 4] = [
 #[derive(Debug, Clone, Default)]
 pub struct ZitadelConfig {
     pub issuer: String,
-    /// `aud` esperado; vacío = no se verifica (como la 1.x).
+    /// Expected `aud`; empty = not checked (like 1.x).
     pub client_id: String,
     pub project_id: String,
 }
@@ -54,7 +44,7 @@ pub struct ZitadelVerifier {
     cache: Mutex<Cache>,
 }
 
-/// Mismos textos que PyJWT, que la versión 1.x devolvía en `detail`.
+/// Same texts as PyJWT, which 1.x returned in `detail`.
 fn pyjwt_message(kind: &ErrorKind) -> String {
     match kind {
         ErrorKind::InvalidSignature => "Signature verification failed".into(),
@@ -78,7 +68,7 @@ fn invalid(kind: &ErrorKind) -> DomainError {
     }
 }
 
-/// Error interno (red, JWKS): mensaje genérico, detalle solo en el log.
+/// Internal error (network, JWKS): generic message, details only in the log.
 fn not_authorized(context: &str, e: impl std::fmt::Display) -> DomainError {
     error!("Error validando token Zitadel ({context}): {e}");
     DomainError::unauthenticated("No autorizado")
@@ -112,7 +102,7 @@ impl ZitadelVerifier {
         serde_json::from_slice(&body).map_err(|e| e.to_string())
     }
 
-    /// Clave del `kid` (o la única, si el token no trae `kid`).
+    /// Key for `kid` (or the only one when the token has no `kid`).
     async fn key_for(&self, kid: Option<&str>) -> Result<DecodingKey> {
         let mut cache = self.cache.lock().await;
         if cache.jwks_uri.is_none() {
@@ -184,8 +174,7 @@ impl ZitadelVerifier {
         }
         let key = self.key_for(header.kid.as_deref()).await?;
 
-        // jsonwebtoken exige que todos los algoritmos sean de la familia de la
-        // clave; si la clave del JWKS es de otra familia, falla la verificación.
+        // jsonwebtoken requires every algorithm to match the key family; a mismatched JWKS key fails verification.
         let mut v = Validation::new(header.alg);
         v.algorithms = ALGORITHMS
             .into_iter()

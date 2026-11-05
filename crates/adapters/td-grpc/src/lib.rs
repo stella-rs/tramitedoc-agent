@@ -1,11 +1,8 @@
-//! Adaptador gRPC: agente de escritorio (`serve`) y servidor (`server::api_routes`).
-//!
-//! Escucha solo en loopback y exige `authorization: Bearer <token>` en cada
-//! llamada (salvo `grpc.health.v1` y reflection). El token se genera al
-//! iniciar y se guarda en un archivo que solo puede leer el usuario; los
-//! clientes locales (p. ej. `tramitedoc-gui`) lo leen de ahí.
+//! gRPC adapter: desktop agent (`serve`, loopback + per-session bearer token file) and server mode (`server::api_routes`).
 
+mod auth;
 mod certificates;
+mod convert;
 mod desktop;
 mod error;
 pub mod server;
@@ -23,54 +20,18 @@ use td_proto::v1::signing_service_server::SigningServiceServer;
 use td_proto::v1::system_service_server::SystemServiceServer;
 use tokio::net::TcpListener;
 use tokio_stream::wrappers::TcpListenerStream;
-use tonic::service::Interceptor;
-use tonic::{Request, Status};
 use tracing::info;
 
+pub use auth::BearerAuth;
 pub use certificates::CertificateApi;
 pub use desktop::DesktopApi;
 pub use signing::{DocumentApi, SigningApi};
 pub use system::SystemApi;
 
-/// Límite de mensaje (documentado en `common.proto`).
+/// Message size limit (documented in `common.proto`).
 pub const MAX_MESSAGE_BYTES: usize = 32 * 1024 * 1024;
 
-/// Verifica `authorization: Bearer <token>`.
-#[derive(Clone)]
-pub struct BearerAuth {
-    expected: String,
-}
-
-impl BearerAuth {
-    pub fn new(token: impl Into<String>) -> Self {
-        Self {
-            expected: format!("Bearer {}", token.into()),
-        }
-    }
-}
-
-impl Interceptor for BearerAuth {
-    fn call(&mut self, req: Request<()>) -> Result<Request<()>, Status> {
-        let given = req
-            .metadata()
-            .get("authorization")
-            .and_then(|v| v.to_str().ok())
-            .unwrap_or("");
-        if constant_time_eq(given.as_bytes(), self.expected.as_bytes()) {
-            Ok(req)
-        } else {
-            Err(Status::unauthenticated(
-                "token de sesión inválido o ausente",
-            ))
-        }
-    }
-}
-
-fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
-}
-
-/// Atiende gRPC en `listener` hasta que `shutdown` se resuelva.
+/// Serves gRPC on `listener` until `shutdown` resolves; all services but health/reflection require the bearer token.
 pub async fn serve(
     listener: TcpListener,
     app: DesktopUseCases,
@@ -137,26 +98,4 @@ pub async fn serve(
         ))
         .serve_with_incoming_shutdown(TcpListenerStream::new(listener), shutdown)
         .await
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn bearer() {
-        let mut auth = BearerAuth::new("abc");
-        let mut ok = Request::new(());
-        ok.metadata_mut()
-            .insert("authorization", "Bearer abc".parse().unwrap());
-        assert!(auth.call(ok).is_ok());
-        let mut bad = Request::new(());
-        bad.metadata_mut()
-            .insert("authorization", "Bearer abd".parse().unwrap());
-        assert_eq!(
-            auth.call(bad).unwrap_err().code(),
-            tonic::Code::Unauthenticated
-        );
-        assert!(auth.call(Request::new(())).is_err());
-    }
 }

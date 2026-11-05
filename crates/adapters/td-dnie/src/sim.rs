@@ -1,9 +1,4 @@
-//! Tarjeta DNIe simulada para pruebas (feature `test-util`).
-//!
-//! Responde los APDU de lectura y firma como un DNIe V1/V2: sirve el
-//! certificado en bloques (con relleno al final), valida el PIN `1234`,
-//! opcionalmente rechaza la plantilla DST de MSE SET (como un lote real de
-//! RENIEC) y firma el `DigestInfo` con una clave RSA real.
+//! Simulated V1/V2 DNIe (`test-util`): serves a padded cert in blocks, checks PIN `1234`, may reject DST like a RENIEC batch, signs with real RSA.
 
 use std::sync::{Arc, Mutex};
 
@@ -13,12 +8,12 @@ use crate::apdu::{ATR_V1, ATR_V2, CardTransport};
 
 pub struct SimulatedCard {
     pub v1: bool,
-    /// Contenido del archivo del certificado (puede traer relleno).
+    /// Certificate file contents (may include padding).
     pub cert: Vec<u8>,
     pub key: rsa::RsaPrivateKey,
     pub reject_dst: bool,
     pub pin: String,
-    /// Todos los APDU recibidos.
+    /// Every APDU received.
     pub apdus: Arc<Mutex<Vec<Vec<u8>>>>,
     verified: bool,
     env_set: bool,

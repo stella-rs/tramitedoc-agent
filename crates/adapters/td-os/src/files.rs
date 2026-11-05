@@ -6,7 +6,7 @@ use td_domain::model::CleanupReport;
 use td_domain::ports::{BoxFuture, FileStore};
 use tracing::{info, warn};
 
-/// Sistema de archivos local (`tokio::fs`).
+/// Local filesystem (`tokio::fs`).
 #[derive(Debug, Default, Clone, Copy)]
 pub struct LocalFileStore;
 

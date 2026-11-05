@@ -1,4 +1,4 @@
-//! Adaptadores de salida hacia el sistema operativo.
+//! Outbound adapters to the operating system.
 
 pub mod clock;
 pub mod convert;

@@ -1,4 +1,4 @@
-//! JWT de Zitadel contra un emisor OIDC local (descubrimiento + JWKS).
+//! Zitadel JWT against a local OIDC issuer (discovery + JWKS).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -25,7 +25,7 @@ fn pki(name: &str) -> String {
     std::fs::read_to_string(p).unwrap()
 }
 
-/// Emisor OIDC mínimo; cuenta cuántas veces se pide el JWKS.
+/// Minimal OIDC issuer; counts how many times the JWKS is requested.
 async fn issuer(jwks: Value) -> (String, Arc<AtomicUsize>) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -154,7 +154,7 @@ async fn zitadel_tokens() {
         "401 Token inválido: Invalid issuer"
     );
 
-    // Firma alterada: se cambia un carácter del payload.
+    // Tampered signature: one payload character changed.
     let mut parts: Vec<String> = ok.split('.').map(String::from).collect();
     let mut payload: Value = serde_json::from_slice(&B64.decode(&parts[1]).unwrap()).unwrap();
     payload["sub"] = json!("intruso");
@@ -169,7 +169,7 @@ async fn zitadel_tokens() {
         "401 Token inválido: Not enough segments"
     );
 
-    // HS256 con la clave pública como secreto (confusión de algoritmos).
+    // HS256 with the public key as secret (algorithm confusion).
     let mut h = Header::new(Algorithm::HS256);
     h.kid = Some(KID.into());
     let mut c = admin_role();
@@ -181,14 +181,14 @@ async fn zitadel_tokens() {
         "401 Token inválido: The specified alg value is not allowed"
     );
 
-    // kid desconocido: una recarga como mucho por minuto, y error genérico.
+    // Unknown kid: at most one reload per minute, and a generic error.
     assert_eq!(
         detail(v.authenticate(&token(&iss, admin_role(), "otro")).await),
         "401 No autorizado"
     );
     assert_eq!(hits.load(Ordering::SeqCst), 1);
 
-    // Audiencia: solo se verifica si se configura el client id.
+    // Audience: checked only when the client id is configured.
     let aud = verifier(&iss, "cliente", PROJECT);
     assert_eq!(detail(aud.authenticate(&ok).await), "ok admin-1");
     let aud = verifier(&iss, "otro-cliente", PROJECT);
@@ -197,7 +197,7 @@ async fn zitadel_tokens() {
         "401 Token inválido: Audience doesn't match"
     );
 
-    // Sin proyecto o sin emisor, la administración queda cerrada.
+    // Without project or issuer, administration stays closed.
     assert!(
         detail(verifier(&iss, "", "").authenticate(&ok).await)
             .starts_with("500 ZITADEL_PROJECT_ID")
@@ -207,7 +207,7 @@ async fn zitadel_tokens() {
         "500 ZITADEL_ISSUER no configurado"
     );
 
-    // Emisor caído: error genérico (el detalle va al log).
+    // Issuer down: generic error (details go to the log).
     assert_eq!(
         detail(
             verifier("http://127.0.0.1:9", "", PROJECT)

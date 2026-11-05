@@ -1,4 +1,4 @@
-//! Conversión de ofimática a PDF con LibreOffice o, en Windows, Microsoft Word.
+//! Office-to-PDF conversion with LibreOffice or, on Windows, Microsoft Word.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -18,9 +18,7 @@ const LIBREOFFICE: &[&str] = &[
     "/Applications/LibreOffice.app/Contents/MacOS/soffice",
 ];
 
-/// Diferencia con la 1.x: allí la salida de LibreOffice quedaba como
-/// `conv_temp_<nombre>.pdf` (se convertía la copia temporal). Aquí el PDF
-/// siempre se llama `<nombre>.pdf`, igual que con Word.
+/// Unlike 1.x (LibreOffice left `conv_temp_<name>.pdf` from the temp copy), the PDF is always `<name>.pdf`, as with Word.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct OfficeConverter;
 
@@ -51,7 +49,7 @@ async fn convert_in(source: &Path, output_dir: &Path, work: &Path) -> Result<Pat
         .into_owned();
     let target = output_dir.join(format!("{stem}.pdf"));
 
-    // Copia temporal: Word deja el archivo bloqueado mientras está abierto.
+    // Temp copy: Word keeps the file locked while it's open.
     let copy = work.join(name);
     let input = match tokio::fs::copy(source, &copy).await {
         Ok(_) => copy,
@@ -94,8 +92,7 @@ async fn convert_in(source: &Path, output_dir: &Path, work: &Path) -> Result<Pat
     ))
 }
 
-/// Word por COM (FileFormat 17 = wdFormatPDF). Rutas por variables de entorno
-/// para no lidiar con el escapado de comillas.
+/// Word via COM (FileFormat 17 = wdFormatPDF); paths go through env vars to avoid quote escaping.
 const WORD_SCRIPT: &str = "$ErrorActionPreference='Stop'; \
     $w = New-Object -ComObject Word.Application; $w.Visible = $false; \
     try { $d = $w.Documents.Open($env:TD_SRC, $false, $true); $d.SaveAs([ref]$env:TD_DST, [ref]17); $d.Close() } \
@@ -128,7 +125,7 @@ async fn move_file(from: &Path, to: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Busca un ejecutable: ruta absoluta existente o nombre en `PATH`.
+/// Finds an executable: an existing absolute path or a name on `PATH`.
 fn which(name: &str) -> Option<PathBuf> {
     let p = Path::new(name);
     if p.is_absolute() {

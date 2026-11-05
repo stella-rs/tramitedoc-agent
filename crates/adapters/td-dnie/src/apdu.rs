@@ -1,10 +1,10 @@
-//! Comandos APDU del DNIe (versión, lectura de certificado y firma).
+//! DNIe APDU commands (version, certificate read and signing).
 
 use td_domain::model::DigestAlgorithm;
 use td_domain::{DomainError, Result};
 use tracing::{debug, info};
 
-/// Canal con la tarjeta. `transmit` devuelve (datos, SW).
+/// Channel to the card; `transmit` returns (data, SW).
 pub trait CardTransport {
     fn atr(&self) -> Vec<u8>;
     fn transmit(&mut self, apdu: &[u8]) -> Result<(Vec<u8>, u16)>;
@@ -61,7 +61,7 @@ fn select_aid_apdu() -> Vec<u8> {
     .concat()
 }
 
-/// READ BINARY en bloques de 255 (DNIe V1).
+/// READ BINARY in 255-byte blocks (DNIe V1).
 fn read_binary(card: &mut dyn CardTransport) -> Result<Vec<u8>> {
     let mut out = Vec::new();
     loop {
@@ -79,8 +79,7 @@ fn read_binary(card: &mut dyn CardTransport) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-/// READ RECORD con offset en TLV 0x54 (DNIe V2). Cada respuesta trae 3 bytes
-/// de cabecera y 1 de cola alrededor del bloque.
+/// READ RECORD with the offset in TLV 0x54 (DNIe V2); each response wraps the block with a 3-byte header and 1-byte trailer.
 fn read_records(card: &mut dyn CardTransport) -> Result<Vec<u8>> {
     let mut out = Vec::new();
     loop {
@@ -149,7 +148,7 @@ pub fn read_certificate(card: &mut dyn CardTransport, version: DnieVersion) -> R
 
 fn verify_pin(card: &mut dyn CardTransport, pin: &str, p2: u8) -> Result<()> {
     let pin_bytes: Vec<u8> = if p2 == 0x04 {
-        // V1: 8 bytes, relleno con 0xFF
+        // V1: 8 bytes, padded with 0xFF.
         let mut b = [0xffu8; 8];
         for (dst, src) in b.iter_mut().zip(pin.bytes()) {
             *dst = src;
@@ -167,7 +166,7 @@ fn verify_pin(card: &mut dyn CardTransport, pin: &str, p2: u8) -> Result<()> {
     match sw {
         0x9000 => Ok(()),
         0x6983 => Err(DomainError::InvalidPin("Tarjeta bloqueada".into())),
-        // La 1.x usaba `sw >= 0x63C0`, que también capturaba errores ajenos al PIN.
+        // 1.x used `sw >= 0x63C0`, which also caught non-PIN errors.
         sw if sw & 0xfff0 == 0x63c0 => Err(DomainError::InvalidPin(format!(
             "PIN incorrecto, intentos restantes: {}",
             sw & 0x000f
@@ -176,8 +175,7 @@ fn verify_pin(card: &mut dyn CardTransport, pin: &str, p2: u8) -> Result<()> {
     }
 }
 
-/// MSE SET: plantilla DST (0xB6, ISO 7816-8); si la tarjeta la rechaza,
-/// AT (0xA4). Hay lotes de RENIEC que solo aceptan AT.
+/// MSE SET: DST template (0xB6, ISO 7816-8), falling back to AT (0xA4) since some RENIEC batches only accept AT.
 fn mse_set(card: &mut dyn CardTransport, data: &[u8], label: &str) -> Result<()> {
     let mut last = 0;
     for p2 in [0xb6u8, 0xa4] {
@@ -204,7 +202,7 @@ fn compute_signature(
     digest: &[u8],
 ) -> Result<Vec<u8>> {
     let info = algorithm.digest_info(digest);
-    // Sin Le, igual que la versión 1.x (el transporte resuelve 61xx con GET RESPONSE).
+    // No Le, like 1.x (the transport resolves 61xx with GET RESPONSE).
     let apdu = [&[0x00, 0x2a, 0x9e, 0x9a, info.len() as u8][..], &info[..]].concat();
     let (sig, sw) = card
         .transmit(&apdu)
@@ -215,7 +213,7 @@ fn compute_signature(
     Ok(sig)
 }
 
-/// Firma `digest` (PKCS#1 v1.5 con `DigestInfo`) con la clave de firma del DNIe.
+/// Signs `digest` (PKCS#1 v1.5 with `DigestInfo`) with the DNIe signing key.
 pub fn sign(
     card: &mut dyn CardTransport,
     version: DnieVersion,

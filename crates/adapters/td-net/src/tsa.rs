@@ -1,4 +1,4 @@
-//! Cliente de sello de tiempo RFC 3161 (PAdES-B-T).
+//! RFC 3161 timestamp client (PAdES-B-T).
 
 use std::time::Duration;
 
@@ -46,8 +46,7 @@ pub fn request(alg: DigestAlgorithm, imprint: &[u8], nonce: &[u8]) -> Vec<u8> {
     ])
 }
 
-/// Extrae el `TimeStampToken` de un `TimeStampResp` y comprueba que
-/// corresponda al digest y al nonce pedidos.
+/// Extracts the `TimeStampToken` from a `TimeStampResp` and checks it matches the requested digest and nonce.
 pub fn parse_response(resp: &[u8], imprint: &[u8], nonce: &[u8]) -> Result<Vec<u8>> {
     let bad = |m: &str| DomainError::unavailable(format!("Respuesta inválida de la TSA: {m}"));
     let (top, _) = der::read(resp).ok_or_else(|| bad("no es DER"))?;
@@ -139,7 +138,7 @@ mod tests {
         assert!(parse_response(&resp, &imprint, &[1, 2]).is_err());
     }
 
-    /// Requiere red: `TD_TSA_URL=http://timestamp.digicert.com`.
+    /// Needs network: `TD_TSA_URL=http://timestamp.digicert.com`.
     #[tokio::test]
     async fn real_tsa() {
         let Ok(url) = std::env::var("TD_TSA_URL") else {

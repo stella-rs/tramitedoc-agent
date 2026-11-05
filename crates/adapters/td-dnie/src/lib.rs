@@ -1,7 +1,4 @@
-//! DNIe peruano por PC/SC (`signature/dnie/*.py`).
-//!
-//! La lógica APDU trabaja sobre [`CardTransport`], así que se prueba con una
-//! tarjeta simulada; [`pcsc_card::PcscCard`] es la implementación real.
+//! Peruvian DNIe over PC/SC (`signature/dnie/*.py`); APDU logic runs over [`CardTransport`] (simulated in tests, [`pcsc_card::PcscCard`] for real).
 
 pub mod apdu;
 pub mod pcsc_card;

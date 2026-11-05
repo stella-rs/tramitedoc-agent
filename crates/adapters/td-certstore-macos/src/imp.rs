@@ -12,12 +12,12 @@ use td_x509::models::{self, KEYCHAIN_PREFIX};
 use td_x509::{ParsedCert, filters};
 use tracing::info;
 
-/// `errSecItemNotFound`: búsqueda sin resultados.
+/// `errSecItemNotFound`: the search found nothing.
 const ERR_ITEM_NOT_FOUND: i32 = -25300;
 
 #[derive(Clone)]
 pub struct KeychainStore {
-    /// Keychains donde buscar; vacío = los del usuario (como la versión 1.x).
+    /// Keychains to search; empty = the user's ones (like 1.x).
     keychains: Vec<PathBuf>,
     clock: Arc<dyn Clock>,
 }
@@ -30,12 +30,12 @@ impl KeychainStore {
         }
     }
 
-    /// Solo los keychains indicados (pruebas).
+    /// Only the given keychains (tests).
     pub fn with_keychains(keychains: Vec<PathBuf>, clock: Arc<dyn Clock>) -> Self {
         Self { keychains, clock }
     }
 
-    /// (identidad, certificado) de todas las identidades con clave privada.
+    /// (identity, certificate) of every identity with a private key.
     fn identities(
         keychains: &[PathBuf],
     ) -> Result<Vec<(security_framework::identity::SecIdentity, ParsedCert)>> {
@@ -80,7 +80,7 @@ impl KeychainStore {
         Self::identities(keychains)?
             .into_iter()
             .find(|(_, cert)| format!("{KEYCHAIN_PREFIX}{}", cert.sha1_hex()) == id)
-            // La 1.x: `str(KeyError(...))` lleva comillas simples.
+            // 1.x: `str(KeyError(...))` adds single quotes.
             .ok_or_else(|| {
                 DomainError::not_found(format!("'Identidad de Keychain no encontrada: {id}'"))
             })
@@ -167,8 +167,7 @@ impl CertificateStore for KeychainStore {
     }
 }
 
-/// Busca la identidad en cada firma (el handle de Security.framework no se
-/// guarda entre hilos).
+/// Looks up the identity on every signature (the Security.framework handle isn't kept across threads).
 struct KeychainSigner {
     keychains: Vec<PathBuf>,
     id: String,

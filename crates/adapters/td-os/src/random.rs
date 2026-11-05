@@ -1,9 +1,9 @@
-//! Generador aleatorio del sistema operativo.
+//! Operating-system random generator.
 
 use td_domain::ports::SecureRandom;
 use td_domain::{DomainError, Result};
 
-/// `getrandom`: `BCryptGenRandom`, `getentropy` o `getrandom(2)` según el SO.
+/// `getrandom`: `BCryptGenRandom`, `getentropy` or `getrandom(2)` depending on the OS.
 pub struct OsRandom;
 
 impl SecureRandom for OsRandom {

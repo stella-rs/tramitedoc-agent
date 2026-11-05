@@ -1,4 +1,4 @@
-//! Tarjeta real por PC/SC.
+//! Real card over PC/SC.
 
 use td_domain::{DomainError, Result};
 
@@ -10,9 +10,7 @@ pub struct PcscCard {
 }
 
 impl PcscCard {
-    /// Primer lector disponible, en modo **exclusivo**: en macOS el sistema
-    /// sondea lectores (identidades PIV/CAC) y un APDU intercalado entre
-    /// VERIFY PIN y MSE SET invalida la autenticación ("MSE SET falló: 6F00").
+    /// First reader, **exclusive**: macOS polls readers (PIV/CAC) and an APDU between VERIFY PIN and MSE SET breaks auth ("MSE SET falló: 6F00").
     pub fn open_first() -> Result<Self> {
         let no_reader = || DomainError::unavailable("No se detectó ningún lector de tarjetas");
         let ctx = pcsc::Context::establish(pcsc::Scope::User).map_err(|_| no_reader())?;
@@ -49,7 +47,7 @@ impl CardTransport for PcscCard {
         self.atr.clone()
     }
 
-    /// Resuelve `61xx` (GET RESPONSE) y `6Cxx` (reenviar con Le correcto).
+    /// Resolves `61xx` (GET RESPONSE) and `6Cxx` (resend with the right Le).
     fn transmit(&mut self, apdu: &[u8]) -> Result<(Vec<u8>, u16)> {
         let (mut data, mut sw) = self.raw(apdu)?;
         if sw >> 8 == 0x6c && apdu.len() >= 5 {

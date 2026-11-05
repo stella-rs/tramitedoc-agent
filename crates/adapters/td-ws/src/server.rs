@@ -1,11 +1,4 @@
-//! Servidor WebSocket.
-//!
-//! Diferencias de seguridad respecto a la versión 1.x (que escuchaba en
-//! `0.0.0.0` y no validaba `Origin`):
-//! - escucha solo en loopback (`127.0.0.1` y `::1`) salvo configuración explícita;
-//! - si `allowed_origins` no está vacío, rechaza (HTTP 403) los navegadores
-//!   cuyo `Origin` no esté en la lista. Los clientes sin `Origin` (programas
-//!   locales, no navegadores) se aceptan.
+//! WebSocket server; unlike 1.x (`0.0.0.0`, no `Origin` check) it binds loopback only and 403s browsers not in `allowed_origins`.
 
 use std::future::Future;
 use std::net::SocketAddr;
@@ -23,14 +16,13 @@ use tracing::{info, warn};
 
 use crate::Dispatcher;
 
-/// Igual que `max_size=20 * 1024 * 1024` de la versión 1.x.
+/// Same as 1.x's `max_size=20 * 1024 * 1024`.
 pub const MAX_MESSAGE_BYTES: usize = 20 * 1024 * 1024;
 
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
     pub addresses: Vec<SocketAddr>,
-    /// Orígenes permitidos (p. ej. `https://sgd.regionayacucho.gob.pe`).
-    /// Vacío = se acepta cualquier origen (compatibilidad), con advertencia.
+    /// Allowed origins (e.g. `https://sgd.regionayacucho.gob.pe`); empty accepts any origin (compat) with a warning.
     pub allowed_origins: Vec<String>,
     pub bind_attempts: u32,
     pub bind_retry_delay: Duration,
@@ -56,9 +48,7 @@ pub struct WsServer {
 }
 
 impl WsServer {
-    /// Abre los sockets. La primera dirección es obligatoria; las demás (p. ej.
-    /// `::1` en equipos sin IPv6) se omiten si fallan. Reintenta si el puerto
-    /// está ocupado: en Windows, la sesión anterior puede estar liberándolo.
+    /// Binds the sockets: the first address is required, others (e.g. `::1` without IPv6) are optional; retries busy ports (Windows).
     pub async fn bind(cfg: &ServerConfig) -> std::io::Result<Self> {
         let (first, rest) = cfg.addresses.split_first().expect("al menos una dirección");
         let mut attempt = 1;
@@ -107,7 +97,7 @@ impl WsServer {
             .collect()
     }
 
-    /// Atiende conexiones hasta que `shutdown` se resuelva.
+    /// Serves connections until `shutdown` resolves.
     pub async fn serve(self, dispatcher: Dispatcher, shutdown: impl Future<Output = ()>) {
         for addr in self.local_addrs() {
             info!("Servidor WebSocket escuchando en {addr}");
@@ -146,7 +136,7 @@ async fn handle_connection(
     let config = WebSocketConfig::default()
         .max_message_size(Some(MAX_MESSAGE_BYTES))
         .max_frame_size(Some(MAX_MESSAGE_BYTES));
-    // La firma del callback la fija tungstenite.
+    // The callback signature is fixed by tungstenite.
     #[allow(clippy::result_large_err)]
     let check_origin = |req: &Request, resp: Response| -> Result<Response, ErrorResponse> {
         let origin = req.headers().get("origin").and_then(|v| v.to_str().ok());
@@ -171,12 +161,12 @@ async fn handle_connection(
         };
     info!("Nueva conexión WebSocket: {peer}");
     let (mut tx, mut rx) = ws.split();
-    // Secuencial por conexión, como la versión 1.x: las respuestas salen en orden.
+    // Sequential per connection, like 1.x: responses go out in order.
     while let Some(msg) = rx.next().await {
         let text = match msg {
             Ok(Message::Text(t)) => t,
             Ok(Message::Close(_)) | Err(_) => break,
-            Ok(_) => continue, // binario, ping, pong: se ignoran
+            Ok(_) => continue, // binary, ping, pong: ignored
         };
         let response = dispatcher.handle(text.as_str()).await;
         if tx.send(Message::text(response)).await.is_err() {
@@ -186,8 +176,7 @@ async fn handle_connection(
     info!("Conexión cerrada: {peer}");
 }
 
-/// Sin lista: todo permitido. Con lista: el `Origin` debe coincidir
-/// (sin distinguir mayúsculas ni la `/` final). Sin cabecera `Origin`: permitido.
+/// Empty list or no `Origin` header: allowed; otherwise `Origin` must match (case- and trailing-`/`-insensitive).
 pub fn origin_allowed(allowed: &[String], origin: Option<&str>) -> bool {
     match origin {
         _ if allowed.is_empty() => true,

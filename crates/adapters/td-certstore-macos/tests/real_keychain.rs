@@ -1,8 +1,4 @@
-//! Keychain real: crea un keychain temporal, importa la PKI de prueba, lista y
-//! firma. Requiere `TD_KEYCHAIN_TEST=1` (lo activa el CI de macOS).
-//!
-//! No deja rastros: restaura la lista de keychains del usuario apenas crea el
-//! temporal y lo borra al terminar.
+//! Real Keychain: imports the test PKI into a temp keychain, lists and signs; needs `TD_KEYCHAIN_TEST=1`; leaves no trace.
 #![cfg(target_os = "macos")]
 
 use std::path::{Path, PathBuf};
@@ -50,7 +46,7 @@ impl TempKeychain {
             .filter(|l| !l.is_empty())
             .collect();
         security(&["create-keychain", "-p", "td-test", path.to_str().unwrap()]);
-        // `create-keychain` lo agrega a la lista del usuario: se restaura ya.
+        // `create-keychain` adds it to the user's list, so restore it right away.
         let mut args = vec!["list-keychains", "-d", "user", "-s"];
         args.extend(original.iter().map(String::as_str));
         security(&args);

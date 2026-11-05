@@ -1,0 +1,129 @@
+//! Certificate, signing and validation handlers.
+
+use serde_json::{Map, Value, json};
+use td_application::signatures::{self, DocumentRef};
+use td_application::{SignKind, SignOptions};
+use td_domain::Result;
+
+use super::codec::encode_base64;
+use super::params::Payload;
+use super::{Dispatcher, Failure, obj};
+use crate::protocol::{py_datetime_str, py_isoformat, to_python_json_ascii};
+
+impl Dispatcher {
+    pub(super) async fn list_certificates(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let certs = self.certs.list(&p.text("can")).await?;
+        let list: Vec<Value> = certs
+            .iter()
+            .map(|c| {
+                json!({
+                    "id": c.id, "subject": c.subject, "issuer": c.issuer, "serial_number": c.serial_number,
+                    "not_before": py_datetime_str(c.not_before), "not_after": py_datetime_str(c.not_after),
+                    "common_name": c.common_name, "is_valid": c.is_valid, "source": c.source, "dni": c.dni,
+                })
+            })
+            .collect();
+        Ok(obj(json!({"certificates": list, "count": certs.len()})))
+    }
+
+    pub(super) async fn sign(&self, kind: SignKind, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let opts = SignOptions {
+            url: p.text("url"),
+            local_path: p.text("local_path"),
+            filename: p.text("filename"),
+            certificate_id: p.text("certificate_id"),
+            pin: p.text("pin"),
+            pfx_url: p.text("pfx_url"),
+            pfx_password: p.text("pfx_password"),
+            cargo: p.text("cargo"),
+            ruc: p.text("ruc"),
+            motivo: p.text_or("motivo", "Firma Digital"),
+            lugar: p.text("lugar"),
+            logo_url: p.text("logo_url"),
+            logo_path: p.text("logo_path"),
+            stamp_x: p.number("stamp_x"),
+            stamp_y: p.number("stamp_y"),
+            visto_bueno: p.truthy("visto_bueno"),
+            vb_orden: p.number("vb_orden").max(0.0) as u32,
+            page_mode: p.text_or("page_mode", "all"),
+            pages: p
+                .0
+                .get("pages")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(Value::as_i64).collect())
+                .unwrap_or_default(),
+            lugar_y_fecha: p.text("lugar_y_fecha"),
+            nombre_doc: p.text("nombre_doc"),
+            membrete_solo: p.truthy("membrete_solo"),
+            tsa_url: p.text("tsa_url"),
+            client_name: p.text("client_name"),
+            client_version: p.text("client_version"),
+            ..Default::default()
+        };
+        let signed = self.signing.sign(kind, &opts).await?;
+        let message = match kind {
+            SignKind::Document => "Documento firmado correctamente",
+            SignKind::Membrete => "Documento firmado con membrete correctamente",
+        };
+        Ok(obj(json!({
+            "path": signed.path.display().to_string(),
+            "filename": signed.filename,
+            "message": message,
+            "data": encode_base64(&signed.bytes),
+            "size": signed.bytes.len(),
+            "pages_stamped": signed.pages_stamped,
+        })))
+    }
+
+    pub(super) async fn list_signatures(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let doc = document_ref(p);
+        let bytes = signatures::load(
+            &self.signing.files,
+            &self.signing.downloader,
+            &self.signing.config.documents_path,
+            &doc,
+        )
+        .await?;
+        Ok(td_legacy_json::signatures(&signatures::list(&bytes)?))
+    }
+
+    /// Same shape as 1.x, but `crypto_valid` requires an unaltered document and `trust_chain_verified` is real.
+    pub(super) async fn validate(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let doc = document_ref(p);
+        Ok(td_legacy_json::validation(
+            &self.validation.validate(&doc).await?,
+        ))
+    }
+
+    pub(super) async fn certificate_details(
+        &self,
+        p: &Payload<'_>,
+    ) -> std::result::Result<Map<String, Value>, Failure> {
+        let id = p.text("certificate_id");
+        if id.is_empty() {
+            return Err(Failure {
+                kind: "invalid_params",
+                message: "Certificate ID is required".into(),
+            });
+        }
+        let d = self.certs.details(&id).await?;
+        let details = json!({
+            "subject": d.subject, "issuer": d.issuer, "serial_number": d.serial_number,
+            "not_before": py_isoformat(d.not_before), "not_after": py_isoformat(d.not_after),
+            "signature_algo": d.signature_hash,
+        });
+        Ok(obj(
+            json!({"message": "Certificate details", "data": to_python_json_ascii(&details)}),
+        ))
+    }
+}
+
+/// Document reference from `url`/`local_path`/`filename`, with `subfolder` defaulting to `TEMP`.
+fn document_ref(p: &Payload<'_>) -> DocumentRef {
+    DocumentRef {
+        url: p.text("url"),
+        local_path: p.text("local_path"),
+        filename: p.text("filename"),
+        subfolder: p.text_or("subfolder", "TEMP"),
+    }
+}

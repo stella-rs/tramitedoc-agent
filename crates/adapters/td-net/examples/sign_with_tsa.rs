@@ -1,5 +1,4 @@
-//! Firma un PDF con PAdES-B-T (sello de tiempo real) para validarlo con un validador externo.
-//! Uso: cargo run -p td-net --example sign_with_tsa -- <tsa_url> <entrada.pdf> <salida.pdf>
+//! Signs a PDF with PAdES-B-T (real timestamp) for external validation: `cargo run -p td-net --example sign_with_tsa -- <tsa_url> <in.pdf> <out.pdf>`.
 
 use td_net::tsa::HttpTimestamper;
 use td_pades::{Appearance, SignatureSpec, SigningTime, sign_pdf};

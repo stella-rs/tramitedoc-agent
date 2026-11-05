@@ -5,7 +5,7 @@ use td_domain::ports::MachineInfoProvider;
 
 use crate::platform::{python_machine, python_platform};
 
-/// Datos del equipo, equivalentes a `handlers/machine.py`.
+/// Machine info, equivalent to `handlers/machine.py`.
 #[derive(Debug, Clone)]
 pub struct SystemMachineInfo {
     pub agent_version: String,
@@ -29,7 +29,7 @@ impl MachineInfoProvider for SystemMachineInfo {
     }
 }
 
-/// Mismo orden de variables que `getpass.getuser()`.
+/// Same variable order as `getpass.getuser()`.
 pub fn username() -> String {
     ["LOGNAME", "USER", "LNAME", "USERNAME"]
         .iter()
@@ -37,7 +37,7 @@ pub fn username() -> String {
         .unwrap_or_default()
 }
 
-/// IP de la LAN: "conecta" un socket UDP sin enviar tráfico y lee la dirección local.
+/// LAN IP: "connects" a UDP socket without sending traffic and reads the local address.
 pub fn local_ip() -> String {
     UdpSocket::bind("0.0.0.0:0")
         .and_then(|s| {
@@ -48,9 +48,7 @@ pub fn local_ip() -> String {
         .unwrap_or_else(|_| "127.0.0.1".to_string())
 }
 
-/// Primera MAC "real" (universal, no multicast, no nula). La 1.x usaba
-/// `uuid.getnode()`, que en algunos equipos devuelve un valor aleatorio; aquí
-/// se descartan las interfaces virtuales (bit de administración local).
+/// First real MAC (universal, non-multicast, non-zero); 1.x's `uuid.getnode()` could be random, so local-admin NICs are skipped.
 fn mac() -> String {
     let candidates: Vec<[u8; 6]> = mac_address::MacAddressIterator::new()
         .map(|it| it.map(|m| m.bytes()).collect())

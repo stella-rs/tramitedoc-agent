@@ -1,4 +1,4 @@
-//! TSL de INDECOPI (`tsl.py`): descarga, caché de 24 h y fail-open.
+//! INDECOPI TSL (`tsl.py`): download, 24 h cache and fail-open.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -9,10 +9,9 @@ use tokio::sync::Mutex;
 use tracing::{info, warn};
 
 const CACHE_TTL: Duration = Duration::from_secs(24 * 3600);
-/// Falla rápido y deja pasar los certificados (fail-open).
+/// Fails fast and lets certificates through (fail-open).
 const FETCH_TIMEOUT: Duration = Duration::from_secs(5);
-/// Hay redes institucionales que bloquean iofe.indecopi.gob.pe de forma
-/// permanente: tras un fallo no se reintenta la red durante este tiempo.
+/// Some institutional networks block iofe.indecopi.gob.pe for good: after a failure, don't retry for this long.
 const FAILURE_RETRY: Duration = Duration::from_secs(300);
 
 #[derive(Default)]
@@ -28,7 +27,7 @@ pub struct TslClient {
 }
 
 impl TslClient {
-    /// `url` vacío = sin TSL (todo emisor se acepta).
+    /// Empty `url` = no TSL (every issuer is accepted).
     pub fn new(url: impl Into<String>) -> td_domain::Result<Self> {
         let client = reqwest::Client::builder()
             .user_agent(crate::USER_AGENT)
@@ -63,8 +62,7 @@ impl TrustList for TslClient {
             if self.url.is_empty() {
                 return Arc::new(TrustedIssuers::default());
             }
-            // Se mantiene el lock durante la descarga: llamadas concurrentes
-            // esperan a la misma descarga en vez de repetirla.
+            // Lock held during the download so concurrent callers wait for it instead of repeating it.
             let mut state = self.state.lock().await;
             if let Some((issuers, at)) = &state.cached
                 && at.elapsed() < CACHE_TTL

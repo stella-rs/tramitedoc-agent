@@ -1,28 +1,28 @@
-//! Lectura de los fixtures de contrato (`contracts/ws/cases/*.json`).
+//! Loads the contract fixtures (`contracts/ws/cases/*.json`).
 
 use serde::Deserialize;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
-/// Un caso capturado de la versión 1.x.
+/// A case captured from 1.x.
 #[derive(Debug, Deserialize)]
 pub struct Case {
     pub name: String,
     pub description: String,
-    /// Objeto JSON enviado, o texto crudo en los casos de JSON inválido.
+    /// JSON object sent, or raw text for the invalid-JSON cases.
     pub request: Value,
-    /// Respuesta normalizada (ver marcadores `<DOCS>`, `<base64:N>`, ...).
+    /// Normalized response (see markers `<DOCS>`, `<base64:N>`, ...).
     pub response: Value,
     #[serde(default)]
     pub side_effects: Option<Value>,
 }
 
-/// Directorio de fixtures dentro del repositorio.
+/// Fixture directory inside the repository.
 pub fn cases_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../contracts/ws/cases")
 }
 
-/// Carga todos los casos, ordenados por nombre.
+/// Loads every case, sorted by name.
 pub fn load_cases(dir: &Path) -> std::io::Result<Vec<Case>> {
     let mut paths: Vec<_> = std::fs::read_dir(dir)?
         .filter_map(|e| e.ok().map(|e| e.path()))

@@ -1,7 +1,7 @@
 use td_domain::DomainError;
 use tonic::Status;
 
-/// Traduce errores de dominio a códigos gRPC.
+/// Maps domain errors to gRPC status codes.
 pub fn to_status(e: DomainError) -> Status {
     let msg = e.to_string();
     match e {
