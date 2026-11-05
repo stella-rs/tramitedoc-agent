@@ -1,6 +1,6 @@
 [package]
 name = "td-pades"
-description = "Motor PAdES: actualización incremental, CMS, DSS. Sin I/O."
+description = "Motor PAdES sin I/O: actualización incremental del PDF, CMS y ByteRange"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,15 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-x509.workspace = true
+lopdf.workspace = true
+sha2.workspace = true
+x509-cert.workspace = true
+flate2.workspace = true
+
+[dev-dependencies]
+td-pkcs12.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true
