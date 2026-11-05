@@ -7,6 +7,11 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 Reescritura completa en Rust, compatible con los clientes actuales: mismo protocolo WebSocket,
 misma API REST, misma base de datos y mismos nombres de archivo en R2.
 
+### Repositorio
+
+- El servidor (`tramitedoc-api`: REST, gRPC de servidor, PostgreSQL, Zitadel) pasa a su propio
+  repositorio, que usa el motor de firma de este por git. Aquí quedan el agente y el motor.
+
 ### Nuevo
 
 - **gRPC** (`proto/tramitedoc/v1`): local en el agente (`127.0.0.1:8766`, token de sesión) y en

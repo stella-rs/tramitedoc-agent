@@ -7,7 +7,7 @@ funcionan con las dos.
 
 | Workflow           | Cuándo               | Qué hace                                                                                                                                                                            |
 | ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `release-rust.yml` | tag `v2.*` (o mayor) | Agente para Windows, macOS (arm64 y x86_64) y Linux (amd64 y arm64), instalador de Windows e imagen `ghcr.io/<owner>/tramitedoc-api`. En PRs que tocan el empaquetado solo compila. |
+| `release-rust.yml` | tag `v2.*` (o mayor) | Agente para Windows, macOS (arm64 y x86_64) y Linux (amd64 y arm64), instalador de Windows (la imagen del servidor la publica `tramitedoc-api`). En PRs que tocan el empaquetado solo compila. |
 | `promote.yml`      | manual               | Apunta `latest.json` o `beta.json` a una versión ya publicada (promoción o rollback).                                                                                               |
 
 ## Canales
@@ -90,10 +90,4 @@ En equipos reales del grupo piloto, con la 1.x como referencia:
 - [ ] Desinstalar, y **rollback**: instalar la 1.x encima de la 2.x.
 - [ ] macOS: Keychain y DNIe por PC/SC; el binario firmado pasa Gatekeeper.
 
-Servidor (`tramitedoc-api`):
-
-- [ ] Levantar la imagen contra una **copia** de la base de producción: las
-      keys existentes funcionan y `/api/admin/*` responde con
-      `ZITADEL_PROJECT_ID` configurado.
-- [ ] gRPC a través del proxy de producción (HTTP/2 hacia el backend).
-- [ ] El SGD backend firma por REST como hoy.
+El servidor (`tramitedoc-api`) se publica y prueba desde su propio repositorio.

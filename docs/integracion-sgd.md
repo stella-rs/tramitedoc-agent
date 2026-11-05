@@ -13,7 +13,7 @@ Tramitedoc expone **dos modos** de integración:
 | **WebSocket** | Firma con DNIe/token físico del usuario    | `ws://localhost:8765`                     | Sin auth (localhost) |
 | **REST API**  | Firma con PFX remoto desde el servidor SGD | `https://api.firma.regionayacucho.gob.pe` | `Bearer tda_<key>`   |
 
-El SGD usa **ambos** según el caso de uso. El WebSocket requiere el agente instalado en la PC del usuario. La REST API corre en la nube y no requiere nada instalado.
+El SGD usa **ambos** según el caso de uso. El WebSocket requiere el agente instalado en la PC del usuario (este repositorio). La REST API la sirve `tramitedoc-api`, que vive en su propio repositorio (con `docs/api-rest.md`), corre en la nube y no requiere nada instalado.
 
 ---
 
@@ -427,6 +427,6 @@ signResponse.data (base64) → subir al file server
 - **page_mode `"list"`:** requiere el campo `pages: [1, 3, 5]` (base 1). Los otros modos ignoran `pages`.
 - **WebSocket:** la respuesta llega por el estado `signingStatus` / `signResponse`, no como retorno de función (es fire-and-forget).
 - **REST API:** la respuesta es PDF binario puro, no JSON. Los metadatos van en headers HTTP.
-- **Migraciones:** al hacer deploy, el contenedor corre `tramitedoc-agent migrate` automáticamente antes de levantar el servidor.
+- **Esquema de la base:** al hacer deploy, el contenedor de `tramitedoc-api` aplica el esquema pendiente antes de levantar el servidor (repositorio `tramitedoc-api`).
 - **Verificación sin agente:** `/api/signatures` y `/api/validate` no requieren el agente desktop instalado — corren en la nube igual que los endpoints de firma. Usar para mostrar estado de firmas en el SGD.
 - **`/api/signatures` vs `/api/validate`:** usar `signatures` para mostrar quién firmó (UI rápida); usar `validate` solo cuando se necesita verificar integridad real (más lento por criptografía).
