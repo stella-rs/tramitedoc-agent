@@ -142,3 +142,13 @@ pub trait Timestamper: Send + Sync {
         message_imprint: &'a [u8],
     ) -> BoxFuture<'a, Result<Vec<u8>>>;
 }
+
+/// Abre un PKCS#12 (`.pfx`) como `Signer` (lo implementa `td-pkcs12`).
+pub trait Pkcs12Opener: Send + Sync {
+    fn open(&self, data: &[u8], password: &str) -> Result<Box<dyn Signer>>;
+}
+
+/// Crea un `Timestamper` para la URL de una TSA.
+pub trait TimestamperFactory: Send + Sync {
+    fn for_url(&self, url: &str) -> Result<Box<dyn Timestamper>>;
+}

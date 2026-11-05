@@ -136,6 +136,106 @@ pub const OID_CN: &str = "2.5.4.3";
 pub const OID_SERIAL_NUMBER: &str = "2.5.4.5";
 pub const OID_O: &str = "2.5.4.10";
 
+// ---------------------------------------------------------------------------
+// `Name.human_friendly` de asn1crypto (lo que devuelve list_document_signatures)
+// ---------------------------------------------------------------------------
+
+const HUMAN: &[(&str, &str)] = &[
+    ("2.5.4.3", "Common Name"),
+    ("2.5.4.4", "Surname"),
+    ("2.5.4.5", "Serial Number"),
+    ("2.5.4.6", "Country"),
+    ("2.5.4.7", "Locality"),
+    ("2.5.4.8", "State/Province"),
+    ("2.5.4.9", "Street Address"),
+    ("2.5.4.10", "Organization"),
+    ("2.5.4.11", "Organizational Unit"),
+    ("2.5.4.12", "Title"),
+    ("2.5.4.15", "Business Category"),
+    ("2.5.4.17", "Postal Code"),
+    ("2.5.4.20", "Telephone Number"),
+    ("2.5.4.41", "Name"),
+    ("2.5.4.42", "Given Name"),
+    ("2.5.4.43", "Initials"),
+    ("2.5.4.44", "Generation Qualifier"),
+    ("2.5.4.45", "Unique Identifier"),
+    ("2.5.4.46", "DN Qualifier"),
+    ("2.5.4.65", "Pseudonym"),
+    ("2.5.4.97", "Organization Identifier"),
+    ("2.23.133.2.1", "TPM Manufacturer"),
+    ("2.23.133.2.2", "TPM Model"),
+    ("2.23.133.2.3", "TPM Version"),
+    ("2.23.133.2.4", "Platform Manufacturer"),
+    ("2.23.133.2.5", "Platform Model"),
+    ("2.23.133.2.6", "Platform Version"),
+    ("1.2.840.113549.1.9.1", "Email Address"),
+    ("1.3.6.1.4.1.311.60.2.1.1", "Incorporation Locality"),
+    ("1.3.6.1.4.1.311.60.2.1.2", "Incorporation State/Province"),
+    ("1.3.6.1.4.1.311.60.2.1.3", "Incorporation Country"),
+    ("0.9.2342.19200300.100.1.1", "User ID"),
+    ("0.9.2342.19200300.100.1.25", "Domain Component"),
+    ("0.2.262.1.10.7.20", "Name Distinguisher"),
+];
+
+/// Valor de un campo: asn1crypto anida listas al repetir un atributo.
+enum Humanized {
+    One(String),
+    Many(Vec<Humanized>),
+}
+
+impl Humanized {
+    fn text(&self) -> String {
+        match self {
+            Self::One(s) => s.clone(),
+            // `_recursive_humanize`: lista en orden inverso, separada por ", ".
+            Self::Many(v) => v
+                .iter()
+                .rev()
+                .map(Self::text)
+                .collect::<Vec<_>>()
+                .join(", "),
+        }
+    }
+}
+
+/// `Name.human_friendly` de asn1crypto.
+pub fn human_friendly(name: &Name) -> String {
+    let mut data: Vec<(String, Humanized)> = Vec::new();
+    let mut last_field = String::new();
+    for atv in name.0.iter().flat_map(|rdn| rdn.0.iter()) {
+        let oid = atv.oid.to_string();
+        let field = HUMAN
+            .iter()
+            .find(|(o, _)| *o == oid)
+            .map(|(_, f)| f.to_string())
+            .unwrap_or(oid);
+        let value = attr_text(&atv.value).unwrap_or_else(|| hex(atv.value.value()));
+        last_field = field.clone();
+        match data.iter_mut().find(|(k, _)| *k == field) {
+            // `data[f] = [data[f]]; data[f].append(v)`
+            Some((_, existing)) => {
+                let prev = std::mem::replace(existing, Humanized::Many(Vec::new()));
+                *existing = Humanized::Many(vec![prev, Humanized::One(value)]);
+            }
+            None => data.push((field, Humanized::One(value))),
+        }
+    }
+    let mut parts: Vec<String> = data
+        .iter()
+        .map(|(k, v)| format!("{k}: {}", v.text()))
+        .collect();
+    if last_field == "Country" {
+        parts.reverse();
+    }
+    let sep = if parts.iter().any(|p| p.contains(',')) {
+        "; "
+    } else {
+        ", "
+    };
+    parts.reverse();
+    parts.join(sep)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -58,6 +58,20 @@ pub fn clean_cn(cn: &str) -> String {
     cn.trim().to_string()
 }
 
+/// `_extract_name_and_dni` (`handlers/signatures.py`): nombre sin el sufijo
+/// " FIR …" / " AUT …" / " FAU …" y DNI desde el CN o el serialNumber.
+pub fn signer_name_and_dni(cn: &str, serial_number: &str) -> (String, String) {
+    let mut dni = from_cn(cn);
+    if dni.is_empty() && !serial_number.is_empty() {
+        dni = from_serial(serial_number);
+    }
+    let name = [" FIR ", " AUT ", " FAU "]
+        .iter()
+        .find_map(|m| cn.find(m).map(|i| cn[..i].trim().to_string()))
+        .unwrap_or_else(|| cn.to_string());
+    (name, dni)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -61,6 +61,14 @@ impl ParsedCert {
         name::rfc4514(&self.cert.tbs_certificate.issuer)
     }
 
+    pub fn subject_human(&self) -> String {
+        name::human_friendly(&self.cert.tbs_certificate.subject)
+    }
+
+    pub fn issuer_human(&self) -> String {
+        name::human_friendly(&self.cert.tbs_certificate.issuer)
+    }
+
     pub fn issuer_der(&self) -> Vec<u8> {
         self.cert
             .tbs_certificate

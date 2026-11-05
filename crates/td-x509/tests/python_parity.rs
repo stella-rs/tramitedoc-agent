@@ -66,6 +66,16 @@ fn matches_python_agent_for_every_test_certificate() {
             filters::is_personal_signing_cert(&cert).into(),
             &want["is_personal_signing_cert"],
         );
+        let cn = cert.subject_attr(td_x509::name::OID_CN).unwrap_or_default();
+        let serial = cert
+            .subject_attr(td_x509::name::OID_SERIAL_NUMBER)
+            .unwrap_or_default();
+        let (signer, dni) = td_x509::dni::signer_name_and_dni(&cn, &serial);
+        check(
+            "human",
+            serde_json::json!({"subject": cert.subject_human(), "issuer": cert.issuer_human(), "name_and_dni": [signer, dni]}),
+            &want["human"],
+        );
         let d = models::details(&cert);
         check(
             "details",
