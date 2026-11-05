@@ -74,6 +74,13 @@ jobs:
         run: echo "TD_KEYCHAIN_TEST=1" >> "$GITHUB_ENV"
       - name: Tests (incluye los contratos WebSocket)
         run: cargo test --workspace --locked
+      # Validación cruzada: pyHanko debe aceptar todo lo que firma el agente Rust.
+      - name: Validar con pyHanko los PDFs firmados por Rust
+        if: runner.os == 'Linux'
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          uv sync --python 3.12 --quiet
+          uv run python scripts/fase0/verify_pdf.py target/tmp/td-signed/*.pdf
 
   proto:
     name: Protobuf (buf)
