@@ -1,8 +1,5 @@
-# Fuera del contexto de las imágenes (Python y Rust): artefactos y entornos locales.
+# Fuera del contexto de la imagen: compilados, builds locales y configuración.
 target/
-.venv/
 dist/
-build/
 .git/
-**/__pycache__/
 .env
