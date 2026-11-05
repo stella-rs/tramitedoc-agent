@@ -1,10 +1,7 @@
-//! Firmante con un archivo PKCS#12 (`.pfx` / `.p12`) cargado en memoria.
-//!
-//! Soporta PBES2 (AES) y PBES1 (3DES/RC2), frecuente en `.pfx` antiguos.
-//! Claves RSA (PKCS#1 v1.5) y EC P-256/P-384 (ECDSA, firma en DER).
+//! In-memory PKCS#12 signer: PBES2 (AES) and legacy PBES1 (3DES/RC2); RSA PKCS#1 v1.5 and ECDSA P-256/P-384.
 
 use p12_keystore::{KeyStore, Pkcs12ImportPolicy};
-// `rsa` 0.9 y `p256`/`p384` 0.14 usan versiones distintas de `pkcs8`.
+// `rsa` 0.9 and `p256`/`p384` 0.14 use different `pkcs8` versions.
 use p256::pkcs8::{DecodePrivateKey as _, DecodePublicKey as _};
 use rsa::pkcs8::DecodePrivateKey;
 use rsa::traits::PublicKeyParts;
@@ -26,8 +23,7 @@ pub struct Pkcs12Signer {
 }
 
 impl Pkcs12Signer {
-    /// Carga el primer par clave/certificado del archivo. El certificado cuya
-    /// clave pública coincide con la privada queda primero en la cadena.
+    /// Loads the first key/cert pair; the cert matching the private key goes first in the chain.
     pub fn from_pkcs12(data: &[u8], password: &str) -> Result<Self> {
         let store =
             KeyStore::from_pkcs12(data, password, Pkcs12ImportPolicy::Relaxed).map_err(|e| {
@@ -211,7 +207,7 @@ mod tests {
     }
 }
 
-/// `Pkcs12Opener` para los casos de uso.
+/// `Pkcs12Opener` for the use cases.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Pkcs12Files;
 

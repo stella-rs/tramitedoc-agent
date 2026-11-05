@@ -18,7 +18,7 @@ impl DesktopApi {
     }
 }
 
-/// Subcarpeta vacía = año actual; "TEMP" = carpeta temporal (ver `desktop.proto`).
+/// Empty subfolder = current year; "TEMP" = temporary folder (see `desktop.proto`).
 fn folder(subfolder: &str) -> Folder {
     match subfolder {
         "" => Folder::Year(None),

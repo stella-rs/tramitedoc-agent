@@ -1,4 +1,4 @@
-//! AIA, CRL y OCSP por HTTP (`RevocationSource`).
+//! AIA, CRL and OCSP over HTTP (`RevocationSource`).
 
 use std::net::SocketAddr;
 use std::time::Duration;
@@ -18,7 +18,7 @@ impl HttpRevocation {
         Self::build(reqwest::Client::builder())
     }
 
-    /// Para pruebas: resuelve `host` a `addr` (p. ej. `pki.td.test` → servidor local).
+    /// For tests: resolves `host` to `addr` (e.g. `pki.td.test` to a local server).
     pub fn with_resolve(host: &str, addr: SocketAddr) -> Result<Self> {
         Self::build(reqwest::Client::builder().resolve(host, addr))
     }

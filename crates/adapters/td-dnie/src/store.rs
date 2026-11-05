@@ -1,5 +1,4 @@
-//! El DNIe como `CertificateStore` (macOS y Linux; en Windows el DNIe entra
-//! por el almacén MY a través del minidriver de RENIEC).
+//! The DNIe as a `CertificateStore` (macOS and Linux; on Windows it comes through the MY store via the RENIEC minidriver).
 
 use std::sync::Arc;
 
@@ -12,7 +11,7 @@ use tracing::{info, warn};
 use crate::apdu::{self, CardTransport, DnieVersion};
 use crate::pcsc_card::PcscCard;
 
-/// Abre la tarjeta. Reemplazable en pruebas.
+/// Opens the card; replaceable in tests.
 pub type CardOpener = Arc<dyn Fn() -> Result<Box<dyn CardTransport + Send>> + Send + Sync>;
 
 pub struct DnieStore {
@@ -34,7 +33,7 @@ impl DnieStore {
         Self { open, clock }
     }
 
-    /// Lee el certificado de firma: (versión, DER recortado).
+    /// Reads the signing certificate: (version, trimmed DER).
     fn read(open: &CardOpener) -> Result<(DnieVersion, ParsedCert)> {
         let mut card = open()?;
         let version = apdu::detect_version(&card.atr());
@@ -45,8 +44,7 @@ impl DnieStore {
             DnieVersion::Unknown => {}
         }
         let raw = apdu::read_certificate(card.as_mut(), version)?;
-        // La 1.x construía un certificado "sintético" con una clave falsa si el
-        // DER no se podía parsear; eso produce firmas inválidas. Aquí es un error.
+        // 1.x built a "synthetic" cert with a fake key when the DER didn't parse, yielding invalid signatures; here it's an error.
         let cert = ParsedCert::from_der(&raw)
             .map_err(|_| DomainError::internal("No se pudo leer el certificado de la tarjeta"))?;
         Ok((version, cert))
@@ -82,13 +80,12 @@ impl td_domain::ports::CertificateStore for DnieStore {
             } else {
                 "dnie-v2-native"
             };
-            // La versión 1.x no filtra el DNIe por CAN.
+            // 1.x doesn't filter the DNIe by CAN.
             Ok(vec![models::dnie(&cert, source, now)])
         })
     }
 
-    /// El DNIe tiene un solo certificado de firma: responde a cualquier id
-    /// (igual que la versión 1.x, que no compara el id).
+    /// The DNIe has a single signing certificate, so it answers any id (like 1.x, which doesn't compare the id).
     fn find<'a>(&'a self, _id: &'a str) -> BoxFuture<'a, Result<Option<CertificateDer>>> {
         Box::pin(async move {
             let (_, cert) = self.blocking(|open| Self::read(&open)).await?;
@@ -112,8 +109,7 @@ impl td_domain::ports::CertificateStore for DnieStore {
     }
 }
 
-/// Abre la tarjeta en cada firma, como la versión 1.x (la tarjeta puede
-/// retirarse entre el listado y la firma).
+/// Opens the card on every signature, like 1.x (the card may be removed between listing and signing).
 pub struct DnieSigner {
     open: CardOpener,
     pin: String,

@@ -1,6 +1,4 @@
-//! Invariantes del protocolo WebSocket, verificadas sobre los fixtures
-//! capturados de la versión 1.x. Cuando exista el adaptador (fase 1), estos
-//! mismos casos se reproducirán contra él.
+//! WebSocket protocol invariants checked over the fixtures captured from 1.x.
 
 use serde_json::Value;
 use td_ws::contract::{cases_dir, load_cases};
@@ -48,9 +46,7 @@ fn success_responses_echo_action() {
     }
 }
 
-/// El agente actual omite los campos vacíos (`None`, `""`, `[]`, `{}`) en las
-/// respuestas exitosas, pero conserva `false` y `0`. Ej.: sin firmas, la
-/// respuesta trae `count: 0` y **no** trae `signatures`.
+/// Success responses drop empty fields (`None`, `""`, `[]`, `{}`) but keep `false`/`0` (no signatures: `count: 0`, no `signatures`).
 #[test]
 fn success_responses_omit_empty_fields() {
     for case in load_cases(&cases_dir()).unwrap() {

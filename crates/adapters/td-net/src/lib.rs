@@ -1,10 +1,4 @@
-//! Adaptadores de red.
-//!
-//! TLS: raíces del sistema **y** las de Mozilla (webpki), como hacía el versión
-//! 1.x con `certifi` + `load_default_certs()`. En redes del Estado con la
-//! actualización de raíces de Windows deshabilitada, el almacén del SO puede
-//! estar desactualizado. Proxy: el del sistema (registro en Windows, System
-//! Configuration en macOS) o las variables `HTTPS_PROXY`/`HTTP_PROXY`.
+//! Network adapters; TLS trusts system + Mozilla roots (like 1.x `certifi` + `load_default_certs()`), proxy from OS or env.
 
 use std::time::Duration;
 
@@ -37,7 +31,7 @@ impl HttpDownloader {
     }
 }
 
-/// Valida el esquema con el mismo mensaje que la versión 1.x.
+/// Validates the URL scheme with the same message as 1.x.
 pub fn check_scheme(raw: &str) -> Result<url::Url> {
     let scheme = raw
         .split_once(':')

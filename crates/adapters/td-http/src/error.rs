@@ -1,4 +1,4 @@
-//! Errores con el formato de FastAPI: `{"detail": ...}`.
+//! Errors in FastAPI format: `{"detail": ...}`.
 
 use axum::Json;
 use axum::http::{HeaderValue, StatusCode, header};
@@ -10,7 +10,7 @@ use td_domain::DomainError;
 pub struct ApiError {
     pub status: StatusCode,
     pub detail: Value,
-    /// `WWW-Authenticate: Bearer` (credencial ausente, como `HTTPBearer`).
+    /// Adds `WWW-Authenticate: Bearer` (missing credential, like `HTTPBearer`).
     pub challenge: bool,
 }
 
@@ -23,7 +23,7 @@ impl ApiError {
         }
     }
 
-    /// Sin `Authorization: Bearer <credencial>`.
+    /// No `Authorization: Bearer <credential>` header.
     pub fn not_authenticated() -> Self {
         Self {
             challenge: true,
@@ -31,7 +31,7 @@ impl ApiError {
         }
     }
 
-    /// Errores de validación al estilo pydantic (lista de objetos).
+    /// Pydantic-style validation errors (list of objects).
     pub fn validation(errors: Vec<Value>) -> Self {
         Self {
             status: StatusCode::UNPROCESSABLE_ENTITY,
@@ -52,15 +52,14 @@ impl IntoResponse for ApiError {
     }
 }
 
-/// Cómo traduce cada grupo de endpoints los errores de dominio (la 1.x no
-/// era uniforme: en firma todo lo que no es autenticación era 500).
+/// How each endpoint group maps domain errors (1.x wasn't uniform: in signing anything but auth was 500).
 #[derive(Debug, Clone, Copy)]
 pub enum Mapping {
-    /// `/api/sign*`, `/api/signatures`, `/api/validate`: 401, 403 o 500.
+    /// `/api/sign*`, `/api/signatures`, `/api/validate`: 401, 403 or 500.
     Signing,
-    /// `/api/certificate-details`: además, parámetros inválidos → 400.
+    /// `/api/certificate-details`: additionally, invalid params → 400.
     Certificate,
-    /// `/api/admin/*`: 401, 403, 404, 409, 422 o 500.
+    /// `/api/admin/*`: 401, 403, 404, 409, 422 or 500.
     Admin,
 }
 

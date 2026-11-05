@@ -1,10 +1,4 @@
-//! Pruebas contra un PostgreSQL real.
-//!
-//! Solo corren con `TD_TEST_DATABASE_URL` (el CI de Linux levanta un servicio):
-//! **la base indicada se borra por completo** al empezar.
-//!
-//!   docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=td postgres:16-alpine
-//!   TD_TEST_DATABASE_URL=postgres://postgres:td@127.0.0.1:5433/postgres cargo test -p td-postgres
+//! Real PostgreSQL tests, run only with `TD_TEST_DATABASE_URL` (e.g. postgres:16 in docker); that DB is wiped first.
 
 use sqlx::Executor;
 use td_domain::server::*;
@@ -23,8 +17,7 @@ async fn fresh() -> Option<Postgres> {
     Some(pg)
 }
 
-/// El esquema tal como lo dejan las versiones 1.x (`tramitedoc-agent migrate`
-/// ejecuta los mismos archivos, sin registrarlos en `_sqlx_migrations`).
+/// The schema as 1.x leaves it (`tramitedoc-agent migrate` runs the same files without recording `_sqlx_migrations`).
 const LEGACY_SCHEMA: [&str; 2] = [
     include_str!("../migrations/0001_initial.sql"),
     include_str!("../migrations/0002_add_sub.sql"),
@@ -34,8 +27,7 @@ const LEGACY_SCHEMA: [&str; 2] = [
 async fn postgres_repository() {
     let Some(pg) = fresh().await else { return };
 
-    // Base creada por la versión 1.x, con una key emitida por ella: sqlx migra
-    // encima sin perder nada.
+    // Database created by 1.x with a key it issued: sqlx migrates on top without losing anything.
     for sql in LEGACY_SCHEMA {
         pg.pool().execute(sql).await.unwrap();
     }
@@ -55,7 +47,7 @@ async fn postgres_repository() {
     assert_eq!(found.name, "v1");
     assert!(found.is_active && !found.check_domains && found.expires_at.is_none());
 
-    // Alta con opciones (la 1.x las ignoraba).
+    // Creation with options (1.x ignored them).
     let k = pg
         .insert(NewApiKey {
             name: "SGD".into(),
@@ -77,7 +69,7 @@ async fn postgres_repository() {
     pg.touch(&k.id).await.unwrap();
     assert!(pg.get(&k.id).await.unwrap().unwrap().last_used_at.is_some());
 
-    // Actualización parcial y quitar la expiración.
+    // Partial update and removing the expiration.
     pg.update(
         &k.id,
         &ApiKeyUpdate {
@@ -105,7 +97,7 @@ async fn postgres_repository() {
     let got = pg.get(&k.id).await.unwrap().unwrap();
     assert_eq!((got.check_domains, got.expires_at), (false, None));
 
-    // Dominios: propios, duplicados y globales.
+    // Domains: own, duplicate and global.
     assert!(pg.add_domain(&k.id, "files.gob.pe").await.unwrap());
     assert!(!pg.add_domain(&k.id, "files.gob.pe").await.unwrap());
     assert!(pg.is_domain_allowed(&k.id, "files.gob.pe").await.unwrap());
@@ -123,7 +115,7 @@ async fn postgres_repository() {
     pg.remove_domain(&k.id, "files.gob.pe").await.unwrap();
     assert!(!pg.is_domain_allowed(&k.id, "files.gob.pe").await.unwrap());
 
-    // Auditoría: más reciente primero, con el nombre de la key.
+    // Audit: most recent first, with the key name.
     for (i, ok) in [true, false, true].into_iter().enumerate() {
         pg.record(NewAuditEntry {
             api_key_id: Some(k.id.clone()),
@@ -144,7 +136,7 @@ async fn postgres_repository() {
     assert_eq!(audit[1].error.as_deref(), Some("falló"));
     assert_eq!(AuditLog::list(&pg, 10, 2).await.unwrap().len(), 1);
 
-    // Revocar una sola vez.
+    // Revoke only once.
     assert!(pg.revoke(&k.id).await.unwrap());
     assert!(!pg.revoke(&k.id).await.unwrap());
     assert!(!pg.get(&k.id).await.unwrap().unwrap().is_active);

@@ -1,9 +1,9 @@
-//! Fechas y cabeceras con el formato de Python.
+//! Dates and headers formatted like Python.
 
 use chrono::{DateTime, FixedOffset, NaiveDate, NaiveDateTime, Utc};
 use td_domain::server::Micros;
 
-/// `datetime.isoformat()` de un `timestamptz` (UTC): microsegundos solo si no son cero.
+/// `datetime.isoformat()` of a `timestamptz` (UTC): microseconds only when non-zero.
 pub fn iso_micros(us: Micros) -> String {
     let Some(t) = DateTime::<Utc>::from_timestamp_micros(us) else {
         return String::new();
@@ -15,7 +15,7 @@ pub fn iso_micros(us: Micros) -> String {
     }
 }
 
-/// Segundos → `isoformat()` en hora de Lima (UTC-5, sin horario de verano).
+/// Seconds → `isoformat()` in Lima time (UTC-5, no DST).
 pub fn iso_lima(unix: i64) -> String {
     let lima = FixedOffset::west_opt(5 * 3600).expect("offset válido");
     DateTime::<Utc>::from_timestamp(unix, 0)
@@ -27,8 +27,7 @@ pub fn iso_lima(unix: i64) -> String {
         .unwrap_or_default()
 }
 
-/// `datetime.fromisoformat(s.replace("Z", "+00:00"))`; sin zona horaria = UTC
-/// (asyncpg guarda así los `datetime` sin zona en un `timestamptz`).
+/// `datetime.fromisoformat(s.replace("Z", "+00:00"))`; naive = UTC (how asyncpg stores naive datetimes in `timestamptz`).
 pub fn parse_iso(s: &str) -> Option<Micros> {
     let s = s.trim().replace('Z', "+00:00");
     if let Ok(t) = DateTime::parse_from_rfc3339(&s) {
@@ -73,9 +72,7 @@ pub fn quote(s: &str) -> String {
         .collect()
 }
 
-/// `Content-Disposition` RFC 6266 con respaldo ASCII (`_content_disposition`).
-/// A diferencia de la 1.x, también se quitan comillas y caracteres de control
-/// del respaldo (romperían la cabecera).
+/// RFC 6266 `Content-Disposition` with ASCII fallback; unlike 1.x, quotes/control chars are stripped from it.
 pub fn content_disposition(filename: &str) -> String {
     let ascii: String = filename
         .chars()

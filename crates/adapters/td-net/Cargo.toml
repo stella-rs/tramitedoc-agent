@@ -20,7 +20,7 @@ serde_json = { workspace = true, optional = true }
 jsonwebtoken = { workspace = true, optional = true }
 
 [features]
-# JWT de Zitadel: solo el servidor (`tramitedoc-api`); el agente de escritorio no lo incluye.
+# Zitadel JWT: server only (`tramitedoc-api`); the desktop agent doesn't include it.
 zitadel = ["dep:jsonwebtoken", "dep:serde_json"]
 
 [[test]]

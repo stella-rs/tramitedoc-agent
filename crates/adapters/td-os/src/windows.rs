@@ -1,31 +1,24 @@
-//! Integración con Windows: instancia única por sesión, sesión de consola
-//! activa, abrir archivos con el shell y permitir que la app abierta pase al
-//! frente. En otras plataformas son no-ops.
-//!
-//! Único módulo del workspace con `unsafe`: llamadas FFI a la API de Windows.
+//! Windows integration (session single instance, console session, shell open, foreground; no-ops elsewhere); sole `unsafe` FFI module.
 
-/// `CREATE_NO_WINDOW`: lanzar procesos sin consola visible.
+/// `CREATE_NO_WINDOW`: spawn processes without a visible console.
 pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-/// Mutex con nombre. Se mantiene abierto hasta que el proceso termina (el
-/// kernel lo libera entonces); el handle se guarda solo como número.
+/// Named mutex kept open until the process exits (the kernel frees it then); the handle is stored only as a number.
 pub struct SingleInstance {
     #[cfg(windows)]
     _handle: usize,
 }
 
-/// Evita dos agentes en la misma sesión de usuario. El nombre sin prefijo
-/// `Global\` vive en el espacio de la sesión: dos usuarios no compiten.
-/// Devuelve `None` si ya hay otra instancia.
+/// Prevents two agents in one user session (no `Global\` prefix, so the name is session-scoped); `None` if another instance runs.
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub fn acquire_single_instance(name: &str) -> Option<SingleInstance> {
     use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError};
     use windows_sys::Win32::System::Threading::CreateMutexW;
     let wide = to_wide(name);
-    // SAFETY: `wide` termina en NUL y vive durante la llamada.
+    // SAFETY: `wide` is NUL-terminated and lives for the whole call.
     let handle = unsafe { CreateMutexW(std::ptr::null(), 0, wide.as_ptr()) };
-    // SAFETY: sin precondiciones.
+    // SAFETY: no preconditions.
     let already = unsafe { GetLastError() } == ERROR_ALREADY_EXISTS;
     if handle.is_null() || already {
         None
@@ -41,9 +34,7 @@ pub fn acquire_single_instance(_name: &str) -> Option<SingleInstance> {
     Some(SingleInstance {})
 }
 
-/// ¿Este proceso pertenece a la sesión de consola activa? En Windows el puerto
-/// TCP es global: cuando el usuario cambia de cuenta, el agente de la sesión
-/// anterior debe liberar el puerto. Ante cualquier duda devuelve `true`.
+/// Is this process in the active console session? The TCP port is global, so on user switch the old agent must free it; `true` when unsure.
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub fn is_console_session_active() -> bool {
@@ -51,11 +42,11 @@ pub fn is_console_session_active() -> bool {
         ProcessIdToSessionId, WTSGetActiveConsoleSessionId,
     };
     use windows_sys::Win32::System::Threading::GetCurrentProcessId;
-    // SAFETY: llamadas sin punteros salvo `session`, que apunta a una variable local.
+    // SAFETY: no pointers except `session`, which points to a local variable.
     unsafe {
         let active = WTSGetActiveConsoleSessionId();
         if active == u32::MAX {
-            return true; // sin sesión de consola asignada (transitorio)
+            return true; // no console session assigned (transient)
         }
         let mut session = 0u32;
         if ProcessIdToSessionId(GetCurrentProcessId(), &mut session) == 0 {
@@ -70,11 +61,11 @@ pub fn is_console_session_active() -> bool {
     true
 }
 
-/// Permite que la próxima ventana que se abra robe el foco.
+/// Lets the next window that opens take the focus.
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub fn allow_foreground() {
-    // SAFETY: sin precondiciones; ASFW_ANY = u32::MAX.
+    // SAFETY: no preconditions; ASFW_ANY = u32::MAX.
     unsafe {
         windows_sys::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow(u32::MAX);
     }
@@ -83,7 +74,7 @@ pub fn allow_foreground() {
 #[cfg(not(windows))]
 pub fn allow_foreground() {}
 
-/// Abre un archivo con la aplicación asociada (equivalente a `os.startfile`).
+/// Opens a file with its associated application (equivalent to `os.startfile`).
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub fn shell_open(path: &std::path::Path) -> td_domain::Result<()> {
@@ -91,7 +82,7 @@ pub fn shell_open(path: &std::path::Path) -> td_domain::Result<()> {
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     let verb = to_wide("open");
     let file = to_wide(&path.to_string_lossy());
-    // SAFETY: cadenas terminadas en NUL que viven durante la llamada; el resto, nulos.
+    // SAFETY: NUL-terminated strings that live for the whole call; the rest are null.
     let code = unsafe {
         ShellExecuteW(
             std::ptr::null_mut(),

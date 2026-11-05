@@ -1,4 +1,4 @@
-//! Detección de aplicaciones de firma instaladas (`launcher/detector.py`).
+//! Detection of installed signing applications (`launcher/detector.py`).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -11,7 +11,7 @@ const REFIRMA: (&str, &str) = ("refirma", "ReFirma RENIEC");
 const ONPE: (&str, &str) = ("firma_onpe", "Firma ONPE");
 const FIRMA_PERU: (&str, &str) = ("firma_peru", "Plataforma Firma Perú");
 
-/// Rutas conocidas en todas las plataformas (se prueban en este orden).
+/// Known paths on every platform (tried in this order).
 const COMMON: &[((&str, &str), &[&str])] = &[
     (
         REFIRMA,
@@ -36,7 +36,7 @@ const COMMON: &[((&str, &str), &[&str])] = &[
     ),
 ];
 
-/// Detecta las apps una vez (al iniciar) y las mantiene en memoria.
+/// Detects the apps once (at startup) and keeps them in memory.
 #[derive(Debug, Clone)]
 pub struct SignAppScanner {
     apps: Vec<SignApp>,
@@ -50,7 +50,7 @@ impl SignAppScanner {
         }
     }
 
-    /// Para pruebas: lista fija.
+    /// For tests: a fixed list.
     pub fn fixed(apps: Vec<SignApp>) -> Self {
         Self { apps }
     }
@@ -161,7 +161,7 @@ fn extra_windows_paths() -> Vec<((&'static str, &'static str), Vec<PathBuf>)> {
     ]
 }
 
-/// Etiqueta de la app PDF predeterminada ("Adobe", "Foxit", ...) o vacío.
+/// Label of the default PDF app ("Adobe", "Foxit", ...) or empty.
 fn default_pdf_app() -> String {
     let run = |cmd: &mut Command| -> Option<String> {
         #[cfg(windows)]

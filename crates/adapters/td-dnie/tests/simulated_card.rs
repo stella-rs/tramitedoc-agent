@@ -1,4 +1,4 @@
-//! El flujo APDU completo contra tarjetas DNIe simuladas que firman de verdad.
+//! The full APDU flow against simulated DNIe cards that really sign.
 
 use std::sync::{Arc, Mutex};
 
@@ -43,7 +43,7 @@ fn sim_store(v1: bool, reject_dst: bool, present: bool) -> (DnieStore, Arc<Mutex
     let apdus = Arc::new(Mutex::new(Vec::new()));
     let log = apdus.clone();
     let key = rsa::RsaPrivateKey::from_pkcs8_pem(&pki("fir.key.pem")).unwrap();
-    // Las lecturas reales traen relleno después del DER.
+    // Real reads include padding after the DER.
     let cert = [fir_der(), vec![0x90, 0x00, 0xff, 0xff]].concat();
     let opener = Arc::new(move || -> Result<Box<dyn CardTransport + Send>> {
         if !present {
@@ -95,7 +95,7 @@ async fn v2_lists_and_signs_with_at_fallback() {
         .unwrap();
     verify(&sig, &digest);
 
-    // La tarjeta rechazó DST (B6) y se reintentó con AT (A4).
+    // The card rejected DST (B6) and it was retried with AT (A4).
     let log = apdus.lock().unwrap();
     let mse: Vec<u8> = log.iter().filter(|a| a[1] == 0x22).map(|a| a[3]).collect();
     assert_eq!(mse, vec![0xb6, 0xa4]);

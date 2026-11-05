@@ -1,11 +1,9 @@
-//! Formato de mensajes del protocolo WebSocket.
+//! WebSocket protocol message format.
 
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-/// `{"status": "success", "action": ..., ...campos}`. Igual que `_ok()` en
-/// Python, omite los campos de primer nivel vacíos (`null`, `""`, `[]`, `{}`)
-/// pero conserva `false` y `0`.
+/// `{"status": "success", "action": ..., ...fields}`; like Python's `_ok()`, drops empty top-level fields but keeps `false`/`0`.
 pub fn ok(action: &str, fields: Map<String, Value>) -> String {
     let mut resp = Map::new();
     resp.insert("status".into(), "success".into());
@@ -18,7 +16,7 @@ pub fn ok(action: &str, fields: Map<String, Value>) -> String {
     to_python_json(&Value::Object(resp))
 }
 
-/// `{"status": "error", "error": <tipo>, "message": <texto>}` (sin `action`).
+/// `{"status": "error", "error": <kind>, "message": <text>}` (no `action`).
 pub fn error(kind: &str, message: &str) -> String {
     let mut resp = Map::new();
     resp.insert("status".into(), "error".into());
@@ -37,8 +35,7 @@ fn is_empty(v: &Value) -> bool {
     }
 }
 
-/// Serializa como `json.dumps(obj, ensure_ascii=False)` de Python: separadores
-/// `", "` y `": "`, sin escapar caracteres no ASCII.
+/// Serializes like Python's `json.dumps(obj, ensure_ascii=False)`: `", "` and `": "` separators, non-ASCII unescaped.
 pub fn to_python_json<T: Serialize>(value: &T) -> String {
     let mut out = Vec::with_capacity(256);
     let mut ser = serde_json::Serializer::with_formatter(&mut out, PythonFormatter);
@@ -48,8 +45,7 @@ pub fn to_python_json<T: Serialize>(value: &T) -> String {
     String::from_utf8(out).expect("serde_json produce UTF-8")
 }
 
-/// Como `json.dumps(obj)` de Python con `ensure_ascii=True` (el valor por
-/// defecto): además escapa todo lo no ASCII como `\uXXXX`.
+/// Like Python's default `json.dumps(obj)` (`ensure_ascii=True`): also escapes non-ASCII as `\uXXXX`.
 pub fn to_python_json_ascii<T: Serialize>(value: &T) -> String {
     let mut out = String::new();
     for c in to_python_json(value).chars() {
@@ -65,14 +61,14 @@ pub fn to_python_json_ascii<T: Serialize>(value: &T) -> String {
     out
 }
 
-/// `str(datetime)` de Python para una fecha UTC: `2026-01-01 00:00:00+00:00`.
+/// Python's `str(datetime)` for a UTC date: `2026-01-01 00:00:00+00:00`.
 pub fn py_datetime_str(unix: i64) -> String {
     chrono::DateTime::from_timestamp(unix, 0)
         .map(|d| d.format("%Y-%m-%d %H:%M:%S+00:00").to_string())
         .unwrap_or_default()
 }
 
-/// `datetime.isoformat()` de Python para una fecha UTC: `2026-01-01T00:00:00+00:00`.
+/// Python's `datetime.isoformat()` for a UTC date: `2026-01-01T00:00:00+00:00`.
 pub fn py_isoformat(unix: i64) -> String {
     chrono::DateTime::from_timestamp(unix, 0)
         .map(|d| d.format("%Y-%m-%dT%H:%M:%S+00:00").to_string())
@@ -101,7 +97,7 @@ impl serde_json::ser::Formatter for PythonFormatter {
     }
 }
 
-/// Valor de `action` como lo formatea Python en `f"... {action}"`.
+/// `action` value as Python formats it in `f"... {action}"`.
 pub fn action_text(v: Option<&Value>) -> String {
     match v {
         None => String::new(),

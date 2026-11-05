@@ -1,7 +1,7 @@
 use chrono::{Datelike, Local, Utc};
 use td_domain::ports::Clock;
 
-/// Reloj del sistema (año en hora local, como `datetime.now()` en Python).
+/// System clock (year in local time, like Python's `datetime.now()`).
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemClock;
 

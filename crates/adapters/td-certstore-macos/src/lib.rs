@@ -1,7 +1,4 @@
-//! Keychain de macOS como `CertificateStore` (`certificates/macos.py`).
-//!
-//! macOS pide la autorización por su cuenta (contraseña de sesión o Touch ID),
-//! así que el PIN no se usa.
+//! macOS Keychain as a `CertificateStore` (`certificates/macos.py`); macOS asks for authorization itself, so the PIN is unused.
 
 #[cfg(target_os = "macos")]
 mod imp;

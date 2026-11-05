@@ -1,5 +1,4 @@
-//! Entrada: cuerpo JSON, `Authorization` y parámetros, con las mismas
-//! respuestas 401/422 que FastAPI + pydantic.
+//! Request input (JSON body, `Authorization`, params) with the same 401/422 responses as FastAPI + pydantic.
 
 use axum::extract::{FromRequest, FromRequestParts, Request};
 use axum::http::header;
@@ -10,15 +9,12 @@ use serde_json::{Value, json};
 
 use crate::error::ApiError;
 
-/// Cuerpo con campos obligatorios conocidos: si faltan, se responde como
-/// pydantic (un error `missing` por campo, en orden).
+/// Body with known required fields: missing ones are reported like pydantic (one `missing` error per field, in order).
 pub trait Body: DeserializeOwned {
     const REQUIRED: &'static [&'static str];
 }
 
-/// Cuerpo sin interpretar: se valida **después** de autenticar, porque en
-/// FastAPI las dependencias (`require_api_key`, `require_admin`) se resuelven
-/// antes que el cuerpo y una credencial inválida gana a un 422.
+/// Raw body validated **after** auth: FastAPI resolves dependencies before the body, so a bad credential beats a 422.
 pub struct RawJson(pub axum::body::Bytes);
 
 impl<S: Send + Sync> FromRequest<S> for RawJson {
@@ -69,7 +65,7 @@ impl RawJson {
     }
 }
 
-/// Credencial de `Authorization: Bearer <credencial>` (`HTTPBearer` de FastAPI).
+/// Credential from `Authorization: Bearer <credential>` (FastAPI `HTTPBearer`).
 pub struct Bearer(pub String);
 
 impl<S: Send + Sync> FromRequestParts<S> for Bearer {
@@ -89,7 +85,7 @@ impl<S: Send + Sync> FromRequestParts<S> for Bearer {
     }
 }
 
-/// `key_id: UUID` en la ruta: mismo error que pydantic-core.
+/// `key_id: UUID` path param: same error as pydantic-core.
 pub fn key_id(raw: &str) -> Result<String, ApiError> {
     parse_uuid(raw).map_err(|e| {
         ApiError::validation(vec![json!({
@@ -100,9 +96,7 @@ pub fn key_id(raw: &str) -> Result<String, ApiError> {
     })
 }
 
-/// `Uuid::parse_str` de la versión del crate `uuid` que trae pydantic-core
-/// (formatos simple, con guiones, `{…}` y `urn:uuid:…`), con sus mismos
-/// mensajes de error. Devuelve la forma con guiones en minúsculas.
+/// pydantic-core's `uuid` crate `Uuid::parse_str` (simple, hyphenated, `{…}`, `urn:uuid:…`) with its errors; returns lowercase hyphenated.
 pub fn parse_uuid(s: &str) -> Result<String, String> {
     const GROUPS: [usize; 5] = [8, 4, 4, 4, 12];
     let hyphenated = |t: &str| {
@@ -132,10 +126,7 @@ pub fn parse_uuid(s: &str) -> Result<String, String> {
             &h[20..32]
         ));
     }
-    // Diagnóstico (`InvalidUuid::into_err`).
-    // Con la longitud exacta de `{…}` (38) o `urn:uuid:…` (45) el error se
-    // calcula sobre la parte interna sin desplazar el índice; con cualquier
-    // otra longitud, el índice cuenta el prefijo (comprobado con pydantic).
+    // Diagnosis (`InvalidUuid::into_err`): at exact `{…}`/`urn:uuid:…` length the index ignores the prefix, else counts it (as pydantic).
     let braced = s.len() >= 2 && s.starts_with('{') && s.ends_with('}');
     let (inner, offset, simple) = if braced && s.len() == 38 {
         (&s[1..37], 0, false)
@@ -190,7 +181,7 @@ pub fn parse_uuid(s: &str) -> Result<String, String> {
     ))
 }
 
-/// Entero de la query con valor por defecto (`limit: int = 50`).
+/// Query integer with a default (`limit: int = 50`).
 pub fn query_int(
     query: &std::collections::HashMap<String, String>,
     name: &str,
@@ -208,9 +199,9 @@ pub fn query_int(
     }
 }
 
-// -- Tipos laxos de pydantic (modo por defecto) -------------------------------
+// Pydantic lax-mode (default) coercions.
 
-/// `bool`: también 0/1 y "true"/"false"/"yes"/"no"/"on"/"off"/"t"/"f"/"y"/"n".
+/// `bool`: also 0/1 and "true"/"false"/"yes"/"no"/"on"/"off"/"t"/"f"/"y"/"n".
 pub fn lax_bool<'de, D: Deserializer<'de>>(d: D) -> Result<bool, D::Error> {
     let v = Value::deserialize(d)?;
     let parsed = match &v {
@@ -238,7 +229,7 @@ pub fn lax_opt_bool<'de, D: Deserializer<'de>>(d: D) -> Result<Option<bool>, D::
     lax_bool(v).map(Some).map_err(serde::de::Error::custom)
 }
 
-/// `float`: número o texto numérico.
+/// `float`: number or numeric string.
 pub fn lax_f64<'de, D: Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
     let v = Value::deserialize(d)?;
     match &v {
@@ -259,7 +250,7 @@ fn int_of(v: &Value) -> Option<i64> {
     }
 }
 
-/// `int`: entero, flotante sin decimales o texto numérico.
+/// `int`: integer, float without fraction or numeric string.
 pub fn lax_i64<'de, D: Deserializer<'de>>(d: D) -> Result<i64, D::Error> {
     let v = Value::deserialize(d)?;
     int_of(&v)
@@ -276,7 +267,7 @@ pub fn lax_int_list<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<i64>, D::Erro
         })
 }
 
-/// Distingue "ausente" (`None`) de `null` (`Some(None)`), como `model_fields_set`.
+/// Distinguishes absent (`None`) from `null` (`Some(None)`), like `model_fields_set`.
 pub fn present<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
     d: D,
 ) -> Result<Option<Option<T>>, D::Error> {
@@ -295,7 +286,7 @@ mod tests {
         assert_eq!(parse_uuid(&format!("{{{id}}}")).unwrap(), id);
         assert_eq!(parse_uuid(&format!("urn:uuid:{id}")).unwrap(), id);
         let err = |s: &str| parse_uuid(s).unwrap_err();
-        // Capturado de FastAPI 0.136 / pydantic-core.
+        // Captured from FastAPI 0.136 / pydantic-core.
         assert_eq!(
             err("abc"),
             "invalid length: expected length 32 for simple format, found 3"
