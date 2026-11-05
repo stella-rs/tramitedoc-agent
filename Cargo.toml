@@ -29,6 +29,12 @@ p256 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
 p384 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
 p12-keystore = "0.4"
 pcsc = "2"
+
+# PDF
+lopdf = { version = "0.47", default-features = false }
+png = "0.18"
+skrifa = "0.49"
+flate2 = "1"
 security-framework = "3"
 
 # Runtime e infraestructura
