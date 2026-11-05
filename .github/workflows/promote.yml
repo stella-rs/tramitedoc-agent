@@ -1,10 +1,6 @@
 name: Promover versión (latest / beta)
 
-# Apunta un canal (`latest.json` o `beta.json`) a una versión YA publicada en R2.
-# Sirve para:
-#   - pasar una beta a todos:        version=2.0.0-beta.3  channel=latest
-#   - volver a la 1.x (tramitedoc-agent-py): version=1.1.8 channel=latest
-# Comprueba antes que todos los archivos de esa versión existan.
+# Points a channel (`latest.json` or `beta.json`) at a version ALREADY in R2 (promote a beta, or roll back to 1.x from tramitedoc-agent-py), after checking all its files exist.
 
 on:
   workflow_dispatch:
@@ -47,8 +43,7 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Comprobar archivos publicados
         run: |
-          # Para las 1.x (tramitedoc-agent-py) solo se exigen los archivos que
-          # figuran en latest.json; el .exe suelto no está en todas.
+          # For 1.x (tramitedoc-agent-py) only the files listed in latest.json are required; the standalone .exe isn't in every release.
           FILES=$(grep -v '^tramitedoc-agent.exe$' scripts/release/files.txt)
           [[ "$VERSION" == 1.* ]] || FILES=$(cat scripts/release/files.txt)
           for f in $FILES; do
@@ -61,7 +56,7 @@ jobs:
           if aws s3api head-object --bucket "$BUCKET" --key "v$VERSION/manifest.json" --endpoint-url "$ENDPOINT" >/dev/null 2>&1; then
             aws s3 cp "s3://$BUCKET/v$VERSION/manifest.json" manifest.json --endpoint-url "$ENDPOINT"
           else
-            # Versiones 1.x: sin manifiesto propio, se genera con los nombres de siempre.
+            # 1.x versions have no manifest of their own: generate one with the usual file names.
             scripts/release/manifest.sh "$VERSION" "$PUBLIC_URL" > manifest.json
           fi
           cat manifest.json

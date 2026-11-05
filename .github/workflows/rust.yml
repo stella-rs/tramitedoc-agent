@@ -57,8 +57,7 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked
-      # Pruebas con almacenes reales: el Keychain crea uno temporal; en Windows
-      # se importa la PKI de prueba en Cert:\CurrentUser\My del runner.
+      # Tests against real stores: a temporary Keychain on macOS; on Windows the test PKI is imported into Cert:\CurrentUser\My.
       - name: PKI de prueba en el almacén MY (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -75,7 +74,7 @@ jobs:
       - name: Tests (incluye los contratos WebSocket)
         run: cargo test --workspace --locked
 
-  # Modo servidor contra un PostgreSQL real (los services solo existen en Linux).
+  # Server mode against a real PostgreSQL (service containers only exist on Linux).
   postgres:
     name: PostgreSQL (td-postgres)
     runs-on: ubuntu-latest
@@ -92,7 +91,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      # La base se borra al empezar la prueba (es del contenedor del job).
+      # The database is wiped at the start of the test (it belongs to the job container).
       TD_TEST_DATABASE_URL: postgres://postgres:td@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
@@ -116,7 +115,7 @@ jobs:
       - name: Cambios incompatibles contra main
         if: github.event_name == 'pull_request'
         run: |
-          # Se omite mientras main todavía no tenga los .proto (primer PR).
+          # Skipped while main doesn't have the .proto files yet (first PR).
           if git ls-tree -d --name-only origin/main proto | grep -q proto; then
             buf breaking --against ".git#branch=origin/main"
           else
@@ -124,7 +123,7 @@ jobs:
           fi
 
   architecture:
-    # Reglas de dependencias de la arquitectura hexagonal (ver Cargo.toml).
+    # Hexagonal architecture dependency rules (see Cargo.toml).
     name: Arquitectura hexagonal
     runs-on: ubuntu-latest
     steps:
@@ -153,6 +152,12 @@ jobs:
               crates/td-domain/src crates/td-application/src \
               crates/td-pades/src crates/td-stamp/src crates/td-x509/src; then
             echo "::error::El núcleo no hace E/S: usar un puerto de td-domain"; exit 1
+          fi
+      - name: Archivos de código de 350 líneas como máximo
+        run: |
+          long=$(find crates services -name '*.rs' -exec wc -l {} + | awk '$2 != "total" && $1 > 350')
+          if [ -n "$long" ]; then
+            echo "::error::Modularizar (máximo 350 líneas por archivo):"; echo "$long"; exit 1
           fi
 
   deny:

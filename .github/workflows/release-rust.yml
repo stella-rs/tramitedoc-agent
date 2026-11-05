@@ -1,13 +1,6 @@
 name: Release (Rust)
 
-# Agente (2.x) y servidor. Las versiones 1.x (Python) se publican desde el
-# repositorio tramitedoc-agent-py en el mismo bucket. Ver docs/release.md.
-#
-# - Tag `v2.0.0-beta.N` (pre-release): publica en R2 `v<versión>/` y actualiza
-#   SOLO `beta.json`. Los usuarios de `latest.json` siguen con la versión anterior.
-# - Tag `v2.0.0` (estable): además actualiza `latest.json`.
-# - Pull request: compila y empaqueta todo (incluido el instalador), sin publicar.
-# - Promover o volver atrás (rollback): workflow `promote.yml`.
+# Agent (2.x) and server; 1.x (Python) publishes to the same bucket from tramitedoc-agent-py. `v2.*-beta.N` tags update only beta.json, stable tags also latest.json, PRs build without publishing, promote.yml rolls back.
 
 on:
   push:
@@ -82,7 +75,7 @@ jobs:
             target: x86_64-apple-darwin
             platform: darwin_amd64
             asset: tramitedoc-agent-darwin-amd64
-          # 22.04 (glibc 2.35) para que el binario corra en distribuciones más antiguas.
+          # 22.04 (glibc 2.35) so the binary runs on older distributions.
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             platform: linux_amd64
@@ -92,7 +85,7 @@ jobs:
             platform: linux_arm64
             asset: tramitedoc-agent-linux-arm64
     env:
-      # Firma de código (opcionales en pre-release, obligatorias en estable).
+      # Code signing (optional for pre-releases, required for stable).
       ES_USERNAME: ${{ secrets.ES_USERNAME }}
       APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
       REQUIRE_SIGNING: ${{ needs.version.outputs.publish == 'true' && needs.version.outputs.prerelease == 'false' }}
@@ -142,7 +135,7 @@ jobs:
           echo "$OUT"
           [ "$OUT" = "tramitedoc-agent ${{ needs.version.outputs.version }}" ]
 
-      # --- Windows: firma del .exe, instalador y firma del instalador --------
+      # Windows: sign the .exe, build the installer and sign it.
       - name: Firmar tramitedoc-agent.exe (eSigner)
         if: runner.os == 'Windows' && env.ES_USERNAME != ''
         uses: sslcom/esigner-codesign@develop
@@ -192,7 +185,7 @@ jobs:
             Write-Host "$f firmado por $($sig.SignerCertificate.Subject)"
           }
 
-      # --- macOS: firma (hardened runtime) y notarización ---------------------
+      # macOS: sign (hardened runtime) and notarize.
       - name: Firmar y notarizar (macOS)
         if: runner.os == 'macOS' && env.APPLE_CERT_P12 != ''
         env:
@@ -215,8 +208,7 @@ jobs:
           codesign --force --timestamp --options runtime --identifier pe.gob.regionayacucho.tramitedoc \
             --keychain "$KC" --sign "$APPLE_SIGNING_IDENTITY" "$BIN"
           codesign --verify --strict --verbose=2 "$BIN"
-          # Un ejecutable suelto no se puede "engrapar" (staple): Gatekeeper
-          # consulta el ticket en línea la primera vez.
+          # A standalone executable can't be stapled: Gatekeeper checks the ticket online on first run.
           ditto -c -k --keepParent "$BIN" "$RUNNER_TEMP/notarizar.zip"
           xcrun notarytool submit "$RUNNER_TEMP/notarizar.zip" --apple-id "$APPLE_ID" \
             --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
@@ -299,7 +291,7 @@ jobs:
         run: |
           cd artifacts
           ls -l
-          # Todos los archivos esperados, con los nombres de siempre.
+          # Every expected file, with the usual names.
           mapfile -t FILES < ../scripts/release/files.txt
           for f in "${FILES[@]}"; do [ -f "$f" ] || { echo "::error::falta $f"; exit 1; }; done
           sha256sum "${FILES[@]}" > SHA256SUMS

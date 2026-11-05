@@ -1,25 +1,16 @@
-# cargo-deny: licencias, vulnerabilidades y fuentes de dependencias.
-# https://embarkstudios.github.io/cargo-deny/
+# cargo-deny: licenses, advisories and dependency sources (https://embarkstudios.github.io/cargo-deny/).
 
 [graph]
 all-features = true
 
 [advisories]
-# Falla con vulnerabilidades conocidas y crates sin mantenimiento.
+# Fail on known vulnerabilities and unmaintained crates.
 unmaintained = "workspace"
 yanked = "deny"
 ignore = [
-  # Marvin Attack en `rsa` 0.9 (sin versión estable corregida: 0.10 sigue en RC).
-  # El ataque necesita medir el tiempo de muchísimos DESCIFRADOS RSA con
-  # textos elegidos por el atacante. Aquí `rsa` solo FIRMA, en el equipo del
-  # usuario, digests de documentos propios con la clave de su .pfx: no hay
-  # oráculo de descifrado. Revisar al pasar a `rsa` 0.10.
+  # Marvin attack on `rsa` 0.9 (no fixed stable yet): needs timing many chosen-ciphertext RSA DECRYPTIONS; here `rsa` only SIGNS local digests, no decryption oracle. Revisit with `rsa` 0.10.
   { id = "RUSTSEC-2023-0071", reason = "solo firma local con PKCS#12; sin oráculo de descifrado (ver comentario)" },
-  # Tiempo variable en `crypto-bigint` 0.5 con enteros SECRETOS. Llega por
-  # `jsonwebtoken` (p256/p384 0.13) y solo en `tramitedoc-api`, que únicamente
-  # VERIFICA JWT de Zitadel: clave pública, firma y mensaje son públicos, no hay
-  # secretos que filtrar. Las firmas PAdES usan p256/p384 0.14 (crypto-bigint 0.7).
-  # Revisar cuando `jsonwebtoken` pase a las versiones nuevas de RustCrypto.
+  # Variable time in `crypto-bigint` 0.5 with SECRET integers, via `jsonwebtoken` in tramitedoc-api only, which just VERIFIES Zitadel JWTs (all inputs public). Revisit when jsonwebtoken moves to new RustCrypto.
   { id = "RUSTSEC-2026-0387", reason = "solo verificación de JWT (datos públicos) en el servidor; ver comentario" },
 ]
 

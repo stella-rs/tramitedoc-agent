@@ -1,8 +1,4 @@
-# installers/windows/generate-cert.ps1 (make cert-windows)
-# Genera un certificado autofirmado de "Firma de codigo" para uso interno
-# (equipos del dominio, no reconocido por CAs publicas). La password del
-# .pfx se pide de forma interactiva y oculta: nunca se pasa por parametro,
-# variable de entorno ni queda en el historial.
+# Self-signed code-signing certificate for internal use (make cert-windows); the .pfx password is prompted hidden, never passed as a parameter or env var.
 param(
     [string]$Subject = "CN=Gobierno Regional de Ayacucho - OTIC, O=Gobierno Regional de Ayacucho, C=PE",
     [string]$OutDir = "certs",
@@ -27,8 +23,7 @@ $securePwd = Read-Host -AsSecureString -Prompt "Define una password para protege
 Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $securePwd | Out-Null
 Export-Certificate -Cert $cert -FilePath $cerPath | Out-Null
 
-# El certificado ya quedo exportado a disco; se retira del almacen personal
-# para no dejarlo instalado sin necesidad en la maquina de build.
+# The certificate is already exported to disk: remove it from the personal store of the build machine.
 Remove-Item -Path "Cert:\CurrentUser\My\$($cert.Thumbprint)" -Force
 
 Write-Host ""

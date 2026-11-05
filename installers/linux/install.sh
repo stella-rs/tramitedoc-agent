@@ -1,5 +1,5 @@
 #!/bin/bash
-# installers/linux/install.sh: instala el build local (make install-linux, desde la raiz del repo)
+# installers/linux/install.sh: installs the local build (make install-linux, from the repo root).
 
 BASE_DIR="$HOME/.config/tramitedoc"
 ASSETS_DIR="$BASE_DIR/assets"
@@ -24,7 +24,7 @@ fi
 echo "Copiando assets..."
 cp -R configs/assets/* "$ASSETS_DIR/"
 
-# Crear servicio de systemd (opcional, para el usuario actual)
+# systemd user service (optional, for the current user)
 SERVICE_DIR="$HOME/.config/systemd/user"
 mkdir -p "$SERVICE_DIR"
 SERVICE_PATH="$SERVICE_DIR/tramitedoc.service"

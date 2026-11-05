@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# Genera el manifiesto de una versión con el formato de latest.json (el que
-# leen scripts/install.sh y tramitedoc-gui/scripts/fetch-agent.ps1):
-#
-#   scripts/release/manifest.sh VERSION PUBLIC_URL [FECHA] > manifest.json
-#
-# Los nombres de archivo son los de siempre, así que sirve también para las
-# versiones Python (1.x) al hacer rollback.
+# Prints a version manifest in latest.json format (read by install.sh and tramitedoc-gui fetch-agent.ps1); usage: manifest.sh VERSION PUBLIC_URL [DATE]; works for 1.x rollbacks too.
 set -euo pipefail
 
 VERSION="${1:?uso: manifest.sh VERSION PUBLIC_URL [FECHA]}"

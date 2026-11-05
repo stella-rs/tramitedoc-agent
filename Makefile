@@ -1,8 +1,4 @@
-# Makefile de tramitedoc-agent (Rust).
-#
-# Agente de escritorio (`tramitedoc-agent`) y servidor (`tramitedoc-api`).
-# La publicación la hace la CI (`.github/workflows/release-rust.yml`); estos
-# objetivos son para desarrollo y para instalar un build propio.
+# tramitedoc-agent (Rust): desktop agent and server; CI publishes releases (release-rust.yml), these targets are for development and local installs.
 
 ifeq ($(OS),Windows_NT)
 	BINARY := tramitedoc-agent.exe

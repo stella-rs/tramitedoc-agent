@@ -1,5 +1,5 @@
 #!/bin/bash
-# uninstall.sh
+# Remote uninstaller (published to R2 next to install.sh).
 
 PLIST_PATH="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
 BINARY_DEST="/usr/local/bin/tramitedoc-agent"

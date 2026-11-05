@@ -2,10 +2,9 @@
 set -e
 
 
-# R2_PUBLIC_URL se reemplazará durante el despliegue o usa el dominio final
+# R2 public URL (replace with the final domain if it changes).
 R2_URL="https://pub-a33641c64e604943ba0aa9535af6c9a7.r2.dev"
-# Canal: latest (por defecto) o beta (prueba de la versión Rust):
-#   curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash
+# Channel: latest (default) or beta, e.g. `curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash`.
 CHANNEL="${TRAMITEDOC_CHANNEL:-latest}"
 case "$CHANNEL" in latest|beta) ;; *) echo "Canal no soportado: $CHANNEL (latest|beta)"; exit 1 ;; esac
 LATEST_JSON="${R2_URL}/${CHANNEL}.json"
@@ -24,7 +23,7 @@ echo -e "${GREEN}============================================${NC}"
 echo ""
 
 
-# Detectar OS y arquitectura
+# Detect OS and architecture
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
 
@@ -49,10 +48,10 @@ case $OS in
 esac
 
 
-# Obtener latest.json
+# Fetch the channel manifest
 echo -e "${YELLOW}Checking ${CHANNEL} version from R2...${NC}"
 LATEST=$(curl -fsSL "$LATEST_JSON")
-# Sin dependencias (ni python ni jq): el manifiesto tiene una clave por línea.
+# No dependencies (no python or jq): the manifest has one key per line.
 VERSION=$(printf '%s\n' "$LATEST" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1)
 DOWNLOAD_URL=$(printf '%s\n' "$LATEST" | sed -n "s/.*\"${PLATFORM}\": *\"\([^\"]*\)\".*/\1/p" | head -1)
 if [ -z "$VERSION" ] || [ -z "$DOWNLOAD_URL" ]; then
@@ -65,27 +64,27 @@ echo -e "${GREEN}Latest version: v${VERSION}${NC}"
 echo -e "${YELLOW}Platform: ${PLATFORM}${NC}"
 
 
-# Descargar binario
+# Download the binary
 echo -e "${YELLOW}Downloading tramitedoc-agent...${NC}"
 TMP_BIN=$(mktemp)
 curl -fsSL "$DOWNLOAD_URL" -o "$TMP_BIN"
 chmod +x "$TMP_BIN"
 
 
-# Instalar binario
+# Install the binary
 echo -e "${YELLOW}Installing to $INSTALL_DIR...${NC}"
 sudo mkdir -p "$INSTALL_DIR"
 sudo mv "$TMP_BIN" "$INSTALL_DIR/tramitedoc-agent"
 
 
-# macOS: quitar cuarentena de Gatekeeper
+# macOS: remove the Gatekeeper quarantine
 if [ "$OS" = "darwin" ]; then
     xattr -dr com.apple.quarantine "$INSTALL_DIR/tramitedoc-agent" 2>/dev/null || true
     echo -e "${GREEN}✓ Gatekeeper quarantine removed${NC}"
 fi
 
 
-# Crear directorios de configuración
+# Create config directories
 if [ "$OS" = "darwin" ]; then
     CONFIG_DIR="$HOME/Library/Application Support/tramitedoc"
     LOG_DIR="$HOME/Library/Logs/tramitedoc"
@@ -102,7 +101,7 @@ DOCS_PATH="$HOME/Documents/TDOCUMENTOS"
 mkdir -p "$CONFIG_DIR" "$ASSETS_DIR" "$LOG_DIR" "$DOCS_PATH"
 
 
-# Instalar servicio
+# Install the service
 if [ "$OS" = "darwin" ]; then
     PLIST_DIR="$HOME/Library/LaunchAgents"
     PLIST_FILE="pe.gob.regionayacucho.tramitedoc.plist"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# installers/macos/install.sh: instala el build local (make install-macos, desde la raiz del repo)
+# installers/macos/install.sh: installs the local build (make install-macos, from the repo root).
 
 BASE_DIR="$HOME/Library/Application Support/tramitedoc"
 ASSETS_DIR="$BASE_DIR/assets"
@@ -25,7 +25,7 @@ fi
 echo "Copiando assets..."
 cp -R configs/assets/* "$ASSETS_DIR/"
 
-# Crear LaunchAgent para inicio automático
+# LaunchAgent for auto start
 PLIST_PATH="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
 cat <<EOF > "$PLIST_PATH"
 <?xml version="1.0" encoding="UTF-8"?>
