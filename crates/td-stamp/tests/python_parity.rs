@@ -1,4 +1,4 @@
-//! td-stamp contra los valores de la versión 1.x (congelados en `testdata/stamp/expected.json`).
+//! td-stamp against 1.x values (frozen in `testdata/stamp/expected.json`).
 
 use std::path::PathBuf;
 
@@ -6,8 +6,7 @@ use serde_json::Value;
 use td_pades::{PdfDocument, SigningTime};
 use td_stamp::{StampData, calculate, membrete, textwrap};
 
-/// Tolerancia del ancho del V°B°: la 1.x mide con FreeType hinted (PIL) y
-/// aquí con métricas del TTF (ver `metrics.rs`).
+/// V°B° width tolerance: 1.x measures with hinted FreeType (PIL), here with TTF metrics (see `metrics.rs`).
 const VB_WIDTH_TOLERANCE_PT: f64 = 1.25;
 
 fn testdata() -> PathBuf {
@@ -125,7 +124,7 @@ fn bounds_and_lines_like_python() {
         if data.visto_bueno {
             worst_vb = worst_vb.max(diff.iter().cloned().fold(0.0, f64::max));
         }
-        // El V°B° en página rotada intercambia ejes: la tolerancia aplica al eje del ancho.
+        // A V°B° on a rotated page swaps axes: the tolerance applies to the width axis.
         let ok = if data.visto_bueno && b.rotate != 0 {
             diff.iter().all(|d| *d <= VB_WIDTH_TOLERANCE_PT)
         } else {

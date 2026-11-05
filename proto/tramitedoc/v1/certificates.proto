@@ -4,8 +4,7 @@ package tramitedoc.v1;
 
 import "google/protobuf/timestamp.proto";
 
-// Certificados de firma disponibles en el equipo (almacén del SO, DNIe, PKCS#11).
-// Solo agente de escritorio.
+// Signing certificates available on the machine (OS store, DNIe, PKCS#11); desktop agent only.
 service CertificateService {
   rpc ListCertificates(ListCertificatesRequest) returns (ListCertificatesResponse);
   rpc GetCertificate(GetCertificateRequest) returns (GetCertificateResponse);
@@ -21,31 +20,30 @@ enum CertificateSource {
 }
 
 message Certificate {
-  // Identificador estable para firmar con este certificado.
+  // Stable identifier to sign with this certificate.
   string id = 1;
   string subject = 2;
   string issuer = 3;
-  // Número de serie en decimal.
+  // Serial number in decimal.
   string serial_number = 4;
   google.protobuf.Timestamp not_before = 5;
   google.protobuf.Timestamp not_after = 6;
   string common_name = 7;
-  // Dentro del periodo de vigencia.
+  // Within its validity period.
   bool is_valid = 8;
   CertificateSource source = 9;
-  // DNI extraído del certificado (8 dígitos) o vacío.
+  // DNI extracted from the certificate (8 digits) or empty.
   string dni = 10;
-  // El emisor figura en la TSL de INDECOPI. Falso también si la TSL no estuvo disponible.
+  // Issuer is in the INDECOPI TSL; also false if the TSL was unavailable.
   bool issuer_accredited = 11;
-  // Hash del algoritmo de firma con que la CA firmó el certificado
-  // ("sha256", "sha384", ...) o "unknown".
+  // Hash of the algorithm the CA signed the certificate with ("sha256", "sha384", ...) or "unknown".
   string signature_algorithm = 12;
-  // Certificado en DER.
+  // DER certificate.
   bytes der = 13;
 }
 
 message ListCertificatesRequest {
-  // Card Access Number para DNIe v3. Vacío si no aplica.
+  // Card Access Number for DNIe v3; empty if not applicable.
   string can = 1;
 }
 

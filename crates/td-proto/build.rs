@@ -1,13 +1,13 @@
-#![allow(unsafe_code)] // solo para fijar PROTOC antes de invocar protoc
+#![allow(unsafe_code)] // only to set PROTOC before invoking protoc
 
 use std::env;
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // protoc del sistema si existe; si no, el vendorizado (no hay que instalar nada).
+    // System protoc if present, otherwise the vendored one (nothing to install).
     if env::var_os("PROTOC").is_none() {
         let protoc = protoc_bin_vendored::protoc_bin_path()?;
-        // SAFETY: build script de un solo hilo, antes de lanzar procesos.
+        // SAFETY: single-threaded build script, before spawning any process.
         unsafe { env::set_var("PROTOC", protoc) };
     }
 

@@ -1,6 +1,6 @@
-//! Utilidades DER para lecturas de tarjeta imperfectas (`derutil.py`).
+//! DER helpers for imperfect card reads (`derutil.py`).
 
-/// Longitud BER en `data[pos..]`: (longitud, bytes consumidos); (0, 0) si es inválida.
+/// BER length at `data[pos..]`: (length, bytes consumed); (0, 0) if invalid.
 pub fn decode_ber_length(data: &[u8], pos: usize) -> (usize, usize) {
     let Some(&first) = data.get(pos) else {
         return (0, 0);
@@ -18,8 +18,7 @@ pub fn decode_ber_length(data: &[u8], pos: usize) -> (usize, usize) {
     (len, 1 + n)
 }
 
-/// Recorta `data` a la longitud exacta de su SEQUENCE DER externa (las
-/// lecturas APDU traen bytes de relleno al final).
+/// Trims `data` to the exact length of its outer DER SEQUENCE (APDU reads carry trailing padding).
 pub fn trim_to_valid_der(data: &[u8]) -> &[u8] {
     if data.len() < 4 || data[0] != 0x30 {
         return data;
@@ -35,7 +34,7 @@ pub fn trim_to_valid_der(data: &[u8]) -> &[u8] {
 const OID_CN_TLV: [u8; 5] = [0x06, 0x03, 0x55, 0x04, 0x03];
 const STRING_TAGS: [u8; 5] = [0x0c, 0x13, 0x14, 0x16, 0x1e];
 
-/// Busca un CN con " FIR " o " AUT " en bytes ASN.1 crudos.
+/// Looks for a CN with " FIR " or " AUT " in raw ASN.1 bytes.
 pub fn extract_cn_from_asn1(data: &[u8]) -> String {
     for i in 0..data.len().saturating_sub(OID_CN_TLV.len()) {
         if data[i..i + OID_CN_TLV.len()] != OID_CN_TLV {

@@ -2,8 +2,7 @@ syntax = "proto3";
 
 package tramitedoc.v1;
 
-// Información del servicio. La salud se expone además con el protocolo
-// estándar `grpc.health.v1.Health`.
+// Service information; health is also exposed via the standard `grpc.health.v1.Health` protocol.
 service SystemService {
   rpc GetInfo(GetInfoRequest) returns (GetInfoResponse);
 }
@@ -14,8 +13,8 @@ message GetInfoResponse {
   string version = 1;
   // "windows" | "darwin" | "linux"
   string platform = 2;
-  // Carpeta de documentos. Vacío en el servidor.
+  // Documents folder; empty on the server.
   string documents_path = 3;
-  // "agent" (escritorio) | "api" (servidor)
+  // "agent" (desktop) | "api" (server)
   string mode = 4;
 }

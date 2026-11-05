@@ -1,6 +1,6 @@
-//! DNI y nombre del firmante a partir del certificado (`derutil.py`).
+//! Signer DNI and name from the certificate (`derutil.py`).
 
-/// "APELLIDOS NOMBRES FIR 12345678 hard" → "12345678" (también " AUT ").
+/// "APELLIDOS NOMBRES FIR 12345678 hard" → "12345678" (also " AUT ").
 pub fn from_cn(cn: &str) -> String {
     for marker in [" FIR ", " AUT "] {
         let Some(idx) = cn.find(marker) else { continue };
@@ -14,8 +14,7 @@ pub fn from_cn(cn: &str) -> String {
     String::new()
 }
 
-/// serialNumber del sujeto: `PNOPE-12345678`, `PNOJ-...` o `DNI:12345678`
-/// (equivale a `^(?:PNOPE|PNOJ|DNI)[-:\s]*(\d{8})$`, sin distinguir mayúsculas).
+/// Subject serialNumber `PNOPE-12345678`, `PNOJ-...` or `DNI:12345678` (i.e. `^(?:PNOPE|PNOJ|DNI)[-:\s]*(\d{8})$`, case-insensitive).
 pub fn from_serial(serial_number: &str) -> String {
     let s = serial_number.trim();
     let upper = s.to_ascii_uppercase();
@@ -33,7 +32,7 @@ pub fn from_serial(serial_number: &str) -> String {
     }
 }
 
-/// Busca el DNI en los bytes imprimibles del DER.
+/// Looks for the DNI in the DER's printable bytes.
 pub fn from_raw(data: &[u8]) -> String {
     let printable: String = data
         .iter()
@@ -48,7 +47,7 @@ pub fn from_raw(data: &[u8]) -> String {
     from_cn(&printable)
 }
 
-/// Quita el sufijo " FIR ..." / " AUT ..." del CN.
+/// Strips the " FIR ..." / " AUT ..." suffix from the CN.
 pub fn clean_cn(cn: &str) -> String {
     for marker in [" FIR ", " AUT "] {
         if let Some(idx) = cn.find(marker) {
@@ -58,8 +57,7 @@ pub fn clean_cn(cn: &str) -> String {
     cn.trim().to_string()
 }
 
-/// `_extract_name_and_dni` (`handlers/signatures.py`): nombre sin el sufijo
-/// " FIR …" / " AUT …" / " FAU …" y DNI desde el CN o el serialNumber.
+/// `_extract_name_and_dni` (`handlers/signatures.py`): name without " FIR …"/" AUT …"/" FAU …", DNI from CN or serialNumber.
 pub fn signer_name_and_dni(cn: &str, serial_number: &str) -> (String, String) {
     let mut dni = from_cn(cn);
     if dni.is_empty() && !serial_number.is_empty() {

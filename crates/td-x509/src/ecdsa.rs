@@ -1,5 +1,4 @@
-//! Conversión de firmas ECDSA: CNG devuelve `r || s` (IEEE P1363) y CMS
-//! necesita `SEQUENCE { INTEGER r, INTEGER s }`.
+//! ECDSA signature conversion: CNG returns `r || s` (IEEE P1363), CMS needs `SEQUENCE { INTEGER r, INTEGER s }`.
 
 pub fn p1363_to_der(raw: &[u8]) -> Option<Vec<u8>> {
     if raw.is_empty() || !raw.len().is_multiple_of(2) {
@@ -38,7 +37,7 @@ mod tests {
     fn encodes_r_s() {
         let mut raw = vec![0u8; 64];
         raw[31] = 1; // r = 1
-        raw[32] = 0x80; // s con el bit alto: necesita 0x00
+        raw[32] = 0x80; // s with the high bit set: needs 0x00
         let der = super::p1363_to_der(&raw).unwrap();
         assert_eq!(&der[..5], &[0x30, 0x26, 0x02, 0x01, 0x01]);
         assert_eq!(&der[5..8], &[0x02, 0x21, 0x00]);

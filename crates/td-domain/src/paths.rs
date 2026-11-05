@@ -1,27 +1,22 @@
-//! Validación de rutas que llegan de los clientes.
-//!
-//! La versión 1.x concatenaba `filename`, `subfolder` y `year` a
-//! `documents_path` sin validar, lo que permitía salir de la carpeta con `..`.
-//! Aquí solo se aceptan rutas relativas formadas por componentes normales.
+//! Client path validation: 1.x joined paths unchecked (`..` escaped); only plain relative components are accepted.
 
 use std::path::{Component, Path, PathBuf};
 
 use crate::{DomainError, Result};
 
-/// Une `base` con `relative` si `relative` no puede escapar de `base`.
+/// Joins `base` with `relative` only if `relative` cannot escape `base`.
 pub fn join_inside(base: &Path, relative: &str) -> Result<PathBuf> {
     if relative.contains('\0') {
         return Err(not_allowed(relative));
     }
-    // En todas las plataformas se trata `\` como separador: un cliente Windows
-    // puede enviar `2026\\TEMP`, y en Unix `..\\x` no debe colarse.
+    // `\` is a separator everywhere: Windows clients send `2026\\TEMP`, and `..\\x` must not slip through on Unix.
     let normalized = relative.replace('\\', "/");
     let rel = Path::new(&normalized);
     let mut out = base.to_path_buf();
     for component in rel.components() {
         match component {
             Component::Normal(part) => {
-                // `C:algo` en Windows se interpreta como relativo a la unidad.
+                // On Windows `C:foo` is relative to the drive.
                 if part.to_string_lossy().contains(':') {
                     return Err(not_allowed(relative));
                 }

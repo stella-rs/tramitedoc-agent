@@ -1,9 +1,4 @@
-//! Dominio de tramitedoc.
-//!
-//! Este crate define **qué** hace el agente, no **cómo**: entidades, errores y
-//! los puertos (traits) que implementan los adaptadores. No depende de `tokio`,
-//! `tonic`, `axum`, `sqlx` ni de APIs del sistema operativo, de modo que la firma
-//! completa se puede probar con implementaciones en memoria.
+//! tramitedoc domain: entities, errors and ports; no tokio/tonic/axum/sqlx/OS APIs, so it's testable in memory.
 
 pub mod error;
 pub mod model;

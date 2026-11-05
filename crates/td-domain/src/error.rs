@@ -2,39 +2,34 @@ use thiserror::Error;
 
 pub type Result<T, E = DomainError> = std::result::Result<T, E>;
 
-/// Errores de dominio.
-///
-/// El texto de cada variante es el mensaje final que ve el usuario (el
-/// adaptador WebSocket lo devuelve tal cual en `message`, como el versión
-/// 1.x). Cada adaptador decide el código: `handler_error`, `tonic::Code`,
-/// status HTTP.
+/// Domain errors; the text is the user-facing message (WebSocket `message` as in 1.x), each adapter picks the code.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum DomainError {
-    /// Parámetros faltantes o inválidos.
+    /// Missing or invalid parameters.
     #[error("{0}")]
     InvalidParams(String),
-    /// Archivo, carpeta o certificado inexistente.
+    /// File, folder or certificate does not exist.
     #[error("{0}")]
     NotFound(String),
-    /// La tarjeta DNIe v3 necesita el CAN para abrir el canal seguro.
+    /// The DNIe v3 card needs the CAN to open the secure channel.
     #[error("CAN_REQUIRED")]
     CanRequired,
     #[error("{0}")]
     InvalidPin(String),
     #[error("{0}")]
     UnsupportedDocument(String),
-    /// Red, servicio externo o software local (LibreOffice, Word) no disponible.
+    /// Network, external service or local software (LibreOffice, Word) unavailable.
     #[error("{0}")]
     Unavailable(String),
     #[error("{0}")]
     Internal(String),
-    /// Credencial ausente, inválida, revocada o vencida (modo servidor).
+    /// Missing, invalid, revoked or expired credential (server mode).
     #[error("{0}")]
     Unauthenticated(String),
-    /// Credencial válida sin permiso para la operación (rol, dominio).
+    /// Valid credential without permission for the operation (role, domain).
     #[error("{0}")]
     Forbidden(String),
-    /// El estado actual impide la operación (key revocada, dominio repetido).
+    /// Current state prevents the operation (revoked key, duplicate domain).
     #[error("{0}")]
     Conflict(String),
 }

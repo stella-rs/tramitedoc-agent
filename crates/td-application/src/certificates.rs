@@ -1,4 +1,4 @@
-//! Certificados de firma (fase 2): listar, detalle y obtener un `Signer`.
+//! Signing certificates (phase 2): list, details and obtaining a `Signer`.
 
 use std::sync::Arc;
 
@@ -10,7 +10,7 @@ use tracing::info;
 
 #[derive(Clone)]
 pub struct CertificateUseCases {
-    /// En el orden en que se listan (macOS: DNIe y luego Keychain).
+    /// In listing order (macOS: DNIe, then Keychain).
     stores: Vec<Arc<dyn CertificateStore>>,
     trust: Arc<dyn TrustList>,
 }
@@ -20,8 +20,7 @@ impl CertificateUseCases {
         Self { stores, trust }
     }
 
-    /// Certificados de todos los orígenes. Un origen `best_effort` que falla
-    /// (p. ej. "no hay lector") se omite; los demás errores se propagan.
+    /// Certificates from all stores; a failing `best_effort` store (e.g. no reader) is skipped, others propagate.
     pub async fn list(&self, can: &str) -> Result<Vec<CertificateInfo>> {
         let mut out = Vec::new();
         for store in &self.stores {
@@ -38,9 +37,7 @@ impl CertificateUseCases {
         Ok(out)
     }
 
-    /// Orden de búsqueda por id: primero los orígenes que reconocen ids
-    /// propios (Keychain, Windows) y al final los que responden a cualquier
-    /// id (DNIe), igual que el despacho de la versión 1.x.
+    /// Lookup order: stores with own ids (Keychain, Windows) first, catch-all DNIe last, as in 1.x dispatch.
     fn lookup_order(&self) -> impl Iterator<Item = &Arc<dyn CertificateStore>> {
         self.stores
             .iter()
@@ -75,7 +72,7 @@ impl CertificateUseCases {
         )))
     }
 
-    /// ¿El emisor figura en la TSL de INDECOPI? Falso si la TSL no está disponible.
+    /// Whether the issuer is in the INDECOPI TSL; false if the TSL is unavailable.
     pub async fn issuer_accredited(&self, der: &CertificateDer) -> bool {
         let issuers = self.trust.trusted_issuers().await;
         !issuers.is_empty()

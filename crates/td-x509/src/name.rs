@@ -1,11 +1,10 @@
-//! Nombres X.509 en texto, con el formato de `cryptography`.
+//! X.509 names as text, formatted like `cryptography`.
 
 use x509_cert::der::asn1::ObjectIdentifier;
 use x509_cert::der::{Tag, Tagged};
 use x509_cert::name::Name;
 
-/// Nombres cortos que conoce `cryptography` (`_NAMEOID_TO_NAME`). El resto
-/// se escribe como OID numérico (p. ej. `2.5.4.5=` para serialNumber).
+/// Short names known to `cryptography` (`_NAMEOID_TO_NAME`); others print as numeric OID (e.g. `2.5.4.5=` for serialNumber).
 fn short_name(oid: &ObjectIdentifier) -> Option<&'static str> {
     Some(match oid.to_string().as_str() {
         "2.5.4.3" => "CN",
@@ -21,7 +20,7 @@ fn short_name(oid: &ObjectIdentifier) -> Option<&'static str> {
     })
 }
 
-/// Valor de texto de un atributo. `None` si no es una cadena.
+/// Text value of an attribute; `None` if it is not a string.
 pub fn attr_text(value: &x509_cert::der::Any) -> Option<String> {
     let bytes = value.value();
     match value.tag() {
@@ -30,7 +29,7 @@ pub fn attr_text(value: &x509_cert::der::Any) -> Option<String> {
         | Tag::Ia5String
         | Tag::VisibleString
         | Tag::NumericString => Some(String::from_utf8_lossy(bytes).into_owned()),
-        // T61String: en la práctica, Latin-1.
+        // T61String: Latin-1 in practice.
         Tag::TeletexString => Some(bytes.iter().map(|b| *b as char).collect()),
         Tag::BmpString => {
             let units: Vec<u16> = bytes
@@ -57,7 +56,7 @@ pub fn attr_text(value: &x509_cert::der::Any) -> Option<String> {
     }
 }
 
-/// `_escape_dn_value` de `cryptography`.
+/// `cryptography`'s `_escape_dn_value`.
 pub fn escape_value(val: &str) -> String {
     if val.is_empty() {
         return String::new();
@@ -81,8 +80,7 @@ pub fn escape_value(val: &str) -> String {
     out
 }
 
-/// `Name.rfc4514_string()`: RDNs en orden inverso separados por `,`;
-/// atributos de un mismo RDN unidos por `+`.
+/// `Name.rfc4514_string()`: RDNs in reverse order joined by `,`; attributes of one RDN joined by `+`.
 pub fn rfc4514(name: &Name) -> String {
     name.0
         .iter()
@@ -96,7 +94,7 @@ pub fn rfc4514(name: &Name) -> String {
                         .unwrap_or_else(|| atv.oid.to_string());
                     let value = match attr_text(&atv.value) {
                         Some(text) => escape_value(&text),
-                        // Valores binarios: `#` + hex del contenido (como `cryptography`).
+                        // Binary values: `#` + hex of the content (like `cryptography`).
                         None => format!("#{}", hex(atv.value.value())),
                     };
                     format!("{key}={value}")
@@ -108,8 +106,7 @@ pub fn rfc4514(name: &Name) -> String {
         .join(",")
 }
 
-/// Primer valor de texto del atributo `oid`, en orden de codificación
-/// (equivale a `get_attributes_for_oid(oid)[0].value`).
+/// First text value of attribute `oid`, in encoding order (i.e. `get_attributes_for_oid(oid)[0].value`).
 pub fn first_attr(name: &Name, oid: &str) -> Option<String> {
     name.0
         .iter()
@@ -118,7 +115,7 @@ pub fn first_attr(name: &Name, oid: &str) -> Option<String> {
         .and_then(|atv| attr_text(&atv.value))
 }
 
-/// Todos los valores de texto del atributo `oid`.
+/// All text values of attribute `oid`.
 pub fn all_attrs(name: &Name, oid: &str) -> Vec<String> {
     name.0
         .iter()
@@ -136,9 +133,7 @@ pub const OID_CN: &str = "2.5.4.3";
 pub const OID_SERIAL_NUMBER: &str = "2.5.4.5";
 pub const OID_O: &str = "2.5.4.10";
 
-// ---------------------------------------------------------------------------
-// `Name.human_friendly` de asn1crypto (lo que devuelve list_document_signatures)
-// ---------------------------------------------------------------------------
+// asn1crypto's `Name.human_friendly` (what list_document_signatures returns)
 
 const HUMAN: &[(&str, &str)] = &[
     ("2.5.4.3", "Common Name"),
@@ -177,7 +172,7 @@ const HUMAN: &[(&str, &str)] = &[
     ("0.2.262.1.10.7.20", "Name Distinguisher"),
 ];
 
-/// Valor de un campo: asn1crypto anida listas al repetir un atributo.
+/// Field value: asn1crypto nests lists when an attribute repeats.
 enum Humanized {
     One(String),
     Many(Vec<Humanized>),
@@ -187,7 +182,7 @@ impl Humanized {
     fn text(&self) -> String {
         match self {
             Self::One(s) => s.clone(),
-            // `_recursive_humanize`: lista en orden inverso, separada por ", ".
+            // `_recursive_humanize`: list in reverse order, joined by ", ".
             Self::Many(v) => v
                 .iter()
                 .rev()
@@ -198,7 +193,7 @@ impl Humanized {
     }
 }
 
-/// `Name.human_friendly` de asn1crypto.
+/// asn1crypto's `Name.human_friendly`.
 pub fn human_friendly(name: &Name) -> String {
     let mut data: Vec<(String, Humanized)> = Vec::new();
     let mut last_field = String::new();

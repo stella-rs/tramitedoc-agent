@@ -1,32 +1,32 @@
-//! Apariencia de un campo de firma: un Form XObject con fuentes e imágenes.
+//! Signature field appearance: a Form XObject with fonts and images.
 
-/// Imagen RGB(A) para la apariencia (el logo).
+/// RGB(A) image for the appearance (the logo).
 #[derive(Debug, Clone)]
 pub struct Image {
     pub width: u32,
     pub height: u32,
-    /// Píxeles RGB, 8 bits, sin comprimir.
+    /// RGB pixels, 8 bits, uncompressed.
     pub rgb: Vec<u8>,
-    /// Canal alfa (1 byte por píxel), si lo tiene.
+    /// Alpha channel (1 byte per pixel), if any.
     pub alpha: Option<Vec<u8>>,
 }
 
-/// Fuente estándar de PDF (no se incrusta): `Helvetica`, `Helvetica-Bold`.
+/// Standard PDF font (not embedded): `Helvetica`, `Helvetica-Bold`.
 #[derive(Debug, Clone)]
 pub struct StandardFont {
-    /// Nombre del recurso en el content stream (`F1`).
+    /// Resource name in the content stream (`F1`).
     pub resource: String,
     pub base_font: String,
 }
 
 #[derive(Debug, Clone)]
 pub struct Appearance {
-    /// Caja `/BBox [0 0 width height]`, en espacio de página sin rotar.
+    /// `/BBox [0 0 width height]` box, in unrotated page space.
     pub width: f64,
     pub height: f64,
     pub content: Vec<u8>,
     pub fonts: Vec<StandardFont>,
-    /// (nombre del recurso, imagen).
+    /// (resource name, image).
     pub images: Vec<(String, Image)>,
 }
 

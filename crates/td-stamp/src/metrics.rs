@@ -1,18 +1,12 @@
-//! Medición de texto del V°B° (`injector._get_text_bounds_vb`).
-//!
-//! La 1.x mide con PIL + FreeType (métricas *hinted* a 20 px). Aquí se usan
-//! las métricas del TTF: avances redondeados a 20 px y el *bearing* izquierdo
-//! del primer glifo. Diferencia medida contra PIL en 3.000 cadenas: mediana
-//! 0 pt, máximo 1,25 pt (ver `docs/plan-migracion-rust.md`).
+//! V°B° text measurement (`injector._get_text_bounds_vb`) with TTF metrics; vs 1.x PIL hinting: median 0 pt, max 1.25 pt.
 
 use std::sync::OnceLock;
 
-/// La misma fuente que usaba la versión 1.x, incrustada en el binario
-/// (en la 1.x, si faltaba el archivo, el V°B° se medía mal).
+/// The same font 1.x used, embedded in the binary (in 1.x a missing file mis-measured the V°B°).
 static FONT_DATA: &[u8] = include_bytes!("../../../configs/assets/LiberationSans-Regular.ttf");
 
 const RENDER_SCALE: f64 = 4.0;
-/// Debe coincidir con `vector_stamp._font_factory` (estimación de pyHanko).
+/// Must match `vector_stamp._font_factory` (pyHanko's estimate).
 const PYHANKO_AVG_WIDTH: f64 = 0.55;
 const LINE_HEIGHT_FACTOR: f64 = 1.15;
 
@@ -34,7 +28,7 @@ fn font() -> &'static Font {
     })
 }
 
-/// Ancho en pt de `line` a `font_size_pt`, como lo calcula la versión 1.x.
+/// Width in pt of `line` at `font_size_pt`, computed like 1.x.
 pub fn line_width_pt(line: &str, font_size_pt: f64) -> f64 {
     use skrifa::MetadataProvider;
     use skrifa::instance::{LocationRef, Size};
@@ -67,7 +61,7 @@ pub fn line_width_pt(line: &str, font_size_pt: f64) -> f64 {
     measured.max(PYHANKO_AVG_WIDTH * font_size_pt * line.chars().count() as f64)
 }
 
-/// (ancho máximo, alto del bloque, alto de línea) en pt.
+/// (max width, block height, line height) in pt.
 pub fn text_bounds_vb(lines: &[String], font_size_pt: f64) -> (f64, f64, f64) {
     let max_w = lines
         .iter()

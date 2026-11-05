@@ -1,20 +1,15 @@
-//! Formato JSON de la versión 1.x para firmas y validación.
-//!
-//! Presentación compartida por los adaptadores de entrada: el WebSocket
-//! (`list_document_signatures`, `validate_document`) y la API REST del
-//! servidor (`/api/signatures`, `/api/validate`) devolvían en la 1.x el
-//! mismo diccionario. Vive aparte para que ningún adaptador dependa de otro.
+//! 1.x signature/validation JSON shared by the WebSocket and REST adapters, so neither depends on the other.
 
 use serde_json::{Map, Value, json};
 use td_application::{SignatureListing, ValidatedSignature};
 use td_pades::validate::{Coverage, Revocation};
 
-/// `round(x, 1)` de Python (redondeo correcto del valor binario).
+/// Python `round(x, 1)` (correct rounding of the binary value).
 fn round1(x: f64) -> f64 {
     format!("{x:.1}").parse().unwrap_or(x)
 }
 
-/// Ancho o alto del `/Rect` redondeado a 0.1 (0 si no hay rectángulo).
+/// Width or height of `/Rect` rounded to 0.1 (0 if there is no rect).
 fn size(r: &[f64], a: usize, b: usize) -> Value {
     if r.len() == 4 {
         json!(round1(r[a] - r[b]))
@@ -46,8 +41,7 @@ pub fn signatures(list: &[SignatureListing]) -> Map<String, Value> {
     obj(json!({"signatures": items, "count": list.len()}))
 }
 
-/// Mismo formato que la versión 1.x, pero `crypto_valid` exige que el
-/// documento no haya sido alterado y `trust_chain_verified` es real.
+/// Same format as 1.x, but `crypto_valid` requires an unaltered document and `trust_chain_verified` is real.
 pub fn validation(results: &[ValidatedSignature]) -> Map<String, Value> {
     let mut overall = true;
     let mut message = "Documento válido".to_string();

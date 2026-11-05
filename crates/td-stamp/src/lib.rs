@@ -1,5 +1,4 @@
-//! Sellos visibles (sin I/O): la caja de cada tipo de sello (como
-//! `stamper/injector.py`) y su apariencia como Form XObject.
+//! Visible stamps (no I/O): each stamp type's box (like `stamper/injector.py`) and its Form XObject appearance.
 
 pub mod bounds;
 pub mod data;

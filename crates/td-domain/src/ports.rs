@@ -1,8 +1,4 @@
-//! Puertos: lo que el dominio necesita del mundo exterior.
-//!
-//! Los adaptadores (`crates/adapters/*`) los implementan. Las operaciones
-//! asíncronas devuelven [`BoxFuture`] para que los puertos se puedan usar como
-//! `Arc<dyn Puerto>` sin atarse a un runtime concreto.
+//! Ports implemented by `crates/adapters/*`; async ops return [`BoxFuture`] so `Arc<dyn Port>` works on any runtime.
 
 use std::future::Future;
 use std::path::{Path, PathBuf};
@@ -17,24 +13,21 @@ use crate::model::{
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
-// ---------------------------------------------------------------------------
-// Fase 1: archivos, red y sistema operativo
-// ---------------------------------------------------------------------------
+// Phase 1: files, network and OS
 
-/// Descarga recursos http(s).
+/// Downloads http(s) resources.
 pub trait Downloader: Send + Sync {
     fn download<'a>(&'a self, url: &'a str) -> BoxFuture<'a, Result<Vec<u8>>>;
 }
 
-/// Sistema de archivos local. Recibe rutas absolutas ya validadas por la
-/// capa de aplicación (que garantiza que están dentro de `documents_path`).
+/// Local file system; takes absolute paths already validated by the application layer (inside `documents_path`).
 pub trait FileStore: Send + Sync {
     fn create_dir_all<'a>(&'a self, path: &'a Path) -> BoxFuture<'a, Result<()>>;
     fn write<'a>(&'a self, path: &'a Path, bytes: &'a [u8]) -> BoxFuture<'a, Result<()>>;
     fn read<'a>(&'a self, path: &'a Path) -> BoxFuture<'a, Result<Vec<u8>>>;
     fn exists<'a>(&'a self, path: &'a Path) -> BoxFuture<'a, bool>;
     fn is_dir<'a>(&'a self, path: &'a Path) -> BoxFuture<'a, bool>;
-    /// Borra los archivos (no carpetas) de `dir` más antiguos que `max_age`.
+    /// Deletes files (not folders) in `dir` older than `max_age`.
     fn delete_older_than<'a>(
         &'a self,
         dir: &'a Path,
@@ -42,25 +35,25 @@ pub trait FileStore: Send + Sync {
     ) -> BoxFuture<'a, Result<CleanupReport>>;
 }
 
-/// Abre archivos y carpetas con la aplicación predeterminada del SO.
+/// Opens files and folders with the OS default application.
 pub trait Launcher: Send + Sync {
     fn open_file(&self, path: &Path) -> Result<()>;
     fn open_folder(&self, path: &Path) -> Result<()>;
 }
 
-/// Aplicaciones de firma instaladas.
+/// Installed signing applications.
 pub trait SignAppDetector: Send + Sync {
     fn sign_apps(&self) -> Vec<SignApp>;
 }
 
-/// Datos del equipo.
+/// Machine data.
 pub trait MachineInfoProvider: Send + Sync {
     fn machine_info(&self) -> MachineInfo;
 }
 
-/// Convierte documentos de ofimática a PDF.
+/// Converts office documents to PDF.
 pub trait PdfConverter: Send + Sync {
-    /// Convierte `source` y deja el PDF en `output_dir`; devuelve su ruta.
+    /// Converts `source` into a PDF in `output_dir` and returns its path.
     fn convert<'a>(
         &'a self,
         source: &'a Path,
@@ -68,31 +61,24 @@ pub trait PdfConverter: Send + Sync {
     ) -> BoxFuture<'a, Result<PathBuf>>;
 }
 
-/// Hora actual inyectable (pruebas deterministas).
+/// Injectable current time (deterministic tests).
 pub trait Clock: Send + Sync {
-    /// Segundos desde la época Unix (UTC).
+    /// Seconds since the Unix epoch (UTC).
     fn now_unix(&self) -> i64;
-    /// Año actual en hora local (carpetas por año).
+    /// Current year in local time (per-year folders).
     fn current_year(&self) -> i32;
 }
 
-/// Bytes aleatorios criptográficamente seguros (API keys).
+/// Cryptographically secure random bytes (API keys).
 pub trait SecureRandom: Send + Sync {
     fn fill(&self, buf: &mut [u8]) -> Result<()>;
 }
 
-// ---------------------------------------------------------------------------
-// Fase 2: certificados y firma de digests
-// ---------------------------------------------------------------------------
+// Phase 2: certificates and digest signing
 
-/// Firma un **digest**. La clave privada nunca sale del dispositivo (DNIe,
-/// token, almacén del SO): el motor PAdES calcula el hash de los atributos
-/// firmados y delega solo la operación de firma.
-///
-/// Resultado: RSA → firma PKCS#1 v1.5 (con `DigestInfo` para `algorithm`);
-/// ECDSA → firma en DER (`SEQUENCE { r, s }`), lista para CMS.
+/// Signs a digest (key never leaves the device): RSA gives PKCS#1 v1.5 over `DigestInfo`, ECDSA DER `{ r, s }`.
 pub trait Signer: Send + Sync {
-    /// Certificado del firmante primero y, si se conoce, su cadena (sin la raíz).
+    /// Signer certificate first, then its chain if known (without the root).
     fn certificate_chain(&self) -> &[CertificateDer];
 
     fn sign_digest<'a>(
@@ -102,26 +88,23 @@ pub trait Signer: Send + Sync {
     ) -> BoxFuture<'a, Result<Vec<u8>>>;
 }
 
-/// Un origen de certificados con clave privada: DNIe, almacén de Windows,
-/// Keychain de macOS.
+/// A source of certificates with private keys: DNIe, Windows store, macOS Keychain.
 pub trait CertificateStore: Send + Sync {
-    /// Nombre para los logs.
+    /// Name for logs.
     fn name(&self) -> &'static str;
 
-    /// Si falla, ¿se sigue con los demás orígenes? (el DNIe es opcional:
-    /// "no hay lector" es un caso normal).
+    /// Whether to keep going with other sources on failure (DNIe is optional: "no reader" is normal).
     fn best_effort(&self) -> bool {
         false
     }
 
-    /// Certificados de firma, ya filtrados según las reglas de este origen.
-    /// `can` filtra por DNI donde la versión 1.x lo hacía.
+    /// Signing certificates filtered by this source's rules; `can` filters by DNI where 1.x did.
     fn list<'a>(&'a self, can: &'a str) -> BoxFuture<'a, Result<Vec<CertificateInfo>>>;
 
-    /// Certificado por id. `Ok(None)` = este origen no reconoce el id.
+    /// Certificate by id; `Ok(None)` means this source doesn't know the id.
     fn find<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<CertificateDer>>>;
 
-    /// `Signer` para el id. `Ok(None)` = este origen no reconoce el id.
+    /// `Signer` for the id; `Ok(None)` means this source doesn't know the id.
     fn signer<'a>(
         &'a self,
         id: &'a str,
@@ -129,17 +112,14 @@ pub trait CertificateStore: Send + Sync {
     ) -> BoxFuture<'a, Result<Option<Box<dyn Signer>>>>;
 }
 
-/// Emisores acreditados (TSL de INDECOPI). Nunca falla: si la TSL no está
-/// disponible devuelve un conjunto vacío (fail-open).
+/// Accredited issuers (INDECOPI TSL); never fails, returns an empty set when the TSL is unavailable (fail-open).
 pub trait TrustList: Send + Sync {
     fn trusted_issuers(&self) -> BoxFuture<'_, std::sync::Arc<TrustedIssuers>>;
 }
 
-// ---------------------------------------------------------------------------
-// Fase 3: sello de tiempo
-// ---------------------------------------------------------------------------
+// Phase 3: timestamping
 
-/// Obtiene un token de sello de tiempo RFC 3161 para `message_imprint`.
+/// Gets an RFC 3161 timestamp token for `message_imprint`.
 pub trait Timestamper: Send + Sync {
     fn timestamp<'a>(
         &'a self,
@@ -148,24 +128,22 @@ pub trait Timestamper: Send + Sync {
     ) -> BoxFuture<'a, Result<Vec<u8>>>;
 }
 
-/// Abre un PKCS#12 (`.pfx`) como `Signer` (lo implementa `td-pkcs12`).
+/// Opens a PKCS#12 (`.pfx`) as a `Signer` (implemented by `td-pkcs12`).
 pub trait Pkcs12Opener: Send + Sync {
     fn open(&self, data: &[u8], password: &str) -> Result<Box<dyn Signer>>;
 }
 
-/// Crea un `Timestamper` para la URL de una TSA.
+/// Creates a `Timestamper` for a TSA URL.
 pub trait TimestamperFactory: Send + Sync {
     fn for_url(&self, url: &str) -> Result<Box<dyn Timestamper>>;
 }
 
-// ---------------------------------------------------------------------------
-// Fase 4: revocación y validación
-// ---------------------------------------------------------------------------
+// Phase 4: revocation and validation
 
-/// Acceso de red para cadenas y revocación (AIA, CRL, OCSP).
+/// Network access for chains and revocation (AIA, CRL, OCSP).
 pub trait RevocationSource: Send + Sync {
-    /// GET de un certificado (AIA `caIssuers`) o de una CRL.
+    /// GET of a certificate (AIA `caIssuers`) or a CRL.
     fn fetch<'a>(&'a self, url: &'a str) -> BoxFuture<'a, Result<Vec<u8>>>;
-    /// POST de una solicitud OCSP (`application/ocsp-request`).
+    /// POST of an OCSP request (`application/ocsp-request`).
     fn ocsp<'a>(&'a self, url: &'a str, request: &'a [u8]) -> BoxFuture<'a, Result<Vec<u8>>>;
 }

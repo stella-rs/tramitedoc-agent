@@ -1,4 +1,4 @@
-//! Serialización de objetos PDF (para la sección incremental).
+//! PDF object serialization (for the incremental section).
 
 use lopdf::{Dictionary, Object, StringFormat};
 
@@ -77,7 +77,7 @@ fn literal(s: &[u8], out: &mut Vec<u8>) {
     out.push(b')');
 }
 
-/// Número real sin notación exponencial, con hasta 4 decimales.
+/// Real number without exponent notation, up to 4 decimals.
 pub fn real(v: f64) -> String {
     let s = format!("{v:.4}");
     let s = s.trim_end_matches('0').trim_end_matches('.');
@@ -88,7 +88,7 @@ pub fn real(v: f64) -> String {
     }
 }
 
-/// Cadena de texto PDF: ASCII tal cual, el resto en UTF-16BE con BOM.
+/// PDF text string: ASCII as is, otherwise UTF-16BE with BOM.
 pub fn text_string(s: &str) -> Object {
     if s.is_ascii() {
         Object::String(s.as_bytes().to_vec(), StringFormat::Literal)
@@ -99,7 +99,7 @@ pub fn text_string(s: &str) -> Object {
     }
 }
 
-/// Decodifica una cadena de texto PDF (UTF-16BE con BOM o PDFDocEncoding≈Latin-1).
+/// Decodes a PDF text string (UTF-16BE with BOM, or PDFDocEncoding≈Latin-1).
 pub fn decode_text(bytes: &[u8]) -> String {
     if bytes.starts_with(&[0xfe, 0xff]) {
         let units: Vec<u16> = bytes[2..]

@@ -1,4 +1,4 @@
-//! Validación de documentos (fase 4).
+//! Document validation (phase 4).
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -11,7 +11,7 @@ use td_x509::ParsedCert;
 
 use crate::signatures::{self, DocumentRef, SignatureListing};
 
-/// Resultado de una firma: lo que lista `list_document_signatures` más la validación.
+/// Per-signature result: the `list_document_signatures` listing plus its validation.
 #[derive(Debug, Clone)]
 pub struct ValidatedSignature {
     pub listing: SignatureListing,
@@ -22,11 +22,11 @@ pub struct ValidatedSignature {
 pub struct ValidationUseCases {
     pub files: Arc<dyn FileStore>,
     pub downloader: Arc<dyn Downloader>,
-    /// Raíces de la TSL de INDECOPI.
+    /// INDECOPI TSL roots.
     pub trust: Arc<dyn TrustList>,
-    /// Raíces adicionales que configure la entidad.
+    /// Extra roots configured by the organization.
     pub extra_anchors: Vec<CertificateDer>,
-    /// `None` = validar solo con lo que trae el PDF.
+    /// `None` means validate only with what the PDF carries.
     pub network: Option<Arc<dyn RevocationSource>>,
     pub clock: Arc<dyn Clock>,
     pub documents_path: PathBuf,

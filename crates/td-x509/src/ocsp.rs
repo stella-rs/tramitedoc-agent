@@ -1,4 +1,4 @@
-//! OCSP (RFC 6960) y CRL (RFC 5280): solicitud, lectura y verificación.
+//! OCSP (RFC 6960) and CRL (RFC 5280): request, parsing and verification.
 
 use sha1::{Digest, Sha1};
 
@@ -8,7 +8,7 @@ use crate::der::{Tlv, children, null, octets, oid, read, seq, time_value as time
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Status {
     Good,
-    /// Revocado en este instante (segundos Unix).
+    /// Revoked at this instant (Unix seconds).
     Revoked(i64),
     Unknown,
 }
@@ -33,7 +33,7 @@ fn oid_of(t: &Tlv<'_>) -> String {
         .join(".")
 }
 
-/// `CertID` con SHA-1 (el que aceptan todos los respondedores).
+/// `CertID` with SHA-1 (the one every responder accepts).
 fn cert_id(cert: &ParsedCert, issuer: &ParsedCert) -> Vec<u8> {
     seq(&[
         seq(&[oid("1.3.14.3.2.26"), null()]),
@@ -43,13 +43,12 @@ fn cert_id(cert: &ParsedCert, issuer: &ParsedCert) -> Vec<u8> {
     ])
 }
 
-/// `OCSPRequest` para un certificado.
+/// `OCSPRequest` for a certificate.
 pub fn request(cert: &ParsedCert, issuer: &ParsedCert) -> Vec<u8> {
     seq(&[seq(&[seq(&[seq(&[cert_id(cert, issuer)])])])])
 }
 
-/// Lee un `OCSPResponse` y devuelve el estado de `cert` si la respuesta está
-/// firmada por su emisor o por un respondedor autorizado por él.
+/// Parses an `OCSPResponse` and returns `cert`'s status if signed by its issuer or a responder it authorized.
 pub fn parse_response(
     resp: &[u8],
     cert: &ParsedCert,
@@ -87,9 +86,9 @@ pub fn parse_response(
     let sig_oid = children(sig_alg.content)
         .and_then(|a| a.first().map(oid_of))
         .unwrap_or_default();
-    let sig_bytes = sig.content.get(1..).unwrap_or_default(); // BIT STRING: sin el byte de bits sobrantes
+    let sig_bytes = sig.content.get(1..).unwrap_or_default(); // BIT STRING: without the unused-bits byte
 
-    // Firmante: el emisor, o un certificado incluido emitido por él con EKU OCSPSigning.
+    // Signer: the issuer, or an included cert it issued with the OCSPSigning EKU.
     let mut signers = vec![issuer.clone()];
     if let Some(certs) = basic
         .get(3)
@@ -144,7 +143,7 @@ pub fn parse_response(
     Err("la respuesta OCSP no incluye este certificado".into())
 }
 
-/// Lee una CRL firmada por `issuer` y devuelve el estado de `cert`.
+/// Parses a CRL signed by `issuer` and returns `cert`'s status.
 pub fn crl_status(crl: &[u8], cert: &ParsedCert, issuer: &ParsedCert) -> Result<Status, String> {
     let list = children(read(crl).ok_or("CRL ilegible")?.0.content).ok_or("CRL ilegible")?;
     let (tbs, sig_alg, sig) = (

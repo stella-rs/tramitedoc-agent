@@ -1,20 +1,19 @@
-//! Construcción de la cadena de certificación (sin red: el llamador agrega
-//! los certificados que descargue por AIA y vuelve a intentar).
+//! Certification path building (offline: the caller adds AIA-fetched certs and retries).
 
 use crate::ParsedCert;
 
 #[derive(Debug, Clone)]
 pub enum PathOutcome {
-    /// Cadena desde el certificado hasta una raíz de confianza (incluida).
+    /// Chain from the certificate up to a trusted root (included).
     Trusted(Vec<ParsedCert>),
-    /// No se encontró el emisor de este certificado (se puede buscar por AIA).
+    /// This certificate's issuer was not found (can be looked up via AIA).
     MissingIssuer {
         chain: Vec<ParsedCert>,
         of: Box<ParsedCert>,
     },
-    /// La cadena termina en un certificado autofirmado que no es de confianza.
+    /// The chain ends in an untrusted self-signed certificate.
     UntrustedRoot(Vec<ParsedCert>),
-    /// Algún certificado no estaba vigente en el instante de validación.
+    /// Some certificate was not valid at the validation instant.
     Expired {
         chain: Vec<ParsedCert>,
         subject: String,
@@ -28,7 +27,7 @@ fn is_anchor(cert: &ParsedCert, anchors: &[ParsedCert]) -> bool {
     })
 }
 
-/// Cadena de `leaf` con emisores de `pool` y `anchors`, vigentes en `at`.
+/// Chain of `leaf` using issuers from `pool` and `anchors`, valid at `at`.
 pub fn build(
     leaf: &ParsedCert,
     pool: &[ParsedCert],

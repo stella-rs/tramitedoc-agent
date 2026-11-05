@@ -1,4 +1,4 @@
-//! Lectura de firmas de un PDF (`list_document_signatures`).
+//! Reads the signatures of a PDF (`list_document_signatures`).
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -12,13 +12,13 @@ use td_x509::name::{OID_CN, OID_SERIAL_NUMBER};
 
 use crate::desktop::TEMP_DIR;
 
-/// De dónde leer el PDF (mismas reglas que la versión 1.x).
+/// Where to read the PDF from (same rules as 1.x).
 #[derive(Debug, Clone, Default)]
 pub struct DocumentRef {
     pub url: String,
     pub local_path: String,
     pub filename: String,
-    /// Por defecto "TEMP".
+    /// Defaults to "TEMP".
     pub subfolder: String,
 }
 
@@ -29,15 +29,15 @@ pub struct SignatureListing {
     pub dni: String,
     pub subject: String,
     pub issuer: String,
-    /// Número de serie del certificado en decimal.
+    /// Certificate serial number in decimal.
     pub serial: String,
     pub location: Option<String>,
     pub reason: Option<String>,
-    /// `/M` sin el prefijo `D:`.
+    /// `/M` without the `D:` prefix.
     pub date: String,
     pub rect: Vec<f64>,
     pub is_visto_bueno: bool,
-    /// Solo estructural: el `ByteRange` cae dentro del archivo.
+    /// Structural only: the `ByteRange` falls within the file.
     pub valid: bool,
 }
 
@@ -108,7 +108,7 @@ pub async fn load(
     files.read(&path).await
 }
 
-/// Firmas del PDF, en el orden de `/AcroForm /Fields`.
+/// PDF signatures in `/AcroForm /Fields` order.
 pub fn list(bytes: &[u8]) -> Result<Vec<SignatureListing>> {
     let pdf = PdfDocument::parse(bytes)?;
     let mut out = Vec::new();

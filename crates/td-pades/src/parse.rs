@@ -1,4 +1,4 @@
-//! Lectura de CMS `SignedData` (firmas de PDF y tokens de sello de tiempo).
+//! Reads CMS `SignedData` (PDF signatures and timestamp tokens).
 
 use td_x509::verify::{self, Hash};
 
@@ -11,7 +11,7 @@ const OID_TIMESTAMP_TOKEN: &[u8] = &[
     0x06, 0x0b, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x0e,
 ];
 
-/// OID DER (`06 len ...`) → texto con puntos.
+/// DER OID (`06 len ...`) → dotted text.
 pub fn oid_text(tlv: &Tlv<'_>) -> String {
     let b = tlv.content;
     if b.is_empty() {
@@ -35,12 +35,12 @@ pub fn oid_text(tlv: &Tlv<'_>) -> String {
 #[derive(Debug, Clone)]
 pub struct SignerData {
     pub digest: Option<Hash>,
-    /// `SignedAttributes` recodificados como SET (lo que se firmó).
+    /// `SignedAttributes` re-encoded as a SET (what was signed).
     pub signed_attrs: Option<Vec<u8>>,
     pub message_digest: Option<Vec<u8>>,
     pub signature_alg: String,
     pub signature: Vec<u8>,
-    /// `issuerAndSerialNumber` en DER.
+    /// `issuerAndSerialNumber` in DER.
     pub sid: Vec<u8>,
     pub timestamp_token: Option<Vec<u8>>,
 }
@@ -48,7 +48,7 @@ pub struct SignerData {
 #[derive(Debug, Clone)]
 pub struct SignedData {
     pub certificates: Vec<Vec<u8>>,
-    /// eContent (para tokens de sello de tiempo).
+    /// eContent (for timestamp tokens).
     pub content: Option<Vec<u8>>,
     pub signer: SignerData,
 }
@@ -121,7 +121,7 @@ pub fn parse_signed_data(contents: &[u8]) -> Option<SignedData> {
 }
 
 impl SignedData {
-    /// Certificado del firmante (el que coincide con `sid`, o el primero).
+    /// Signer certificate (the one matching `sid`, else the first).
     pub fn signer_certificate(&self) -> Option<&Vec<u8>> {
         let parts = read(&self.signer.sid).and_then(|(t, _)| children(t.content));
         let matches = |c: &Vec<u8>| {
@@ -135,9 +135,7 @@ impl SignedData {
             .or(self.certificates.first())
     }
 
-    /// Verifica la firma del `SignerInfo` con `spki`. Si hay atributos
-    /// firmados, además exige que `messageDigest` coincida con
-    /// `content_digest` (el hash del contenido, calculado por quien llama).
+    /// Verifies the `SignerInfo` signature with `spki`; with signed attrs, `messageDigest` must also equal the caller's `content_digest`.
     pub fn verify(&self, spki: &[u8], content_digest: &[u8]) -> (bool, bool) {
         let s = &self.signer;
         let Some(hash) = s.digest else {
@@ -153,7 +151,7 @@ impl SignedData {
             }
             _ => return (false, false),
         };
-        // rsaEncryption/ecPublicKey usan el hash del SignerInfo; los combinados, el suyo.
+        // rsaEncryption/ecPublicKey use the SignerInfo hash; combined algorithms use their own.
         let sig_hash = Hash::from_signature_oid(&s.signature_alg).unwrap_or(hash);
         (
             intact,
@@ -167,17 +165,16 @@ impl SignedData {
     }
 }
 
-/// Datos verificados de un `TimeStampToken`.
+/// Verified data of a `TimeStampToken`.
 #[derive(Debug, Clone)]
 pub struct TimestampInfo {
-    /// `genTime` en segundos Unix (UTC).
+    /// `genTime` in Unix seconds (UTC).
     pub time: i64,
     pub tsa_certificate: Option<Vec<u8>>,
     pub certificates: Vec<Vec<u8>>,
 }
 
-/// Verifica un token RFC 3161: su firma (con el certificado incluido) y que
-/// su `messageImprint` sea el hash de `signature_value`.
+/// Verifies an RFC 3161 token: its signature (with the embedded cert) and that `messageImprint` hashes `signature_value`.
 pub fn verify_timestamp(token: &[u8], signature_value: &[u8]) -> Result<TimestampInfo, String> {
     let sd = parse_signed_data(token).ok_or("token de sello de tiempo ilegible")?;
     let tst = sd.content.clone().ok_or("token sin TSTInfo")?;
@@ -212,7 +209,7 @@ pub fn verify_timestamp(token: &[u8], signature_value: &[u8]) -> Result<Timestam
     })
 }
 
-/// `YYYYMMDDHHMMSS[.fff]Z` → segundos Unix.
+/// `YYYYMMDDHHMMSS[.fff]Z` → Unix seconds.
 pub fn generalized_time(b: &[u8]) -> Option<i64> {
     crate::der::time_value(&Tlv {
         tag: 0x18,

@@ -1,14 +1,11 @@
 [workspace]
 resolver = "3"
-# Dependencias permitidas (arquitectura hexagonal; la CI las verifica en el
-# job `architecture` de .github/workflows/rust.yml):
-#   td-domain ← td-application ← td-proto, td-legacy-json ← adapters/* ← services/*
-#   td-pades, td-stamp, td-x509: núcleo puro, sin red, disco ni APIs del SO.
-#   Un adaptador nunca depende de otro; lo que comparten va en crates/td-*.
+# Hexagonal layers (checked by the CI `architecture` job): td-domain ← td-application ← td-proto, td-legacy-json ← adapters/* ← services/*
+# td-pades, td-stamp and td-x509 are the pure core (no network, disk or OS APIs); adapters never depend on each other.
 members = ["crates/td-*", "crates/adapters/*", "services/*"]
 
 [workspace.package]
-# 2.x = versión Rust (la Python es 1.x). Debe coincidir con el tag `v<versión>`.
+# 2.x is the Rust version (1.x was Python); must match the `v<version>` tag.
 version = "2.0.0-beta.1"
 edition = "2024"
 rust-version = "1.88"  # let chains
@@ -16,14 +13,14 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-# Núcleo
+# Core
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 
-# X.509 y criptografía
+# X.509 and cryptography
 x509-cert = { version = "0.2", default-features = false, features = ["std"] }
 sha1 = { version = "0.10", features = ["oid"] }
 sha2 = { version = "0.10", features = ["oid"] }
@@ -40,7 +37,7 @@ skrifa = "0.49"
 flate2 = "1"
 security-framework = "3"
 
-# Runtime e infraestructura
+# Runtime and infrastructure
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "fs", "time", "process", "signal", "sync", "io-util"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 tokio-tungstenite = "0.29"
@@ -55,7 +52,7 @@ getrandom = "0.3"
 windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_System_RemoteDesktop", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Security_Cryptography"] }
 tempfile = "3"
 
-# Modo servidor
+# Server mode
 axum = { version = "0.8", default-features = false, features = ["http1", "http2", "json", "query", "tokio", "matched-path"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-native-roots", "postgres", "migrate", "macros", "chrono"] }
 jsonwebtoken = { version = "10", default-features = false, features = ["rust_crypto"] }
@@ -71,7 +68,7 @@ protoc-bin-vendored = "3"
 tonic-health = "0.14"
 tonic-reflection = "0.14"
 
-# Crates internos
+# Internal crates
 td-domain = { path = "crates/td-domain" }
 td-application = { path = "crates/td-application" }
 td-pades = { path = "crates/td-pades" }

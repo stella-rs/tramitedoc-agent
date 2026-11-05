@@ -1,7 +1,4 @@
-//! Firma cada PDF de testdata/pdf/source/ dos veces (fir y luego ec256) para
-//! validarlos con un validador externo (Adobe Acrobat, FirmaPerú).
-//!
-//! Uso: cargo run -p td-pades --example sign_corpus -- <carpeta de salida>
+//! Signs testdata/pdf/source/*.pdf twice (fir, ec256) for external validators: `--example sign_corpus -- <out dir>`.
 
 use std::path::PathBuf;
 

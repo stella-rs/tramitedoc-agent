@@ -1,10 +1,9 @@
-//! Qué certificados son aptos para firmar (`certificates/common.py`, `macos.py`).
+//! Which certificates can sign (`certificates/common.py`, `macos.py`).
 
 use crate::ParsedCert;
 use crate::name::{OID_CN, OID_O};
 
-/// `is_signature_cert`: no CA; Key Usage con digitalSignature o
-/// nonRepudiation; sin Key Usage, la convención de nombre de RENIEC.
+/// `is_signature_cert`: not a CA; Key Usage with digitalSignature or nonRepudiation; without Key Usage, RENIEC's naming convention.
 pub fn is_signature_cert(cert: &ParsedCert) -> bool {
     if cert.is_ca() {
         return false;
@@ -22,8 +21,7 @@ pub fn is_signature_cert(cert: &ParsedCert) -> bool {
     cn.contains(" FAU ") || cn.contains(" SOFT")
 }
 
-/// Keychain de macOS: además, descarta firma de código y emisores Apple
-/// (cualquier Mac de desarrollo trae varios con digitalSignature).
+/// macOS Keychain: also drops code signing and Apple issuers (any dev Mac has several with digitalSignature).
 pub fn is_personal_signing_cert(cert: &ParsedCert) -> bool {
     is_signature_cert(cert)
         && !cert.has_code_signing_eku()

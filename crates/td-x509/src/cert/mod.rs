@@ -1,4 +1,6 @@
-//! Certificado parseado con los accesos que usan los almacenes.
+//! Parsed certificate with the accessors the stores use.
+
+mod chain;
 
 use sha1::{Digest, Sha1};
 use td_domain::{DomainError, Result};
@@ -18,7 +20,7 @@ const OID_EC: &str = "1.2.840.10045.2.1";
 const OID_P256: &str = "1.2.840.10045.3.1.7";
 const OID_P384: &str = "1.3.132.0.34";
 
-/// Tipo de clave pública del certificado.
+/// Certificate public key type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyKind {
     Rsa,
@@ -30,13 +32,12 @@ pub enum KeyKind {
 #[derive(Debug, Clone)]
 pub struct ParsedCert {
     pub cert: Certificate,
-    /// DER exacto del certificado (ya recortado si venía con relleno).
+    /// Exact certificate DER (already trimmed if it had padding).
     pub der: Vec<u8>,
 }
 
 impl ParsedCert {
-    /// Parsea DER. Si falla, reintenta recortando bytes de relleno al final
-    /// (lecturas APDU del DNIe).
+    /// Parses DER; on failure retries after trimming trailing padding (DNIe APDU reads).
     pub fn from_der(data: &[u8]) -> Result<Self> {
         if let Ok(cert) = Certificate::from_der(data) {
             return Ok(Self {
@@ -93,7 +94,7 @@ impl ParsedCert {
         name::all_attrs(&self.cert.tbs_certificate.issuer, oid)
     }
 
-    /// CN, o el sujeto RFC 4514 si no hay CN (como la versión 1.x).
+    /// CN, or the RFC 4514 subject if there is no CN (like 1.x).
     pub fn common_name(&self) -> String {
         self.subject_attr(OID_CN)
             .unwrap_or_else(|| self.subject_rfc4514())
@@ -156,7 +157,7 @@ impl ParsedCert {
             .is_some_and(|bc| bc.ca)
     }
 
-    /// `None` si no tiene extensión Key Usage.
+    /// `None` if there is no Key Usage extension.
     pub fn key_usage_allows_signing(&self) -> Option<bool> {
         self.extension::<KeyUsage>(OID_KEY_USAGE).map(|ku| {
             ku.0.contains(KeyUsages::DigitalSignature) || ku.0.contains(KeyUsages::NonRepudiation)
@@ -193,7 +194,7 @@ impl ParsedCert {
         }
     }
 
-    /// `subjectPublicKeyInfo` en DER.
+    /// `subjectPublicKeyInfo` in DER.
     pub fn spki_der(&self) -> Vec<u8> {
         self.cert
             .tbs_certificate
@@ -202,7 +203,7 @@ impl ParsedCert {
             .unwrap_or_default()
     }
 
-    /// `cert.signature_hash_algorithm.name` de `cryptography`, o "unknown".
+    /// `cryptography`'s `cert.signature_hash_algorithm.name`, or "unknown".
     pub fn signature_hash_name(&self) -> String {
         let alg = &self.cert.signature_algorithm;
         let name = match alg.oid.to_string().as_str() {
@@ -219,7 +220,7 @@ impl ParsedCert {
     }
 }
 
-/// RSASSA-PSS: hash de los parámetros (por defecto SHA-1, RFC 4055).
+/// RSASSA-PSS: hash from the parameters (SHA-1 by default, RFC 4055).
 fn pss_hash(params: Option<&x509_cert::der::Any>) -> String {
     // RSASSA-PSS-params ::= SEQUENCE { hashAlgorithm [0] AlgorithmIdentifier DEFAULT sha1, ... }
     let Some(bytes) = params.and_then(|p| p.to_der().ok()) else {
@@ -246,7 +247,7 @@ fn pss_hash(params: Option<&x509_cert::der::Any>) -> String {
     "sha1".into()
 }
 
-/// Entero sin signo big-endian → decimal (los serial pueden tener 20 bytes).
+/// Unsigned big-endian integer → decimal (serials can be 20 bytes).
 pub fn to_decimal(be: &[u8]) -> String {
     let mut digits: Vec<u8> = vec![0];
     for &byte in be {
@@ -265,107 +266,6 @@ pub fn to_decimal(be: &[u8]) -> String {
         digits.pop();
     }
     digits.iter().rev().map(|d| (b'0' + d) as char).collect()
-}
-
-// ---------------------------------------------------------------------------
-// Datos para cadenas y revocación
-// ---------------------------------------------------------------------------
-
-impl ParsedCert {
-    /// `tbsCertificate` en DER (lo que firmó el emisor).
-    pub fn tbs_der(&self) -> Vec<u8> {
-        self.cert.tbs_certificate.to_der().unwrap_or_default()
-    }
-
-    pub fn signature_oid(&self) -> String {
-        self.cert.signature_algorithm.oid.to_string()
-    }
-
-    pub fn signature_bytes(&self) -> &[u8] {
-        self.cert.signature.raw_bytes()
-    }
-
-    /// Contenido del BIT STRING de la clave pública (para `issuerKeyHash` de OCSP).
-    pub fn public_key_bits(&self) -> &[u8] {
-        self.cert
-            .tbs_certificate
-            .subject_public_key_info
-            .subject_public_key
-            .raw_bytes()
-    }
-
-    pub fn serial_bytes_raw(&self) -> &[u8] {
-        self.cert.tbs_certificate.serial_number.as_bytes()
-    }
-
-    /// ¿`issuer` emitió este certificado? (nombre y firma).
-    pub fn is_issued_by(&self, issuer: &ParsedCert) -> bool {
-        self.issuer_der() == issuer.subject_der()
-            && crate::verify::verify_data(
-                &issuer.spki_der(),
-                &self.signature_oid(),
-                &self.tbs_der(),
-                self.signature_bytes(),
-            )
-    }
-
-    pub fn is_self_signed(&self) -> bool {
-        self.is_issued_by(self)
-    }
-
-    /// URIs de AIA por método: `1.3.6.1.5.5.7.48.1` (OCSP) o `.48.2` (caIssuers).
-    pub fn aia_uris(&self, method: &str) -> Vec<String> {
-        use x509_cert::ext::pkix::AuthorityInfoAccessSyntax;
-        use x509_cert::ext::pkix::name::GeneralName;
-        self.extension::<AuthorityInfoAccessSyntax>("1.3.6.1.5.5.7.1.1")
-            .map(|aia| {
-                aia.0
-                    .iter()
-                    .filter(|ad| ad.access_method.to_string() == method)
-                    .filter_map(|ad| match &ad.access_location {
-                        GeneralName::UniformResourceIdentifier(u) => Some(u.to_string()),
-                        _ => None,
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
-    }
-
-    pub fn ocsp_uris(&self) -> Vec<String> {
-        self.aia_uris("1.3.6.1.5.5.7.48.1")
-    }
-
-    pub fn ca_issuer_uris(&self) -> Vec<String> {
-        self.aia_uris("1.3.6.1.5.5.7.48.2")
-    }
-
-    /// URIs de los puntos de distribución de CRL.
-    pub fn crl_uris(&self) -> Vec<String> {
-        use x509_cert::ext::pkix::CrlDistributionPoints;
-        use x509_cert::ext::pkix::name::{DistributionPointName, GeneralName};
-        self.extension::<CrlDistributionPoints>("2.5.29.31")
-            .map(|dps| {
-                dps.0
-                    .iter()
-                    .filter_map(|dp| match &dp.distribution_point {
-                        Some(DistributionPointName::FullName(names)) => Some(names),
-                        _ => None,
-                    })
-                    .flatten()
-                    .filter_map(|n| match n {
-                        GeneralName::UniformResourceIdentifier(u) => Some(u.to_string()),
-                        _ => None,
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
-    }
-
-    pub fn has_ocsp_signing_eku(&self) -> bool {
-        use x509_cert::ext::pkix::ExtendedKeyUsage;
-        self.extension::<ExtendedKeyUsage>("2.5.29.37")
-            .is_some_and(|e| e.0.iter().any(|o| o.to_string() == "1.3.6.1.5.5.7.3.9"))
-    }
 }
 
 #[cfg(test)]
