@@ -8,6 +8,8 @@
 
 use std::time::Duration;
 
+pub mod tsl;
+
 use reqwest::StatusCode;
 use td_domain::ports::{BoxFuture, Downloader};
 use td_domain::{DomainError, Result};

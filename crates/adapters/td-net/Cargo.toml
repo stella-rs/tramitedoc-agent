@@ -9,6 +9,8 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-x509.workspace = true
+tokio.workspace = true
 reqwest.workspace = true
 url.workspace = true
 tracing.workspace = true
