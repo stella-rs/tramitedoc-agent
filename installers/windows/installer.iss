@@ -1,8 +1,4 @@
-; Inno Setup Script para Tramitedoc Agent (release-rust.yml).
-;
-; Mismo AppId que las versiones 1.x (tramitedoc-agent-py): la 2.x se instala
-; encima de la 1.x y limpia lo que esta dejaba (regla de firewall y exclusion
-; de antivirus), y la 1.x se puede reinstalar encima de la 2.x (rollback).
+; Inno Setup script for Tramitedoc Agent (release-rust.yml); same AppId as 1.x (tramitedoc-agent-py): 2.x installs over 1.x, cleans its firewall rule and AV exclusion, and 1.x can reinstall over it (rollback).
 #define MyAppName "Tramitedoc Agent"
 #define MyAppVersion "PLACEHOLDER_VERSION"
 #define MyAppPublisher "Gobierno Regional de Ayacucho - OTIC"
@@ -30,7 +26,7 @@ Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=admin
-; Cerrar automaticamente si esta abierto
+; Close it automatically if running
 CloseApplications=yes
 RestartApplications=no
 
@@ -43,9 +39,9 @@ Name: "startup"; Description: "Iniciar con Windows"; GroupDescription: "Opciones
 
 [Files]
 Source: "..\..\dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-; Fuente: siempre actualizar
+; Font: always update
 Source: "..\..\configs\assets\LiberationSans-Regular.ttf"; DestDir: "{app}\assets"; Flags: ignoreversion
-; Logos: solo instalar si no existen (preservar personalizaciones de cada entidad)
+; Logos: install only if missing (keeps each entity's customizations)
 Source: "..\..\configs\assets\logo.png"; DestDir: "{app}\assets"; Flags: onlyifdoesntexist
 Source: "..\..\configs\assets\logo-vb.png"; DestDir: "{app}\assets"; Flags: onlyifdoesntexist
 
@@ -57,10 +53,7 @@ Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: 
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Registry]
-; Limpieza de instalaciones previas: la version anterior escribia esta clave
-; en el hive HKCU de quien ejecutaba el instalador (normalmente un admin),
-; lo que dejaba al agente "pegado" a las carpetas y al almacen de
-; certificados de ese usuario para todos los demas que usaran la maquina.
+; Cleanup: older installers wrote this HKCU Run key for the installing (admin) user, pinning the agent to that user's folders and cert store.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "TramitedocAgent"; Flags: deletevalue
 
 [Code]
@@ -80,39 +73,13 @@ var
   ExePath: String;
   Attempts: Integer;
 begin
-  // En algunas maquinas de la red (con antivirus/EDR que inyecta su propio
-  // proveedor AMSI u otra DLL en cada proceso nuevo) powershell.exe termina
-  // fallando al iniciar con "0xc0000142 - la aplicacion no se pudo iniciar
-  // correctamente". Eso en si mismo no rompe la instalacion (las llamadas a
-  // Add-MpPreference son best-effort, sin ellas el agente simplemente queda
-  // sin esas excepciones de Defender en esa maquina puntual), pero Windows
-  // Error Reporting muestra un dialogo modal de "powershell.exe - Error de la
-  // aplicacion" que asusta al usuario y detiene el asistente hasta que le da
-  // clic a Aceptar. SEM_NOGPFAULTERRORBOX suprime ese dialogo (para este
-  // proceso y los que lance despues, como netsh/schtasks/powershell) sin
-  // cambiar el resultado real de la instalacion.
+  // SEM_NOGPFAULTERRORBOX hides the WER dialog when an AV/EDR-injected DLL crashes child processes (0xc0000142) without changing the install outcome.
   SetErrorMode(SEM_FAILCRITICALERRORS or SEM_NOGPFAULTERRORBOX);
 
-  // Eliminar la tarea programada YA, no solo al final (ssPostInstall): mientras
-  // dura el asistente (que puede tardar minutos si el usuario se demora en las
-  // paginas) sus disparadores (LogonTrigger, ConsoleConnect, SessionUnlock)
-  // siguen activos y podrian revivir el agente a mitad de la instalacion.
-  // Se vuelve a crear en ssPostInstall una vez que ya no hay riesgo.
+  // Remove the scheduled task NOW so its triggers can't revive the agent mid-install; ssPostInstall recreates it.
   RemoveAutoStartTask();
 
-  // taskkill dispara la terminacion pero NO garantiza que el proceso ya
-  // haya soltado el handle sobre el exe (arranque de un hijo del bootloader
-  // onefile, antivirus escaneandolo, etc.). Un solo intento y seguir de
-  // inmediato deja una ventana de carrera real: la extraccion falla con
-  // "DeleteFile fallo; codigo 5. Acceso denegado" si el archivo sigue
-  // bloqueado en ese instante. Por eso aca se reintenta taskkill y se
-  // verifica el borrado (la misma operacion que hara [Files] despues) hasta
-  // confirmar que el archivo quedo libre, con un tope de ~10s antes de
-  // seguir de todos modos (el flujo normal de Inno con Reintentar/Omitir
-  // queda como ultimo respaldo si el bloqueo persiste mas de eso).
-  // {app} todavia no esta inicializado en InitializeSetup; como DisableDirPage=yes
-  // fija el destino a {#MyAppDir} de forma no interactiva, se puede usar el
-  // literal directamente (sustituido en tiempo de compilacion).
+  // taskkill doesn't guarantee the exe handle is released: retry kill+delete for up to ~10s ({app} isn't ready yet, so use the compile-time {#MyAppDir}); Inno's Retry/Skip is the last resort.
   ExePath := '{#MyAppDir}\{#MyAppExeName}';
   Attempts := 0;
   while FileExists(ExePath) and (not DeleteFile(ExePath)) and (Attempts < 20) do
@@ -127,21 +94,7 @@ end;
 
 function BuildTaskXML(ExePath: String): String;
 begin
-  // Tarea programada (no clave de registro HKCU) para que el agente arranque
-  // en el contexto de CUALQUIER usuario que use la maquina, no solo el que
-  // instalo el programa. Se dispara en tres casos:
-  //   - LogonTrigger: inicio de sesion normal (logon/logout completo)
-  //   - SessionStateChangeTrigger ConsoleConnect: Cambio Rapido de Usuario
-  //     (Fast User Switching), donde la sesion anterior sigue abierta
-  //   - SessionStateChangeTrigger SessionUnlock: desbloqueo de estacion
-  // El principal es el grupo "Users" (S-1-5-32-545), por lo que cada
-  // ejecucion corre con el token de la sesion activa: sus propias carpetas
-  // y su propio almacen de certificados de Windows.
-  // MultipleInstancesPolicy=Parallel: IgnoreNew descarta el trigger de una
-  // sesion si otra instancia (de OTRA sesion) sigue cerrando; con Parallel
-  // se permite arrancar igual. Los duplicados dentro de la MISMA sesion los
-  // evita el mutex de instancia unica del agente, y el solape breve de
-  // puerto lo absorben los reintentos de bind del servidor WebSocket.
+  // Scheduled task for ANY user (group S-1-5-32-545) on logon, Fast User Switching and unlock; Parallel lets other sessions start, the agent mutex and WS bind retries handle duplicates.
   Result :=
     '<?xml version="1.0" encoding="UTF-16"?>' + #13#10 +
     '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">' + #13#10 +
@@ -183,32 +136,7 @@ begin
   Exec('schtasks.exe', '/Delete /TN "' + TaskName + '" /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// El agente lee/firma/escribe por defecto en Documentos\TDOCUMENTOS, y esa
-// carpeta esta en la lista de carpetas protegidas por defecto de "Acceso
-// controlado a la carpeta" (proteccion antiransomware de Defender). CFA no
-// confia en un exe solo por estar firmado digitalmente: si el usuario tiene
-// esa proteccion activada (la config recomendada, no queremos pedirle que la
-// apague) el agente queda bloqueado al intentar guardar el PDF firmado. El
-// usuario tampoco firma el .docx/.pdf directamente: lo edita y guarda primero
-// con ONLYOFFICE Desktop Editors (editors.exe/x2t.exe) o con Microsoft Word
-// (WINWORD.EXE) hacia esa misma carpeta protegida, asi que hace falta
-// autorizar tambien esos programas (si estan instalados; si no, se ignoran)
-// para que el flujo completo editar->guardar->firmar funcione sin que el
-// usuario tenga que ir a desactivar la proteccion contra ransomware.
-//
-// Add-MpPreference/Remove-MpPreference solo son la fachada de PowerShell de
-// estas dos claves de registro (documentadas y usadas asi por plantillas GPO
-// de la propia Microsoft). Escribirlas directamente evita lanzar
-// powershell.exe por completo: en varias maquinas de la red, powershell.exe
-// no logra ni siquiera iniciar (falla con 0xc0000142, "DLL init failed",
-// probablemente por un antivirus/EDR inyectandose en todo proceso nuevo), y
-// ni SetErrorMode ni desactivar la UI de Windows Error Reporting evitan el
-// aviso porque no es Windows quien lo muestra: es el propio agente de
-// seguridad tapando el fallo con su propio dialogo. Sin powershell.exe de por
-// medio, ese fallo deja de poder ocurrir. Se usa HKLM64 explicitamente porque
-// Defender lee estas claves de la vista de 64 bits del registro, y el
-// instalador corre en modo 32 bits (WOW64 redirigiria a HKLM32 si se usara
-// HKLM a secas).
+// Controlled Folder Access protects Documents\TDOCUMENTOS: allow the agent, ONLYOFFICE and Word via the HKLM64 registry keys directly (powershell.exe fails to start on some EDR-protected machines).
 const
   CfaAllowedAppsKey = 'SOFTWARE\Microsoft\Windows Defender\Windows Defender Exploit Guard\Controlled Folder Access\AllowedApplications';
   DefenderExclusionPathsKey = 'SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths';
@@ -219,9 +147,7 @@ begin
     RegWriteDWordValue(HKLM64, CfaAllowedAppsKey, ExePath, 0);
 end;
 
-// Las versiones 1.x excluian {app} del antivirus porque su .exe era un
-// empaquetado de un solo archivo (heuristicas de "malware empaquetado"). El
-// binario actual no lo es: no se excluye la carpeta y se quita esa exclusion.
+// 1.x excluded {app} from AV (its single-file packed exe tripped heuristics); the native binary doesn't need it, so the exclusion is removed.
 procedure RemoveDefenderExclusion();
 begin
   RegDeleteValue(HKLM64, DefenderExclusionPathsKey, ExpandConstant('{app}'));
@@ -229,17 +155,16 @@ end;
 
 procedure ApplyDefenderSettings();
 begin
-  // Agente
+  // Agent
   RegWriteDWordValue(HKLM64, CfaAllowedAppsKey, ExpandConstant('{app}\{#MyAppExeName}'), 0);
-  // ONLYOFFICE Desktop Editors: Click-to-Run/clasico, 32 y 64 bits
+  // ONLYOFFICE Desktop Editors: Click-to-Run/classic, 32 and 64 bit
   AllowThroughCFAIfExists('C:\Program Files\ONLYOFFICE\DesktopEditors\editors.exe');
   AllowThroughCFAIfExists('C:\Program Files\ONLYOFFICE\DesktopEditors\x2t.exe');
   AllowThroughCFAIfExists('C:\Program Files\ONLYOFFICE\DesktopEditors\converter\x2t.exe');
   AllowThroughCFAIfExists('C:\Program Files (x86)\ONLYOFFICE\DesktopEditors\editors.exe');
   AllowThroughCFAIfExists('C:\Program Files (x86)\ONLYOFFICE\DesktopEditors\x2t.exe');
   AllowThroughCFAIfExists('C:\Program Files (x86)\ONLYOFFICE\DesktopEditors\converter\x2t.exe');
-  // Microsoft Word: Click-to-Run (M365 / Office 2019-2024) y MSI clasico,
-  // Office 2013 (15) en adelante, 32 y 64 bits
+  // Microsoft Word: Click-to-Run (M365 / Office 2019-2024) and classic MSI, Office 2013 (15) and later, 32 and 64 bit
   AllowThroughCFAIfExists('C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE');
   AllowThroughCFAIfExists('C:\Program Files (x86)\Microsoft Office\root\Office16\WINWORD.EXE');
   AllowThroughCFAIfExists('C:\Program Files\Microsoft Office\Office16\WINWORD.EXE');
@@ -255,9 +180,7 @@ begin
   RegDeleteValue(HKLM64, DefenderExclusionPathsKey, ExpandConstant('{app}'));
 end;
 
-// El agente escucha solo en 127.0.0.1 y el firewall de Windows no filtra
-// loopback: no hace falta regla de entrada. Se borra la que creaban las
-// versiones 1.x (escuchaban en todas las interfaces).
+// The agent listens only on 127.0.0.1 and the firewall doesn't filter loopback: delete the inbound rule 1.x created.
 procedure RemoveFromFirewall();
 var
   ResultCode: Integer;
@@ -288,7 +211,7 @@ var
 begin
   if UninstallStep = usUninstall then
   begin
-    // Detener el agente antes de eliminar los archivos
+    // Stop the agent before deleting files
     Exec('taskkill.exe', '/f /im ' + '{#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     RemoveAutoStartTask();
   end;

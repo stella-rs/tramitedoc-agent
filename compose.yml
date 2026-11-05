@@ -1,9 +1,4 @@
-# Desarrollo local del servidor de firma.
-#
-#   docker compose up -d tramitedoc-db         # solo la base (cargo run -p tramitedoc-api)
-#   docker compose up -d --build               # base + servidor (REST + gRPC en :8000)
-#
-# El esquema lo crea `tramitedoc-api` al iniciar (TRAMITEDOC_AUTO_MIGRATE=true).
+# Local signing server: `docker compose up -d tramitedoc-db` (DB only) or `up -d --build` (DB + REST/gRPC on :8000); the API creates the schema on start.
 
 services:
   tramitedoc-db:

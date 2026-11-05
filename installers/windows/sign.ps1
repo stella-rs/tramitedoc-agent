@@ -1,10 +1,4 @@
-# installers/windows/sign.ps1
-# Firma un archivo con el certificado EV Code Signing de eSigner (SSL.com),
-# instalado en el almacen de certificados de Windows via eSignerCKA en modo
-# "Automated Code Signing". No requiere .pfx ni password interactiva:
-# eSignerCKA autoriza cada firma automaticamente usando el TOTP guardado
-# localmente (ver master key en C:\eSignerCKA\master_key.txt). Requiere
-# signtool.exe (Windows SDK / Visual Studio Build Tools) en el PATH.
+# Signs a file with the eSigner (SSL.com) EV code-signing cert via eSignerCKA Automated Code Signing (TOTP stored locally, no .pfx or prompt); needs signtool.exe in PATH.
 param(
     [Parameter(Mandatory = $true)][string]$FilePath,
     [string]$CertSubjectName = "Gobierno Regional Ayacucho"
