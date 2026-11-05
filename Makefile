@@ -68,35 +68,35 @@ docker-api: ## Imagen Docker del servidor
 	docker build -f docker/Dockerfile.api -t tramitedoc-api:$(VERSION) .
 
 installer-windows: build ## Instalador de Windows en dist/release (Inno Setup; SIGN=1 firma con eSigner)
-	@powershell -Command "if ('$(SIGN)') { & scripts/sign-windows-installer.ps1 -FilePath dist\tramitedoc-agent.exe }"
+	@powershell -Command "if ('$(SIGN)') { & installers/windows/sign.ps1 -FilePath dist\tramitedoc-agent.exe }"
 	@powershell -Command "(Get-Content installers/windows/installer.iss -Raw).Replace('PLACEHOLDER_VERSION', '$(VERSION)') | Set-Content installers/windows/installer.iss.tmp -NoNewline"
 	"$(ISCC)" installers/windows/installer.iss.tmp
 	@powershell -Command "Remove-Item installers/windows/installer.iss.tmp"
-	@powershell -Command "if ('$(SIGN)') { & scripts/sign-windows-installer.ps1 -FilePath dist\release\tramitedoc-agent-setup-windows.exe } else { Write-Host 'Aviso: instalador SIN FIRMAR (SIGN=1 para firmar)' }"
+	@powershell -Command "if ('$(SIGN)') { & installers/windows/sign.ps1 -FilePath dist\release\tramitedoc-agent-setup-windows.exe } else { Write-Host 'Aviso: instalador SIN FIRMAR (SIGN=1 para firmar)' }"
 
 stop-windows: ## Detener el agente en Windows
 	@taskkill /f /im tramitedoc-agent.exe 2>nul || echo Agente no estaba corriendo.
 
 install-windows: stop-windows build ## Instalar el build local en Windows (requiere Admin)
-	@powershell -ExecutionPolicy Bypass -File scripts/install-windows.ps1
+	@powershell -ExecutionPolicy Bypass -File installers/windows/install.ps1
 
 uninstall-windows: stop-windows ## Desinstalar de Windows
-	@powershell -ExecutionPolicy Bypass -File scripts/uninstall-windows.ps1
+	@powershell -ExecutionPolicy Bypass -File installers/windows/uninstall.ps1
 
 cert-windows: ## Certificado autofirmado de firma de código (uso interno/GPO)
-	@powershell -ExecutionPolicy Bypass -File scripts/generate-windows-cert.ps1
+	@powershell -ExecutionPolicy Bypass -File installers/windows/generate-cert.ps1
 
 install-macos: build ## Instalar el build local en macOS
-	@bash scripts/install-macos.sh
+	@bash installers/macos/install.sh
 
 uninstall-macos: ## Desinstalar de macOS
-	@bash scripts/uninstall-macos.sh
+	@bash installers/macos/uninstall.sh
 
 install-linux: build ## Instalar el build local en Linux
-	@bash scripts/install-linux.sh
+	@bash installers/linux/install.sh
 
 uninstall-linux: ## Desinstalar de Linux
-	@bash scripts/uninstall-linux.sh
+	@bash installers/linux/uninstall.sh
 
 tag: ## Crear y publicar el tag v<versión> (dispara el release)
 	git tag v$(VERSION)

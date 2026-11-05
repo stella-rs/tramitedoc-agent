@@ -1,4 +1,4 @@
-# generate-windows-cert.ps1
+# installers/windows/generate-cert.ps1 (make cert-windows)
 # Genera un certificado autofirmado de "Firma de codigo" para uso interno
 # (equipos del dominio, no reconocido por CAs publicas). La password del
 # .pfx se pide de forma interactiva y oculta: nunca se pasa por parametro,

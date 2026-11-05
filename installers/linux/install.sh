@@ -1,5 +1,5 @@
 #!/bin/bash
-# install-linux.sh
+# installers/linux/install.sh: instala el build local (make install-linux, desde la raiz del repo)
 
 BASE_DIR="$HOME/.config/tramitedoc"
 ASSETS_DIR="$BASE_DIR/assets"

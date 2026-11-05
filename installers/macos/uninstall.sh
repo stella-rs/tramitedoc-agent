@@ -1,5 +1,5 @@
 #!/bin/bash
-# uninstall-macos.sh
+# installers/macos/uninstall.sh (make uninstall-macos)
 
 PLIST_PATH="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
 BINARY_DEST="/usr/local/bin/tramitedoc-agent"

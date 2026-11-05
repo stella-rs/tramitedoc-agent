@@ -53,7 +53,7 @@ obligatorios: el workflow falla sin ellos.
 
 | Plataforma | Secretos | Qué se firma |
 | --- | --- | --- |
-| Windows (eSigner de SSL.com, el certificado EV de `scripts/sign-windows-installer.ps1`) | `ES_USERNAME`, `ES_PASSWORD`, `ES_CREDENTIAL_ID`, `ES_TOTP_SECRET` | `tramitedoc-agent.exe` (antes de empaquetarlo) y el instalador. Se verifica con `Get-AuthenticodeSignature`. |
+| Windows (eSigner de SSL.com, el certificado EV de `installers/windows/sign.ps1`) | `ES_USERNAME`, `ES_PASSWORD`, `ES_CREDENTIAL_ID`, `ES_TOTP_SECRET` | `tramitedoc-agent.exe` (antes de empaquetarlo) y el instalador. Se verifica con `Get-AuthenticodeSignature`. |
 | macOS (Developer ID) | `APPLE_CERT_P12` (base64), `APPLE_CERT_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Binario con hardened runtime, notarizado con `notarytool`. Un ejecutable suelto no se puede engrapar: Gatekeeper consulta el ticket en línea la primera vez. |
 
 R2 usa los secretos y variables del entorno `cloudflare` (`R2_ACCESS_KEY_ID`,

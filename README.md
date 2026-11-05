@@ -50,6 +50,10 @@ make build           # agente en release → dist/
 make installer-windows   # instalador (en Windows; SIGN=1 firma con eSigner)
 ```
 
+`installers/<so>/` tiene el instalador de Windows (Inno Setup), la firma de código y la
+instalación local por sistema (`make install-<so>`). `scripts/` solo guarda lo que publica la CI:
+`install.sh`/`uninstall.sh` (instalación remota) y `release/` (manifiestos de R2).
+
 El agente crea su `config.json` la primera vez (Windows:
 `%LOCALAPPDATA%\Tramitedoc\config.json`; macOS: `~/Library/Application Support/tramitedoc/`;
 Linux: `~/.config/tramitedoc/`). Campos y rutas de logs y logos:

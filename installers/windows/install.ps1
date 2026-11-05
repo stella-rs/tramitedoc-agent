@@ -1,4 +1,4 @@
-# install-windows.ps1
+# installers/windows/install.ps1: instala el build local (make install-windows, desde la raiz del repo)
 $BaseDir = "C:\Tramitedoc"
 $AssetsDir = "$BaseDir\assets"
 $LogsDir = "$BaseDir\logs"

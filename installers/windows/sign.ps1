@@ -1,4 +1,4 @@
-# sign-windows-installer.ps1
+# installers/windows/sign.ps1
 # Firma un archivo con el certificado EV Code Signing de eSigner (SSL.com),
 # instalado en el almacen de certificados de Windows via eSignerCKA en modo
 # "Automated Code Signing". No requiere .pfx ni password interactiva:
