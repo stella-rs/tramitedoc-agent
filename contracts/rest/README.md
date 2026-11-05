@@ -1,25 +1,24 @@
 # Contrato REST del modo servidor
 
-`session.json` congela lo que responde la API REST del agente Python
+`session.json` congela lo que responde la API REST de la versión 1.x
 (`tramitedoc-agent api`, FastAPI) en una sesión de 64 pasos: autenticación,
 keys, dominios permitidos, firmas, errores, auditoría, expiración y revocación.
 Cada paso depende de los anteriores, por eso es un solo archivo en orden.
 
-## Captura
+## Origen
 
-```bash
-uv run --python 3.12 --with httpx python scripts/fase5/capture_rest.py
-```
+Se capturó una sola vez ejecutando la app FastAPI **real** de la 1.x
+(`tramitedoc-agent-py`) contra un PostgreSQL **real**, con un servidor HTTP
+local para los PDFs y el PFX de prueba. Solo se simuló:
 
-Ejecuta la app FastAPI **real** contra un PostgreSQL **real** (un contenedor
-efímero `postgres:16-alpine`, o `--database-url`), con un servidor HTTP local
-para los PDFs y el PFX de prueba. Solo se simula:
-
-- el JWT de Zitadel (`auth._validate_jwt`): `admin-token` (rol admin),
-  `user-token` (sin rol), `expired-token` y cualquier otro (inválido). La
-  verificación de firma del JWT se prueba aparte, en `td-net/tests/zitadel.rs`;
+- el JWT de Zitadel: `admin-token` (rol admin), `user-token` (sin rol),
+  `expired-token` y cualquier otro (inválido). La verificación de firma del JWT
+  se prueba aparte, en `crates/adapters/td-net/tests/zitadel.rs`;
 - la identidad del equipo (usuario, IP, hostname), que va en la "Ubicación" PAdES;
 - los logos instalados (no hay), para que el resultado no dependa del equipo.
+
+La sesión está congelada. El script de captura quedó en el historial
+(`git show 85e529a:scripts/fase5/capture_rest.py`).
 
 ## Formato
 
@@ -45,13 +44,13 @@ La prueba es `services/tramitedoc-api/tests/contract_rest.rs`.
 | --- | --- |
 | `health` | `version` es la del binario Rust. |
 | `sign-bad-password`, `certificate-details-bad-password` | El detalle del error lo da la biblioteca PKCS#12; se compara el prefijo `No se pudo cargar el PFX (contraseña incorrecta?): `. |
-| `sign-source-404`, `audit` | Python repite la frase del servidor (`HTTP Error 404: File not found`); reqwest no la expone y Rust usa la estándar (`Not Found`). Se compara `HTTP Error 404`. |
-| `create-key-with-options`, `list-keys-options`, `get-key-options` | **Corrección**: Rust respeta `check_domains` y `expires_at` al crear la key; Python los ignoraba. |
+| `sign-source-404`, `audit` | La 1.x repetía la frase del servidor (`HTTP Error 404: File not found`); la 2.x usa la estándar (`Not Found`). Se compara `HTTP Error 404`. |
+| `create-key-with-options`, `list-keys-options`, `get-key-options` | **Corrección**: la 2.x respeta `check_domains` y `expires_at` al crear la key; la 1.x los ignoraba. |
 
 Otras diferencias que la sesión no cubre:
 
-- **Sin `ZITADEL_PROJECT_ID`**, Python no verificaba el rol y cualquier usuario
-  de la organización era administrador. Rust responde 500 hasta que se configure.
+- **Sin `ZITADEL_PROJECT_ID`**, la 1.x no verificaba el rol y cualquier usuario
+  de la organización era administrador. la 2.x responde 500 hasta que se configure.
 - Los JWT con errores que no son de vencimiento ni de formato devuelven el
   texto de PyJWT equivalente (`Signature verification failed`, `Invalid issuer`,
   `Audience doesn't match`…); los casos raros pueden diferir.
@@ -59,6 +58,6 @@ Otras diferencias que la sesión no cubre:
   pydantic, pero `type` y `msg` no son idénticos.
 - No hay `/docs` ni `/openapi.json`: para explorar la API está gRPC reflection.
 - `logo_path` se ignora (el servidor no lee su disco a pedido del cliente).
-- `LOGO_URL` y `TSA_URL` del entorno sí se aplican (Python no los usaba en REST).
+- `LOGO_URL` y `TSA_URL` del entorno sí se aplican (la 1.x no los usaba en REST).
 - Los dominios permitidos se guardan en minúsculas.
-- `limit`/`offset` negativos en la auditoría son 422 (en Python, error de PostgreSQL).
+- `limit`/`offset` negativos en la auditoría son 422 (en la 1.x, error de PostgreSQL).

@@ -1,5 +1,10 @@
 # Plan de migración de tramitedoc-agent a Rust
 
+> **Registro histórico.** Las seis fases están implementadas; la arquitectura vigente está en el
+> `README.md`. La versión 1.x (Python) vive en el repositorio `tramitedoc-agent-py`. Los scripts
+> de la fase 0 y la fase 5 que se mencionan abajo ya no están en este repositorio: quedan en el
+> historial de git (`git show 85e529a:scripts/...`).
+
 Reescritura del agente (hoy Python, ~6.900 líneas) en Rust, con **arquitectura hexagonal** y
 **gRPC** como nueva interfaz de comunicación. Windows 7 queda fuera de alcance.
 

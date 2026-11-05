@@ -1,8 +1,19 @@
 # Tramitedoc Agent — API WebSocket
 
-Versión: `1.0.1`
+Versión del agente: `2.x`. El protocolo es el mismo de las versiones 1.x: el SGD web
+(`useAgentWebSocket`) funciona sin cambios. Contrato verificado en `contracts/ws/`.
 
 El agente expone un servidor WebSocket en `ws://localhost:8765` (puerto configurable).
+
+- Escucha **solo en loopback** (`127.0.0.1` y `::1`): no es accesible desde otros equipos.
+- Si `allowed_origins` (ver [Configuración](#configuración)) no está vacío, los navegadores
+  cuyo `Origin` no esté en la lista reciben HTTP 403. Los clientes sin `Origin` (programas
+  locales) se aceptan. Vacío = cualquier origen.
+- Mensajes de hasta 20 MB.
+
+Para programas locales hay además una API **gRPC** (`proto/tramitedoc/v1`) en `127.0.0.1:8766`,
+con un token de sesión que el agente genera al iniciar y guarda en su carpeta de configuración,
+legible solo por el usuario.
 
 ## Protocolo
 
@@ -41,9 +52,38 @@ Verifica que el agente está activo.
 {
   "status": "success",
   "action": "health_check",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "platform": "windows",
   "documents_path": "C:\\Tramitedoc"
+}
+```
+
+---
+
+### `get_machine_info`
+
+Datos del equipo (para trazabilidad en el SGD).
+
+**Request:**
+```json
+{ "action": "get_machine_info" }
+```
+
+**Response:**
+```json
+{
+  "status": "success",
+  "action": "get_machine_info",
+  "hostname": "PC-OTIC-01",
+  "username": "jperez",
+  "ip_address": "10.0.0.10",
+  "mac_address": "00:11:22:33:44:55",
+  "platform": "Windows",
+  "platform_release": "10",
+  "platform_version": "10.0.19045",
+  "architecture": "AMD64",
+  "agent_version": "2.0.0",
+  "websocket_port": 8765
 }
 ```
 
@@ -148,7 +188,9 @@ Retorna los detalles técnicos de un certificado específico.
 
 ### `sign_document`
 
-Descarga un PDF desde una URL, lo firma digitalmente y devuelve el archivo firmado en base64.
+Descarga un PDF desde una URL (o toma uno local con `local_path`), lo firma digitalmente y devuelve el archivo firmado en base64.
+
+**Cada página firmada es una firma PAdES distinta** (`FirmaDigital1..N`), en una revisión incremental propia.
 
 El archivo firmado se guarda en `TEMP/` con el sufijo `[F]` (ej. `contrato[F].pdf`).
 
@@ -180,7 +222,8 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 
 | Campo            | Tipo    | Requerido | Default            | Descripción |
 |------------------|---------|-----------|--------------------|-------------|
-| `url`            | string  | Sí        | —                  | URL del PDF a firmar. |
+| `url`            | string  | Sí**      | —                  | URL del PDF a firmar. |
+| `local_path`     | string  | Sí**      | `""`               | Ruta de un PDF local: se firma y la salida queda **al lado** (no en `TEMP/`). |
 | `filename`       | string  | Sí        | —                  | Nombre del archivo (usado para guardar en TEMP). |
 | `certificate_id` | string  | Sí*       | —                  | ID del certificado de `list_certificates`. |
 | `pin`            | string  | No        | `""`               | PIN del token. Vacío si el dispositivo no lo requiere. |
@@ -201,7 +244,13 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 | `nombre_doc`     | string  | Con `membrete_solo` | `""`      | Línea superior del sello (p.ej. el N° de documento completo `000123-2026-GRA/GG-OTIC`). |
 | `lugar_y_fecha`  | string  | Con `membrete_solo` | `""`      | Línea inferior del sello (p.ej. `Ayacucho, 10 de Setiembre del 2026`). |
 
+| `vb_orden`       | int     | No        | `0`                | Posición (base 1) del revisor en la lista de V°B°: su sello va a un slot fijo. `0` = se apila sobre el más alto. |
+| `tsa_url`        | string  | No        | config `tsa_url`   | TSA RFC 3161. Con TSA la firma es PAdES-B-T y, si `ltv` está activo y la información de revocación está completa, PAdES-B-LT. |
+| `client_name`    | string  | No        | `"SGD Web"`        | Cliente que pide la firma (va en la "Ubicación" PAdES para trazabilidad). |
+| `client_version` | string  | No        | `""`               | Versión del cliente. |
+
 \* Se requiere `certificate_id` **o** `pfx_url`.
+\*\* Se requiere `url` **o** `local_path`.
 
 **Posicionamiento por defecto:**
 - Firma normal: X=75%, Y=2% desde arriba → esquina superior derecha.
@@ -301,7 +350,7 @@ Descarga un archivo desde una URL, lo guarda en la subcarpeta indicada y lo abre
   "action": "download_and_open",
   "url": "https://example.com/documento.pdf",
   "filename": "documento.pdf",
-  "subfolder": "2025"
+  "year": "2025"
 }
 ```
 
@@ -309,7 +358,7 @@ Descarga un archivo desde una URL, lo guarda en la subcarpeta indicada y lo abre
 |-------------|--------|-----------|--------------|-------------|
 | `url`       | string | Sí        | —            | URL del archivo. |
 | `filename`  | string | Sí        | —            | Nombre con el que se guarda. |
-| `subfolder` | string | No        | año actual   | Subcarpeta dentro de `documents_path`. |
+| `year`      | string | No        | año actual | Carpeta del año dentro de `documents_path` (`subfolder` se ignora en este comando). |
 
 **Response:**
 ```json
@@ -333,7 +382,7 @@ Recibe un archivo en base64, lo guarda en la subcarpeta indicada y lo abre con e
   "action": "open_base64_doc",
   "filename": "informe.pdf",
   "data": "<base64>",
-  "subfolder": "2025"
+  "year": "2025"
 }
 ```
 
@@ -341,7 +390,7 @@ Recibe un archivo en base64, lo guarda en la subcarpeta indicada y lo abre con e
 |-------------|--------|-----------|------------|-------------|
 | `filename`  | string | Sí        | —          | Nombre del archivo a guardar. |
 | `data`      | string | Sí        | —          | Contenido del archivo en base64. |
-| `subfolder` | string | No        | año actual | Subcarpeta dentro de `documents_path`. |
+| `year`      | string | No        | año actual | Carpeta del año dentro de `documents_path` (`subfolder` se ignora en este comando). |
 
 **Response:**
 ```json
@@ -543,7 +592,9 @@ Lista todas las firmas digitales presentes en un PDF (descargándolo por URL o l
 
 ### `validate_document`
 
-Valida criptográficamente todas las firmas de un PDF (incluye verificación de integridad y cobertura).
+Valida todas las firmas de un PDF: integridad (el contenido firmado no cambió), firma criptográfica, cobertura, cadena de confianza, revocación y sello de tiempo.
+
+Raíces de confianza: las CAs de la TSL de INDECOPI más las de `trust_anchors`. La revocación se toma primero de la información incrustada en el PDF (`/DSS`) y, con `validation_online`, de OCSP/CRL en línea (completando la cadena por AIA).
 
 **Request:** Mismo formato que `list_document_signatures`.
 
@@ -576,6 +627,7 @@ Valida criptográficamente todas las firmas de un PDF (incluye verificación de 
       "valid": true,
       "structural_valid": true,
       "crypto_valid": true,
+      "trust_chain_verified": true,
       "error": "",
       "width_pt": 155,
       "height_pt": 35
@@ -588,9 +640,12 @@ Valida criptográficamente todas las firmas de un PDF (incluye verificación de 
 
 | Campo              | Tipo   | Descripción |
 |--------------------|--------|-------------|
-| `structural_valid` | bool   | El byte range del PDF no ha sido alterado. |
-| `crypto_valid`     | bool   | La firma criptográfica es válida y cubre el archivo/revisión completa. |
-| `error`            | string | Descripción del error si la firma no es válida. |
+| `structural_valid` | bool   | El `ByteRange` de la firma es coherente con el archivo. |
+| `crypto_valid`     | bool   | El contenido firmado **no fue modificado**, la firma criptográfica es válida, cubre el archivo o la revisión completa y el certificado no estaba revocado al firmar. |
+| `trust_chain_verified` | bool | Hay cadena hasta una raíz de confianza. **No** forma parte de `valid`. |
+| `error`            | string | Problemas encontrados si la firma no es válida (p. ej. "el documento fue modificado después de firmarse"). |
+
+`valid` de cada firma = `structural_valid` y `crypto_valid`. El `valid` general es falso si alguna firma no es válida; un PDF sin firmas responde `valid: true` con `count: 0`.
 
 ---
 
@@ -612,22 +667,43 @@ La carpeta TEMP se limpia automáticamente todos los días a la hora configurada
 
 ## Configuración
 
-Archivo de configuración JSON en:
-- **Windows:** `C:\Tramitedoc\config.json`
+Archivo `config.json` (por usuario; si no existe se crea con los valores por defecto):
+- **Windows:** `%LOCALAPPDATA%\Tramitedoc\config.json`
 - **macOS:** `~/Library/Application Support/tramitedoc/config.json`
 - **Linux:** `~/.config/tramitedoc/config.json`
 
 ```json
 {
   "websocket_port": 8765,
-  "documents_path": "/Users/user/Documents/TDOCUMENTOS",
+  "documents_path": "C:\\Users\\jperez\\Documents\\TDOCUMENTOS",
   "temp_cleanup_hour": "02:00",
   "auto_create_year_folders": true,
-  "log_level": "info"
+  "log_level": "info",
+  "tsl_url": "http://iofe.indecopi.gob.pe/TSL/tsl-pe.xml",
+  "logo_url": "",
+  "tsa_url": "",
+  "grpc_port": 8766,
+  "allowed_origins": [],
+  "contact_email": "otic@regionayacucho.gob.pe",
+  "trust_anchors": [],
+  "ltv": true,
+  "validation_online": true
 }
 ```
 
-Assets de firma (logos) en:
+| Campo | Descripción |
+|-------|-------------|
+| `grpc_port` | gRPC local en `127.0.0.1`. `0` lo desactiva. |
+| `allowed_origins` | Orígenes del navegador aceptados por el WebSocket (p. ej. `"https://sgd.regionayacucho.gob.pe"`). Vacío = cualquiera. |
+| `tsa_url` | TSA RFC 3161 por defecto (vacío = PAdES-B-B). |
+| `trust_anchors` | Certificados raíz adicionales a la TSL (rutas PEM o DER). |
+| `ltv` | Con TSA, incrustar cadenas y revocación (PAdES-B-LT). |
+| `validation_online` | Al validar, consultar AIA, OCSP y CRL en línea. En `false` solo se usa lo que trae el PDF. |
+
+Logs: `%LOCALAPPDATA%\Tramitedoc\logs\agent.log` (Windows), `~/Library/Logs/tramitedoc/agent.log`
+(macOS), `~/.config/tramitedoc/logs/agent.log` (Linux).
+
+Assets de firma (logos):
 - **Windows:** `C:\Tramitedoc\assets\`
 - **macOS:** `~/Library/Application Support/tramitedoc/assets/`
 - **Linux:** `~/.config/tramitedoc/assets/`

@@ -1,7 +1,7 @@
 opencollection: 1.0.0
 
 info:
-  name: tramitedoc-py
+  name: tramitedoc-agent
 bundled: false
 extensions:
   bruno:

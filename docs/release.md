@@ -1,19 +1,19 @@
-# Publicación y salida a producción de la versión Rust
+# Publicación y salida a producción
 
-La versión Rust es la **2.x**; la Python, la **1.x**. Conviven en el mismo
-bucket de R2 con los mismos nombres de archivo, así que `scripts/install.sh` y
-`tramitedoc-gui/scripts/fetch-agent.ps1` funcionan con las dos sin cambios.
+Este repositorio publica la **2.x**. Las **1.x** se publican desde
+`tramitedoc-agent-py`, en el mismo bucket de R2 y con los mismos nombres de
+archivo, así que `scripts/install.sh` y `tramitedoc-gui/scripts/fetch-agent.ps1`
+funcionan con las dos.
 
 | Workflow | Cuándo | Qué hace |
 | --- | --- | --- |
-| `release.yml` | tag `v1.*` | Versión Python (sin cambios). |
 | `release-rust.yml` | tag `v2.*` (o mayor) | Agente para Windows, macOS (arm64 y x86_64) y Linux (amd64 y arm64), instalador de Windows e imagen `ghcr.io/<owner>/tramitedoc-api`. En PRs que tocan el empaquetado solo compila. |
 | `promote.yml` | manual | Apunta `latest.json` o `beta.json` a una versión ya publicada (promoción o rollback). |
 
 ## Canales
 
-- **`beta.json`**: lo actualiza cualquier tag de la versión Rust. Un tag con
-  sufijo de pre-release (`v2.0.0-beta.1`) **solo** toca `beta.json`.
+- **`beta.json`**: lo actualiza cualquier tag. Un tag con sufijo de
+  pre-release (`v2.0.0-beta.1`) **solo** toca `beta.json`.
 - **`latest.json`**: lo que instalan todos. Lo actualiza un tag estable
   (`v2.0.0`), o `promote.yml`.
 
@@ -30,18 +30,17 @@ Instalar la beta:
 
 1. Cambiar `version` en `[workspace.package]` de `Cargo.toml` (el tag tiene
    que coincidir: el workflow falla si no).
-2. `git tag v2.0.0-beta.1 && git push origin v2.0.0-beta.1`.
-3. Revisar el release de GitHub (marcado como pre-release) y `beta.json`.
+2. `make tag` (crea y publica `v<versión>`).
+3. Revisar el release de GitHub (marcado como pre-release si corresponde) y el canal.
 
 ## Promover y volver atrás
 
 `Actions → Promover versión → Run workflow`:
 
 - **Promover la beta a todos**: `version=2.0.0-beta.3`, `channel=latest`.
-- **Rollback a Python**: `version=1.1.8`, `channel=latest`. Los equipos que ya
-  tienen la 2.x siguen con ella hasta reinstalar: el instalador Python se
-  instala encima de la Rust (mismo `AppId`) y vuelve a crear la regla de
-  firewall y la exclusión de Defender.
+- **Volver a la 1.x**: `version=1.1.8`, `channel=latest`. Los equipos que ya
+  tienen la 2.x siguen con ella hasta reinstalar: el instalador de la 1.x se
+  instala encima (mismo `AppId`).
 
 El workflow comprueba que todos los archivos de esa versión existan antes de
 tocar el canal.
@@ -54,29 +53,28 @@ obligatorios: el workflow falla sin ellos.
 
 | Plataforma | Secretos | Qué se firma |
 | --- | --- | --- |
-| Windows (eSigner de SSL.com, el mismo certificado EV de `scripts/sign-windows-installer.ps1`) | `ES_USERNAME`, `ES_PASSWORD`, `ES_CREDENTIAL_ID`, `ES_TOTP_SECRET` | `tramitedoc-agent.exe` (antes de empaquetarlo) y el instalador. Se verifica con `Get-AuthenticodeSignature`. |
+| Windows (eSigner de SSL.com, el certificado EV de `scripts/sign-windows-installer.ps1`) | `ES_USERNAME`, `ES_PASSWORD`, `ES_CREDENTIAL_ID`, `ES_TOTP_SECRET` | `tramitedoc-agent.exe` (antes de empaquetarlo) y el instalador. Se verifica con `Get-AuthenticodeSignature`. |
 | macOS (Developer ID) | `APPLE_CERT_P12` (base64), `APPLE_CERT_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | Binario con hardened runtime, notarizado con `notarytool`. Un ejecutable suelto no se puede engrapar: Gatekeeper consulta el ticket en línea la primera vez. |
 
-R2 usa los mismos secretos y variables del entorno `cloudflare` que la versión
-Python (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`,
-`R2_ENDPOINT_URL`, `R2_PUBLIC_URL`).
+R2 usa los secretos y variables del entorno `cloudflare` (`R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_ENDPOINT_URL`, `R2_PUBLIC_URL`).
 
 ## Qué cambia al instalar la 2.x encima de la 1.x
 
 - Mismas rutas (`C:\Tramitedoc`, `%LOCALAPPDATA%\Tramitedoc\config.json`, logs),
   misma tarea programada y el mismo mutex de instancia única. El `config.json`
   existente se respeta.
-- El WebSocket escucha **solo en `127.0.0.1`** (antes, en todas las
+- El WebSocket escucha **solo en `127.0.0.1`** (la 1.x escuchaba en todas las
   interfaces). El instalador quita la regla de firewall que ya no hace falta.
-- Ya no se excluye `C:\Tramitedoc` del antivirus (era por el empaquetado de
-  PyInstaller). Se mantiene el permiso de "Acceso controlado a carpetas" para
-  el agente, ONLYOFFICE y Word.
-- `allowed_origins` vacío = cualquier origen, como la versión Python. Para
+- Ya no se excluye `C:\Tramitedoc` del antivirus (la 1.x lo hacía por su
+  empaquetado de un solo archivo). Se mantiene el permiso de "Acceso controlado
+  a carpetas" para el agente, ONLYOFFICE y Word.
+- `allowed_origins` vacío = cualquier origen, como en la 1.x. Para
   restringirlo, agregar los orígenes del SGD al `config.json`.
 
 ## Beta: qué probar antes de promover
 
-En equipos reales del grupo piloto, con la versión Python como referencia:
+En equipos reales del grupo piloto, con la 1.x como referencia:
 
 - [ ] **Instalar encima de la 1.x** y comprobar que arranca sola al iniciar
       sesión, al desbloquear y con cambio rápido de usuario (dos usuarios).

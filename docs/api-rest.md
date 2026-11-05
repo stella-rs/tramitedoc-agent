@@ -1,53 +1,56 @@
 # Tramitedoc Signing API — REST
 
-Versión: `1.0.1`
-
-Servicio HTTP para firma digital de PDFs con certificados `.pfx`.  
-No requiere instalación en el dispositivo del usuario final.
+Servidor de firma `tramitedoc-api` (versión `2.x`): firma de PDFs con certificados `.pfx`, sin
+instalar nada en el equipo del usuario final. Misma API REST y misma base de datos que las
+versiones 1.x (las keys existentes siguen valiendo), y además **gRPC** (`proto/tramitedoc/v1`)
+en el mismo puerto. Diferencias con la 1.x: `contracts/rest/README.md`.
 
 Base URL de producción: `https://api.firma.regionayacucho.gob.pe`
 
 ---
 
-## Levantar servicios (desarrollo)
+## Levantar el servidor
+
+Desarrollo (base + servidor):
 
 ```bash
-docker compose up -d
+cp .env.example .env
+docker compose up -d --build
 ```
 
-| Servicio         | Puerto | Descripción  |
-|-----------------|--------|--------------|
-| `tramitedoc-api` | 8000   | API REST     |
-| `tramitedoc-db`  | 5434   | PostgreSQL   |
+| Servicio         | Puerto | Descripción                     |
+|------------------|--------|---------------------------------|
+| `tramitedoc-api` | 8000   | REST + gRPC (HTTP/1.1 y HTTP/2) |
+| `tramitedoc-db`  | 5434   | PostgreSQL                      |
 
-Variables de entorno requeridas:
+Sin Docker: `make db` y `cargo run -p tramitedoc-api -- serve` (lee `.env`).
 
-```env
-DATABASE_URL=postgresql://tramitedoc:password@host:5432/tramitedoc
-ZITADEL_ISSUER=https://auth.ejemplo.gob.pe
-ZITADEL_CLIENT_ID=<client_id>
-ZITADEL_PROJECT_ID=<project_id>
-TRAMITEDOC_API_PORT=8000
-TRAMITEDOC_LOG_LEVEL=info
-```
-
-### Versión Rust (`tramitedoc-api`)
-
-Misma API, mismas variables y la misma base de datos (las keys existentes siguen valiendo).
-Además expone **gRPC** (`proto/tramitedoc/v1`) en el mismo puerto; requiere HTTP/2, así que
-detrás de un proxy hay que reenviar h2c al backend.
+Producción: la imagen `ghcr.io/<owner>/tramitedoc-api:<versión>` (`docker/Dockerfile.api`). Al
+iniciar aplica el esquema pendiente (`TRAMITEDOC_AUTO_MIGRATE=false` para desactivarlo). gRPC
+necesita HTTP/2: detrás de un proxy, este tiene que hablar HTTP/2 (h2c) con el backend.
 
 ```bash
-docker build -f docker/Dockerfile.api -t tramitedoc-api .
-docker run --env-file .env -p 8000:8000 tramitedoc-api          # migra y sirve
-docker run --env-file .env tramitedoc-api create-key --name "SGD Backend" [--check-domains]
+docker run --env-file .env -p 8000:8000 ghcr.io/<owner>/tramitedoc-api:2.0.0
 ```
 
-Variables adicionales (opcionales): `TRAMITEDOC_API_HOST` (`0.0.0.0`), `TRAMITEDOC_ASSETS_PATH`,
-`TRUST_ANCHORS` (PEM/DER separados por comas), `LTV` (`true`), `VALIDATION_ONLINE` (`true`) y
-`TRAMITEDOC_AUTO_MIGRATE` (`true`). **`ZITADEL_PROJECT_ID` es obligatoria para administrar**: sin
-ella, los endpoints `/api/admin/*` responden 500 (en Python, cualquier usuario de la organización
-era administrador). Diferencias con la versión Python: `contracts/rest/README.md`.
+### Variables de entorno
+
+| Variable | Default | Descripción |
+|----------|---------|-------------|
+| `DATABASE_URL` | — | **Obligatoria.** PostgreSQL. |
+| `ZITADEL_ISSUER` | — | Emisor OIDC de los JWT de administración. |
+| `ZITADEL_PROJECT_ID` | — | **Obligatoria para administrar**: sin ella, `/api/admin/*` responde 500. |
+| `ZITADEL_CLIENT_ID` | — | Si se define, se exige como `aud` del JWT. |
+| `TRAMITEDOC_API_HOST` / `TRAMITEDOC_API_PORT` | `0.0.0.0` / `8000` | Dirección de escucha. |
+| `TRAMITEDOC_LOG_LEVEL` o `LOG_LEVEL` | `info` | Nivel de log. |
+| `TSL_URL` | TSL de INDECOPI | Raíces de confianza para validar. |
+| `LOGO_URL` | — | Logo por defecto si la petición no trae `logo_url`. |
+| `TSA_URL` | — | TSA RFC 3161: firmas PAdES-B-T (B-LT con `LTV`). |
+| `LTV` | `true` | Con TSA, incrustar cadenas y revocación. |
+| `VALIDATION_ONLINE` | `true` | Al validar, consultar AIA, OCSP y CRL. |
+| `TRUST_ANCHORS` | — | Raíces adicionales (rutas PEM/DER separadas por comas). |
+| `TRAMITEDOC_ASSETS_PATH` | `~/.config/tramitedoc/assets` | `logo.png` y `logo-vb.png` por defecto. |
+| `TRAMITEDOC_AUTO_MIGRATE` | `true` | Aplicar el esquema al iniciar. |
 
 ---
 
@@ -65,12 +68,14 @@ La API usa dos esquemas de autenticación según el tipo de endpoint:
 Las keys se crean desde la CLI o desde los endpoints de admin.
 
 ```bash
-# Crear key desde CLI
-DATABASE_URL=postgresql://... tramitedoc-agent create-key --name "SGD Backend"
+# Crear key (opcional: --check-domains y --expires-at 2027-01-01T00:00:00Z)
+DATABASE_URL=postgresql://... tramitedoc-api create-key --name "SGD Backend"
 
-# Listar keys desde CLI
-DATABASE_URL=postgresql://... tramitedoc-agent list-keys
+# Listar keys
+DATABASE_URL=postgresql://... tramitedoc-api list-keys
 ```
+
+`tramitedoc-api migrate` aplica el esquema sin levantar el servidor.
 
 Las keys tienen el prefijo `tda_` y se muestran **una sola vez** al crearlas.
 
@@ -478,7 +483,7 @@ Cada firma queda registrada automáticamente en la tabla `sign_audit`:
 
 ## Diferencia con el agente WebSocket
 
-| Característica      | Agente WebSocket (`tramitedoc-agent serve`) | API REST (`tramitedoc-agent api`) |
+| Característica      | Agente de escritorio (`tramitedoc-agent`)   | Servidor (`tramitedoc-api`)       |
 |--------------------|---------------------------------------------|-----------------------------------|
 | Protocolo          | `ws://localhost:8765`                       | `https://api.firma...`            |
 | Requiere instalar  | Sí (en cada PC del usuario)                 | No                                |
@@ -486,6 +491,7 @@ Cada firma queda registrada automáticamente en la tabla `sign_audit`:
 | Firma con PFX      | Sí                                          | Sí                                |
 | Logo por URL       | Sí                                          | Sí                                |
 | Respuesta firmado  | Base64 en JSON                              | PDF binario con headers           |
-| Autenticación      | Sin auth (localhost only)                   | Bearer token (API key)            |
+| Autenticación      | Solo loopback; lista de orígenes opcional   | Bearer token (API key)            |
+| gRPC               | Local (`127.0.0.1:8766`, token de sesión)   | Mismo puerto que REST             |
 | Auditoría en BD    | No                                          | Sí (PostgreSQL)                   |
 | Deploy en nube     | No                                          | Sí                                |
