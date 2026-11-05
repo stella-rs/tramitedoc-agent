@@ -3,7 +3,7 @@
   "description": "3 páginas, solo la última",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/a4-3p.pdf",
+    "url": "<HTTP>/a4-3p.pdf",
     "filename": "3p-last.pdf",
     "pfx_url": "<HTTP>/fir.pfx",
     "pfx_password": "prueba123",

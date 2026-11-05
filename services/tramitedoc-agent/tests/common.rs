@@ -156,7 +156,7 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
     }
 }
 
-/// Minimal HTTP server with the capture's content: `/source/*` (PDFs), `/fir.pfx`, `/fau.pfx` and `/assets/logo.png`.
+/// Minimal HTTP server with the capture's content: `/*.pdf` (test PDFs), `/fir.pfx`, `/fau.pfx` and `/assets/logo.png`.
 pub async fn serve_testdata() -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());

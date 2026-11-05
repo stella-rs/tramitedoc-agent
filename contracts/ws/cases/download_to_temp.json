@@ -3,7 +3,7 @@
   "description": "Descargar a TEMP",
   "request": {
     "action": "download_to_temp",
-    "url": "<HTTP>/source/a4-1p.pdf",
+    "url": "<HTTP>/a4-1p.pdf",
     "filename": "descarga.pdf"
   },
   "response": {

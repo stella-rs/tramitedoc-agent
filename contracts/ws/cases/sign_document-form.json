@@ -3,7 +3,7 @@
   "description": "PDF con AcroForm existente",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/a4-form.pdf",
+    "url": "<HTTP>/a4-form.pdf",
     "filename": "form.pdf",
     "pfx_url": "<HTTP>/fir.pfx",
     "pfx_password": "prueba123",

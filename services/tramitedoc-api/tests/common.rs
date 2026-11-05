@@ -62,7 +62,7 @@ impl MachineInfoProvider for CaptureMachine {
     }
 }
 
-/// Served directory: `source/*.pdf`, `fir.pfx` and `signed/` (saved outputs).
+/// Served directory: the test PDFs (`*.pdf`), `fir.pfx` and `signed/` (saved outputs).
 pub struct Www {
     pub dir: tempfile::TempDir,
     pub base: String,
@@ -77,13 +77,12 @@ impl Www {
 pub async fn serve_www() -> Www {
     let dir = tempfile::tempdir().unwrap();
     let root = repo_root();
-    std::fs::create_dir_all(dir.path().join("source")).unwrap();
     std::fs::create_dir_all(dir.path().join("signed")).unwrap();
-    for e in std::fs::read_dir(root.join("testdata/pdf/source"))
+    for e in std::fs::read_dir(root.join("testdata/pdf"))
         .unwrap()
         .flatten()
     {
-        std::fs::copy(e.path(), dir.path().join("source").join(e.file_name())).unwrap();
+        std::fs::copy(e.path(), dir.path().join(e.file_name())).unwrap();
     }
     std::fs::copy(
         root.join("testdata/test/pki/fir.p12"),

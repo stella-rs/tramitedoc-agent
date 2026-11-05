@@ -3,7 +3,7 @@
   "description": "Página con /Rotate 90",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/a4-rotated.pdf",
+    "url": "<HTTP>/a4-rotated.pdf",
     "filename": "rotated.pdf",
     "pfx_url": "<HTTP>/fir.pfx",
     "pfx_password": "prueba123",

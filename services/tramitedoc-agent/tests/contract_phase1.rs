@@ -32,15 +32,15 @@ const PHASE1: &[&str] = &[
     "convert_to_pdf-no-fallback",
 ];
 
-/// Request ready to send: substitutes `<HTTP>` and `<base64:N>`.
+/// Request ready to send: substitutes `<HTTP>` and `<base64:N>` (N = size of testdata/pdf/a4-1p.pdf).
 fn materialize(case: &Case, http: &str) -> String {
-    let a4 = std::fs::read(common::repo_root().join("testdata/pdf/source/a4-1p.pdf")).unwrap();
+    let a4 = std::fs::read(common::repo_root().join("testdata/pdf/a4-1p.pdf")).unwrap();
     match &case.request {
         Value::String(raw) => raw.clone(),
         req => {
             let text = serde_json::to_string(req).unwrap().replace("<HTTP>", http);
             text.replace(
-                "<base64:758>",
+                &format!("<base64:{}>", a4.len()),
                 &base64::engine::general_purpose::STANDARD.encode(&a4),
             )
         }
@@ -48,7 +48,7 @@ fn materialize(case: &Case, http: &str) -> String {
 }
 
 fn setup(name: &str, docs: &std::path::Path) {
-    let a4 = std::fs::read(common::repo_root().join("testdata/pdf/source/a4-1p.pdf")).unwrap();
+    let a4 = std::fs::read(common::repo_root().join("testdata/pdf/a4-1p.pdf")).unwrap();
     match name {
         "convert_to_pdf-fallback" => {
             std::fs::write(docs.join("2020/informe.docx"), b"PK\x03\x04 docx de prueba").unwrap();

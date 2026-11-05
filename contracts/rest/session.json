@@ -32,7 +32,7 @@
         "method": "POST",
         "path": "/api/sign",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "a.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -59,7 +59,7 @@
         "path": "/api/sign",
         "auth": "raw:Basic dXNlcjpwYXNz",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "a.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -86,7 +86,7 @@
         "path": "/api/sign",
         "auth": "raw:Bearer tda_nope",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "a.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -407,7 +407,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "oficio.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -438,7 +438,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-3p.pdf",
+          "url": "<HTTP>/a4-3p.pdf",
           "filename": "informe.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -469,7 +469,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-3p.pdf",
+          "url": "<HTTP>/a4-3p.pdf",
           "filename": "lista.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -504,7 +504,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "resolución nº 5.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -533,7 +533,7 @@
         "path": "/api/sign-membrete",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "membrete.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -564,7 +564,7 @@
         "path": "/api/sign-membrete",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "membrete.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -590,7 +590,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf"
+          "url": "<HTTP>/a4-1p.pdf"
         }
       },
       "response": {
@@ -608,7 +608,7 @@
               ],
               "msg": "Field required",
               "input": {
-                "url": "<HTTP>/source/a4-1p.pdf"
+                "url": "<HTTP>/a4-1p.pdf"
               }
             }
           ]
@@ -622,7 +622,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "x.pdf"
         }
       },
@@ -643,7 +643,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/no-existe.pdf",
+          "url": "<HTTP>/no-existe.pdf",
           "filename": "x.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -829,7 +829,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "x.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "incorrecta",
@@ -899,7 +899,7 @@
         "path": "/api/signatures",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf"
+          "url": "<HTTP>/a4-1p.pdf"
         }
       },
       "response": {
@@ -919,7 +919,7 @@
         "method": "POST",
         "path": "/api/signatures",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf"
+          "url": "<HTTP>/a4-1p.pdf"
         }
       },
       "response": {
@@ -981,7 +981,7 @@
         "path": "/api/validate",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf"
+          "url": "<HTTP>/a4-1p.pdf"
         }
       },
       "response": {
@@ -1180,7 +1180,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "permitido.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -1256,7 +1256,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "x.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -1282,7 +1282,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "x.pdf",
           "pfx_url": "file:///etc/passwd",
           "pfx_password": "prueba123",
@@ -1470,7 +1470,7 @@
         "path": "/api/sign",
         "auth": "key:old",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "x.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",
@@ -1528,7 +1528,7 @@
         "path": "/api/sign",
         "auth": "key:sgd",
         "body": {
-          "url": "<HTTP>/source/a4-1p.pdf",
+          "url": "<HTTP>/a4-1p.pdf",
           "filename": "x.pdf",
           "pfx_url": "<HTTP>/fir.pfx",
           "pfx_password": "prueba123",

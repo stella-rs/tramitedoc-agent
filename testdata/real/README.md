@@ -25,5 +25,5 @@ esperado; con un certificado real cambia solo el tamaño del sello, que se ajust
 
 Los casos son los mismos de `testdata/test/golden/manifest.json`: firma (página por defecto, primera,
 última, todas, lista, posición, carta, rotada, formulario, UTF-8, FAU, segunda firma), visto bueno
-(simple, apilado y con orden), numerador y membrete, sobre los PDF de `testdata/pdf/source/`.
+(simple, apilado y con orden), numerador y membrete, sobre los PDF de `testdata/pdf/`.
 La prueba no corre en `cargo test` ni en la CI (`#[ignore]`).

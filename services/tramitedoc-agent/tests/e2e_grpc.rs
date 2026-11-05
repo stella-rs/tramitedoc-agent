@@ -201,7 +201,7 @@ async fn signing_service_signs_and_lists() {
 
     let (addr, agent) = start().await;
     let http = common::serve_testdata().await;
-    let pdf = std::fs::read(common::repo_root().join("testdata/pdf/source/a4-3p.pdf")).unwrap();
+    let pdf = std::fs::read(common::repo_root().join("testdata/pdf/a4-3p.pdf")).unwrap();
     let mut signing = SigningServiceClient::connect(addr.clone()).await.unwrap();
     let resp = signing
         .sign_document(authed(SignDocumentRequest {

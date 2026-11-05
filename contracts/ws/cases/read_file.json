@@ -10,7 +10,7 @@
     "status": "success",
     "action": "read_file",
     "filename": "b64.pdf",
-    "data": "<base64:758>",
-    "size": 758
+    "data": "<base64:79605>",
+    "size": 79605
   }
 }

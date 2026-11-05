@@ -3,7 +3,7 @@
   "description": "Validar PDF sin firmas",
   "request": {
     "action": "validate_document",
-    "url": "<HTTP>/source/a4-1p.pdf"
+    "url": "<HTTP>/a4-1p.pdf"
   },
   "response": {
     "status": "success",

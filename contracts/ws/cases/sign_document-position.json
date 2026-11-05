@@ -3,7 +3,7 @@
   "description": "Posición explícita stamp_x/stamp_y",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/a4-1p.pdf",
+    "url": "<HTTP>/a4-1p.pdf",
     "filename": "pos.pdf",
     "pfx_url": "<HTTP>/fir.pfx",
     "pfx_password": "prueba123",

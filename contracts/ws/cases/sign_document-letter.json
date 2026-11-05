@@ -3,7 +3,7 @@
   "description": "Tamaño carta",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/letter-1p.pdf",
+    "url": "<HTTP>/letter-1p.pdf",
     "filename": "letter.pdf",
     "pfx_url": "<HTTP>/fir.pfx",
     "pfx_password": "prueba123",

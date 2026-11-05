@@ -3,7 +3,7 @@
   "description": "A4 1 página, page_mode por defecto (all)",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/a4-1p.pdf",
+    "url": "<HTTP>/a4-1p.pdf",
     "filename": "a4-default.pdf",
     "pfx_url": "<HTTP>/fir.pfx",
     "pfx_password": "prueba123",

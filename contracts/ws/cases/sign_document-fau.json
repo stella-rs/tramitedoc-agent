@@ -3,7 +3,7 @@
   "description": "Certificado FAU (DNI en serialNumber)",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/a4-1p.pdf",
+    "url": "<HTTP>/a4-1p.pdf",
     "filename": "fau.pdf",
     "pfx_url": "<HTTP>/fau.pfx",
     "pfx_password": "prueba123",

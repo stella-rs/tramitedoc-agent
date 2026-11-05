@@ -22,7 +22,7 @@ fn with<T>(token: &str, msg: T) -> Request<T> {
 }
 
 fn pdf(name: &str) -> Vec<u8> {
-    std::fs::read(common::repo_root().join("testdata/pdf/source").join(name)).unwrap()
+    std::fs::read(common::repo_root().join("testdata/pdf").join(name)).unwrap()
 }
 
 fn sign_request(document: document_source::Source, pfx: Vec<u8>) -> SignDocumentRequest {
@@ -134,7 +134,7 @@ async fn grpc_on_the_api_port() {
         .sign_document(with(
             &key,
             sign_request(
-                document_source::Source::Url(format!("{}/source/a4-3p.pdf", www.base)),
+                document_source::Source::Url(format!("{}/a4-3p.pdf", www.base)),
                 pfx.clone(),
             ),
         ))

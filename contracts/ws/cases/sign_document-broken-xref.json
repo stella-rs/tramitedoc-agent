@@ -3,7 +3,7 @@
   "description": "PDF con xref rota",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/broken-xref.pdf",
+    "url": "<HTTP>/broken-xref.pdf",
     "filename": "broken.pdf",
     "pfx_url": "<HTTP>/fir.pfx",
     "pfx_password": "prueba123",

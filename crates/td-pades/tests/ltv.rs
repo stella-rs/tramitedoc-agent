@@ -73,7 +73,7 @@ async fn signed_with(p12: &str) -> Vec<u8> {
         },
     };
     sign_pdf(
-        &std::fs::read(testdata().join("pdf/source/a4-1p.pdf")).unwrap(),
+        &std::fs::read(testdata().join("pdf/a4-1p.pdf")).unwrap(),
         &spec,
         &signer,
         None,

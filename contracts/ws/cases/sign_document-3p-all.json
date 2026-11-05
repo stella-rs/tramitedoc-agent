@@ -3,7 +3,7 @@
   "description": "3 páginas, todas (una firma por página)",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/a4-3p.pdf",
+    "url": "<HTTP>/a4-3p.pdf",
     "filename": "3p-all.pdf",
     "pfx_url": "<HTTP>/fir.pfx",
     "pfx_password": "prueba123",

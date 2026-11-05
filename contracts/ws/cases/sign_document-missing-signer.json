@@ -3,7 +3,7 @@
   "description": "Sin certificate_id ni pfx_url",
   "request": {
     "action": "sign_document",
-    "url": "<HTTP>/source/a4-1p.pdf",
+    "url": "<HTTP>/a4-1p.pdf",
     "filename": "x.pdf"
   },
   "response": {

@@ -3,7 +3,7 @@
   "description": "Descargar y abrir (year explícito)",
   "request": {
     "action": "download_and_open",
-    "url": "<HTTP>/source/a4-1p.pdf",
+    "url": "<HTTP>/a4-1p.pdf",
     "filename": "abrir.pdf",
     "year": "2020"
   },
