@@ -1,5 +1,4 @@
-//! Construcción de `CertificateInfo` / `CertificateDetails` con las reglas de
-//! cada almacén de la versión 1.x.
+//! Builds `CertificateInfo` / `CertificateDetails` with each 1.x store's rules.
 
 use td_domain::model::{CertificateDer, CertificateDetails, CertificateInfo};
 
@@ -31,14 +30,13 @@ fn dni_or_serial_id(dni: &str, cert: &ParsedCert) -> String {
     }
 }
 
-/// DNIe (`unix.py`): DNI solo desde el CN; id `<dni>-<serial hex>`.
+/// DNIe (`unix.py`): DNI only from the CN; id `<dni>-<serial hex>`.
 pub fn dnie(cert: &ParsedCert, source: &str, now: i64) -> CertificateInfo {
     let dni = dni::from_cn(&cert.common_name());
     base(cert, dni_or_serial_id(&dni, cert), dni, source, now)
 }
 
-/// Almacén MY de Windows (`windows.py`): DNI desde serialNumber, luego CN,
-/// luego los bytes crudos; id `<dni>-<serial hex>`.
+/// Windows MY store (`windows.py`): DNI from serialNumber, then CN, then raw bytes; id `<dni>-<serial hex>`.
 pub fn windows(cert: &ParsedCert, now: i64) -> CertificateInfo {
     let mut dni = cert
         .subject_attr(OID_SERIAL_NUMBER)
@@ -61,8 +59,7 @@ pub fn windows(cert: &ParsedCert, now: i64) -> CertificateInfo {
 
 pub const KEYCHAIN_PREFIX: &str = "keychain-";
 
-/// Keychain de macOS (`macos.py`): DNI desde serialNumber, luego CN; id
-/// `keychain-<sha1 del DER>`.
+/// macOS Keychain (`macos.py`): DNI from serialNumber, then CN; id `keychain-<sha1 of DER>`.
 pub fn keychain(cert: &ParsedCert, now: i64) -> CertificateInfo {
     let mut dni = cert
         .subject_attr(OID_SERIAL_NUMBER)
@@ -80,8 +77,7 @@ pub fn keychain(cert: &ParsedCert, now: i64) -> CertificateInfo {
     )
 }
 
-/// Filtro por CAN de la versión 1.x: solo descarta si el certificado tiene
-/// DNI y no coincide.
+/// 1.x CAN filter: only drops the certificate if it has a DNI that doesn't match.
 pub fn matches_can(info: &CertificateInfo, can: &str) -> bool {
     can.is_empty() || info.dni.is_empty() || info.dni.eq_ignore_ascii_case(can)
 }

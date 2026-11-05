@@ -1,8 +1,4 @@
-//! Utilidades X.509 puras (sin red, disco ni APIs del SO).
-//!
-//! Reproducen el comportamiento de la versión 1.x (`cryptography` +
-//! `signature/derutil.py`, `certificates/*.py`, `tsl.py`), porque el SGD
-//! muestra y compara esos valores tal cual.
+//! Pure X.509 utilities (no network/disk/OS) reproducing 1.x (`cryptography`, `derutil.py`, `tsl.py`) values verbatim for the SGD.
 
 pub mod cert;
 pub mod der;

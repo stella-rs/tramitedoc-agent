@@ -1,5 +1,4 @@
-//! Escritura de una revisión incremental: objetos nuevos o modificados, tabla
-//! xref clásica con `/Prev` y trailer.
+//! Writes an incremental revision: new or modified objects, classic xref table with `/Prev`, and trailer.
 
 use std::collections::BTreeMap;
 
@@ -41,11 +40,11 @@ impl Revision {
 
 pub struct Written {
     pub bytes: Vec<u8>,
-    /// Offset del cuerpo de cada objeto (después de `N G obj\n`).
+    /// Body offset of each object (after `N G obj\n`).
     pub body_offsets: BTreeMap<ObjectId, usize>,
 }
 
-/// Agrega `rev` al final de `pdf`. `id_seed` deriva el segundo `/ID`.
+/// Appends `rev` to `pdf`; `id_seed` derives the second `/ID`.
 pub fn write(pdf: &PdfDocument, rev: &Revision, id_seed: &[u8]) -> Written {
     let mut out = pdf.bytes.clone();
     if !out.ends_with(b"\n") {

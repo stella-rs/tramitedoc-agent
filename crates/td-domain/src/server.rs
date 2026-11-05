@@ -1,13 +1,9 @@
-//! Modo servidor (`tramitedoc-api`): API keys, dominios permitidos, auditoría
-//! y administradores.
-//!
-//! Las fechas son microsegundos desde la época (UTC), la precisión de
-//! `timestamptz` en PostgreSQL. Los ids de las keys son UUID en texto.
+//! Server mode (`tramitedoc-api`): API keys, domains, audit, admins; dates are epoch µs (timestamptz), ids text UUIDs.
 
 use crate::Result;
 use crate::ports::BoxFuture;
 
-/// Microsegundos desde la época (UTC).
+/// Microseconds since the epoch (UTC).
 pub type Micros = i64;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,16 +11,16 @@ pub struct ApiKey {
     pub id: String,
     pub name: String,
     pub is_active: bool,
-    /// Solo se aceptan PFX de los dominios permitidos de la key.
+    /// Only PFX files from the key's allowed domains are accepted.
     pub check_domains: bool,
     pub created_at: Micros,
     pub last_used_at: Option<Micros>,
-    /// `None` = sin expiración.
+    /// `None` means no expiration.
     pub expires_at: Option<Micros>,
 }
 
 impl ApiKey {
-    /// Activa y sin vencer en `now`.
+    /// Active and not expired at `now`.
     pub fn usable(&self, now: Micros) -> bool {
         self.is_active && self.expires_at.is_none_or(|e| e >= now)
     }
@@ -33,18 +29,18 @@ impl ApiKey {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewApiKey {
     pub name: String,
-    /// SHA-256 en hexadecimal de la key en claro (nunca se guarda en claro).
+    /// Hex SHA-256 of the plaintext key (the plaintext is never stored).
     pub key_hash: String,
     pub check_domains: bool,
     pub expires_at: Option<Micros>,
 }
 
-/// Cambios parciales: `None` = no tocar el campo.
+/// Partial changes: `None` leaves the field untouched.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ApiKeyUpdate {
     pub name: Option<String>,
     pub check_domains: Option<bool>,
-    /// `Some(None)` quita la expiración.
+    /// `Some(None)` removes the expiration.
     pub expires_at: Option<Option<Micros>>,
 }
 
@@ -75,14 +71,14 @@ impl AuditAction {
     }
 }
 
-/// Registro de una firma (exitosa o no).
+/// Record of a signature (successful or not).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewAuditEntry {
     pub api_key_id: Option<String>,
     pub action: AuditAction,
-    /// Dominio del PFX, no la URL completa.
+    /// PFX domain, not the full URL.
     pub pfx_domain: Option<String>,
-    /// SHA-256 hex del PDF firmado.
+    /// Hex SHA-256 of the signed PDF.
     pub pdf_hash: Option<String>,
     pub pages_stamped: i32,
     pub success: bool,
@@ -93,7 +89,7 @@ pub struct NewAuditEntry {
 pub struct AuditEntry {
     pub id: i64,
     pub api_key_id: Option<String>,
-    /// Nombre actual de la key (o `None` si se borró).
+    /// Current key name (`None` if it was deleted).
     pub key_name: Option<String>,
     pub action: String,
     pub pfx_domain: Option<String>,
@@ -104,46 +100,42 @@ pub struct AuditEntry {
     pub time: Micros,
 }
 
-/// API keys y sus dominios permitidos (lo implementa `td-postgres`).
+/// API keys and their allowed domains (implemented by `td-postgres`).
 pub trait ApiKeyRepository: Send + Sync {
     fn insert(&self, key: NewApiKey) -> BoxFuture<'_, Result<ApiKey>>;
     fn find_by_hash<'a>(&'a self, key_hash: &'a str) -> BoxFuture<'a, Result<Option<ApiKey>>>;
-    /// Marca el último uso (`last_used_at = now()`).
+    /// Marks the last use (`last_used_at = now()`).
     fn touch<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<()>>;
     fn get<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<ApiKey>>>;
-    /// Más recientes primero.
+    /// Most recent first.
     fn list(&self) -> BoxFuture<'_, Result<Vec<ApiKey>>>;
     fn update<'a>(&'a self, id: &'a str, update: &'a ApiKeyUpdate) -> BoxFuture<'a, Result<()>>;
-    /// Desactiva una key activa. Falso si no existe o ya estaba revocada.
+    /// Deactivates an active key; false if it doesn't exist or was already revoked.
     fn revoke<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<bool>>;
-    /// Dominios propios de la key, por fecha de alta.
+    /// The key's own domains, by creation date.
     fn domains<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Vec<AllowedDomain>>>;
-    /// Falso si el dominio ya estaba registrado para la key.
+    /// False if the domain was already registered for the key.
     fn add_domain<'a>(&'a self, id: &'a str, domain: &'a str) -> BoxFuture<'a, Result<bool>>;
     fn remove_domain<'a>(&'a self, id: &'a str, domain: &'a str) -> BoxFuture<'a, Result<()>>;
-    /// Permitido para la key o globalmente (dominios sin key).
+    /// Allowed for the key or globally (domains without a key).
     fn is_domain_allowed<'a>(&'a self, id: &'a str, domain: &'a str)
     -> BoxFuture<'a, Result<bool>>;
 }
 
-/// Registro de firmas del servidor.
+/// Server signature log.
 pub trait AuditLog: Send + Sync {
     fn record(&self, entry: NewAuditEntry) -> BoxFuture<'_, Result<()>>;
-    /// Más recientes primero.
+    /// Most recent first.
     fn list(&self, limit: i64, offset: i64) -> BoxFuture<'_, Result<Vec<AuditEntry>>>;
 }
 
-/// Quién administra (sujeto del JWT).
+/// Who administers (JWT subject).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Admin {
     pub subject: String,
 }
 
-/// Verifica el token de un administrador (JWT de Zitadel en `td-net`).
-///
-/// Errores: [`DomainError::Unauthenticated`](crate::DomainError) si el token no
-/// es válido, [`DomainError::Forbidden`](crate::DomainError) si no tiene el rol
-/// y [`DomainError::Internal`](crate::DomainError) si falta configuración.
+/// Verifies an admin token (Zitadel JWT in `td-net`): Unauthenticated, Forbidden (no role) or Internal (no config).
 pub trait AdminAuthenticator: Send + Sync {
     fn authenticate<'a>(&'a self, token: &'a str) -> BoxFuture<'a, Result<Admin>>;
 }

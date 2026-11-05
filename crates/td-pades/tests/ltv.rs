@@ -1,5 +1,4 @@
-//! Validación en línea (AIA, OCSP, CRL) y PAdES-B-LT con una red en memoria
-//! que sirve la PKI de `testdata/pki/ltv/`.
+//! Online validation (AIA, OCSP, CRL) and PAdES-B-LT against an in-memory network serving `testdata/pki/ltv/`.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -23,7 +22,7 @@ fn root() -> ParsedCert {
     ParsedCert::from_der(&ltv_file("root.crt")).unwrap()
 }
 
-/// `http://pki.td.test/*` en memoria; registra cada acceso.
+/// In-memory `http://pki.td.test/*`; records every access.
 #[derive(Default)]
 struct MemNet {
     log: Mutex<Vec<String>>,
@@ -42,7 +41,7 @@ impl RevocationSource for MemNet {
     fn ocsp<'a>(&'a self, url: &'a str, request: &'a [u8]) -> BoxFuture<'a, Result<Vec<u8>>> {
         Box::pin(async move {
             self.log.lock().unwrap().push(format!("OCSP {url}"));
-            // El serial del revocado es 0x4002.
+            // The revoked cert's serial is 0x4002.
             let revoked = request.windows(4).any(|w| w == [0x02, 0x02, 0x40, 0x02]);
             Ok(ltv_file(if revoked {
                 "ocsp-revoked.der"
@@ -143,7 +142,7 @@ async fn ltv_embeds_dss_and_validates_offline() {
         "hoja+intermedia+raíz; OCSP de la hoja; CRL de la intermedia"
     );
 
-    // Sin red: todo sale del DSS.
+    // Offline: everything comes from the DSS.
     let offline = Context {
         anchors: vec![root()],
         network: None,
@@ -152,7 +151,7 @@ async fn ltv_embeds_dss_and_validates_offline() {
     let r = &validate::validate(&with_dss, &offline).await.unwrap()[0];
     assert!(r.valid() && r.trusted && r.has_ltv, "{:?}", r.problems);
     assert_eq!(r.revocation, Revocation::Good);
-    // Para validarlo a mano con un validador externo (debe validar sin red, solo con el DSS).
+    // For manual checking with an external validator (must validate offline, DSS only).
     std::fs::create_dir_all(concat!(env!("CARGO_TARGET_TMPDIR"), "/td-signed-ltv")).unwrap();
     std::fs::write(
         concat!(
@@ -163,7 +162,7 @@ async fn ltv_embeds_dss_and_validates_offline() {
     )
     .unwrap();
 
-    // Repetir no duplica nada.
+    // Repeating duplicates nothing.
     let (again, report2) = ltv::add_ltv(&with_dss, &online).await.unwrap();
     assert_eq!((report2.certs, report2.ocsps, report2.crls), (0, 0, 0));
     assert_eq!(again, with_dss);

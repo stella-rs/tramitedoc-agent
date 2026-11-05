@@ -1,4 +1,4 @@
-//! El validador Rust contra el corpus golden firmado por pyHanko.
+//! The Rust validator against the golden corpus signed by pyHanko.
 
 use std::path::PathBuf;
 
@@ -104,7 +104,7 @@ async fn untrusted_without_anchor() {
         r.valid() && !r.trusted,
         "válida pero sin cadena de confianza"
     );
-    // La 1.x solo incluía el certificado del firmante: sin raíz, falta el emisor.
+    // 1.x only included the signer cert: without a root, the issuer is missing.
     assert!(
         r.problems
             .iter()

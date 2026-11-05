@@ -1,4 +1,4 @@
-//! Datos del sello y sus líneas de texto (`stamper/models.py`).
+//! Stamp data and its text lines (`stamper/models.py`).
 
 use td_pades::SigningTime;
 
@@ -9,20 +9,20 @@ const MAX_CHARS_VB: usize = 26;
 
 #[derive(Debug, Clone)]
 pub struct StampData {
-    /// CN completo del firmante (p. ej. "PEREZ JUAN FIR 12345678 hard").
+    /// Signer's full CN (e.g. "PEREZ JUAN FIR 12345678 hard").
     pub nombre_completo: String,
     pub cargo: String,
     pub motivo: String,
     pub fecha: SigningTime,
     pub visto_bueno: bool,
-    /// Fracción del ancho/alto de la página (0 = posición por defecto).
+    /// Fraction of page width/height (0 = default position).
     pub stamp_x: f64,
     pub stamp_y: f64,
-    /// Slot fijo del V°B° (1 = abajo); 0 = apilar sobre el V°B° más alto.
+    /// Fixed V°B° slot (1 = bottom); 0 = stack above the highest V°B°.
     pub vb_orden: u32,
     pub lugar_y_fecha: String,
     pub nombre_doc: String,
-    /// Numerador: solo `nombre_doc` y `lugar_y_fecha`.
+    /// Counter stamp: only `nombre_doc` and `lugar_y_fecha`.
     pub membrete_solo: bool,
 }
 

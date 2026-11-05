@@ -1,4 +1,4 @@
-//! Escritor DER mínimo: lo justo para CMS y RFC 3161.
+//! Minimal DER writer: just enough for CMS and RFC 3161.
 
 pub fn tlv(tag: u8, content: &[u8]) -> Vec<u8> {
     let mut out = vec![tag];
@@ -22,7 +22,7 @@ pub fn seq(parts: &[Vec<u8>]) -> Vec<u8> {
     tlv(0x30, &parts.concat())
 }
 
-/// SET OF en DER: elementos ordenados como cadenas de octetos (X.690 §11.6).
+/// DER SET OF: elements sorted as octet strings (X.690 §11.6).
 pub fn set_of(mut parts: Vec<Vec<u8>>) -> Vec<u8> {
     parts.sort_by(|a, b| {
         let n = a.len().max(b.len());
@@ -50,7 +50,7 @@ pub fn boolean(v: bool) -> Vec<u8> {
     vec![0x01, 0x01, if v { 0xff } else { 0x00 }]
 }
 
-/// INTEGER desde un entero sin signo big-endian.
+/// INTEGER from an unsigned big-endian integer.
 pub fn uint(be: &[u8]) -> Vec<u8> {
     let trimmed: Vec<u8> = {
         let first = be
@@ -70,7 +70,7 @@ pub fn small_int(v: u64) -> Vec<u8> {
     uint(&v.to_be_bytes())
 }
 
-/// OID en notación punto.
+/// OID in dotted notation.
 pub fn oid(dotted: &str) -> Vec<u8> {
     let arcs: Vec<u64> = dotted
         .split('.')
@@ -89,7 +89,7 @@ pub fn oid(dotted: &str) -> Vec<u8> {
     tlv(0x06, &body)
 }
 
-/// Etiqueta de contexto construida `[n]` (EXPLICIT, o IMPLICIT de un tipo construido).
+/// Constructed context tag `[n]` (EXPLICIT, or IMPLICIT of a constructed type).
 pub fn ctx(n: u8, content: &[u8]) -> Vec<u8> {
     tlv(0xa0 | n, content)
 }
@@ -103,7 +103,7 @@ pub fn generalized_time_now(unix: i64) -> Vec<u8> {
     )
 }
 
-/// Fecha civil UTC desde segundos Unix (algoritmo de Howard Hinnant).
+/// UTC civil date from Unix seconds (Howard Hinnant's algorithm).
 pub fn civil(unix: i64) -> (i64, u32, u32, u32, u32, u32) {
     let days = unix.div_euclid(86_400);
     let secs = unix.rem_euclid(86_400);
@@ -127,11 +127,9 @@ pub fn civil(unix: i64) -> (i64, u32, u32, u32, u32, u32) {
     )
 }
 
-// ---------------------------------------------------------------------------
-// Lectura mínima (para respuestas de TSA y CMS ajenos)
-// ---------------------------------------------------------------------------
+// Minimal reader (for TSA responses and third-party CMS)
 
-/// Un TLV leído: (etiqueta, contenido, bytes completos).
+/// A parsed TLV: (tag, content, full bytes).
 #[derive(Debug, Clone, Copy)]
 pub struct Tlv<'a> {
     pub tag: u8,
@@ -170,7 +168,7 @@ pub fn read(data: &[u8]) -> Option<(Tlv<'_>, &[u8])> {
     ))
 }
 
-/// Todos los TLV hijos de un contenido construido.
+/// All child TLVs of a constructed content.
 pub fn children(mut content: &[u8]) -> Option<Vec<Tlv<'_>>> {
     let mut out = Vec::new();
     while !content.is_empty() {
@@ -181,7 +179,7 @@ pub fn children(mut content: &[u8]) -> Option<Vec<Tlv<'_>>> {
     Some(out)
 }
 
-/// Segundos Unix de una fecha civil UTC.
+/// Unix seconds of a UTC civil date.
 pub fn unix(y: i64, mo: i64, d: i64, h: i64, mi: i64, s: i64) -> Option<i64> {
     if !(1..=12).contains(&mo) || !(1..=31).contains(&d) {
         return None;
@@ -198,7 +196,7 @@ pub fn unix(y: i64, mo: i64, d: i64, h: i64, mi: i64, s: i64) -> Option<i64> {
     Some((era * 146_097 + doe - 719_468) * 86_400 + h * 3600 + mi * 60 + s)
 }
 
-/// `UTCTime` (0x17) o `GeneralizedTime` (0x18) → segundos Unix.
+/// `UTCTime` (0x17) or `GeneralizedTime` (0x18) → Unix seconds.
 pub fn time_value(t: &Tlv<'_>) -> Option<i64> {
     let s = std::str::from_utf8(t.content).ok()?;
     let n = |a: usize, c: usize| s.get(a..c)?.parse::<i64>().ok();

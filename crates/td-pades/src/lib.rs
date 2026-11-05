@@ -1,12 +1,8 @@
-//! Motor PAdES sin I/O: lee el PDF, agrega una revisión incremental con el
-//! campo de firma y su apariencia, y arma el CMS. La firma criptográfica y el
-//! sello de tiempo llegan por los puertos `Signer` y `Timestamper`.
-//!
-//! Referencia de comportamiento: `testdata/golden/` (firmado por pyHanko).
+//! I/O-free PAdES engine (incremental revision + CMS; crypto via `Signer`/`Timestamper`), checked against pyHanko goldens.
 
 pub mod appearance;
 pub mod cms;
-/// Codificador/lector DER (vive en `td-x509`).
+/// DER encoder/reader (lives in `td-x509`).
 pub use td_x509::der;
 pub mod document;
 pub mod ltv;

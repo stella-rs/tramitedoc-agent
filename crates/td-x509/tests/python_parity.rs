@@ -1,5 +1,4 @@
-//! td-x509 contra los valores de la versión 1.x (congelados en
-//! `testdata/pki/expected.json`).
+//! td-x509 against 1.x values (frozen in `testdata/pki/expected.json`).
 
 use std::path::PathBuf;
 
@@ -118,9 +117,9 @@ fn tsl_three_levels() {
     assert_eq!(with_root.subject_ders.len(), 1);
     assert!(td_x509::tsl::issued_by_trusted(&fir, &with_root));
     assert!(!td_x509::tsl::issued_by_trusted(&apple, &with_root));
-    // Fail-open: TSL vacía o no disponible.
+    // Fail-open: empty or unavailable TSL.
     assert!(td_x509::tsl::issued_by_trusted(&apple, &Default::default()));
-    // Nivel 3: misma organización (O=) aunque cambie el CN de la CA.
+    // Level 3: same organization (O=) even if the CA's CN changes.
     let mut by_org = td_domain::model::TrustedIssuers::default();
     by_org.organizations.insert("stella projects test".into());
     assert!(td_x509::tsl::issued_by_trusted(&fir, &by_org));

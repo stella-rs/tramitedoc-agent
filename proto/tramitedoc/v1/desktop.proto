@@ -4,16 +4,15 @@ package tramitedoc.v1;
 
 import "tramitedoc/v1/common.proto";
 
-// Operaciones locales del agente de escritorio (no existen en el servidor).
-// Todas las rutas se resuelven dentro de `documents_path`.
+// Desktop-agent local operations (absent on the server); all paths resolve inside `documents_path`.
 service DesktopService {
   rpc GetMachineInfo(GetMachineInfoRequest) returns (GetMachineInfoResponse);
   rpc ListSignApps(ListSignAppsRequest) returns (ListSignAppsResponse);
-  // Descarga o recibe un archivo, lo guarda y opcionalmente lo abre con la app del SO.
+  // Downloads or receives a file, saves it and optionally opens it with the OS app.
   rpc SaveDocument(SaveDocumentRequest) returns (SaveDocumentResponse);
   rpc ReadDocument(ReadDocumentRequest) returns (ReadDocumentResponse);
   rpc OpenFolder(OpenFolderRequest) returns (OpenFolderResponse);
-  // Convierte un archivo de ofimática a PDF (LibreOffice o Word).
+  // Converts an office file to PDF (LibreOffice or Word).
   rpc ConvertToPdf(ConvertToPdfRequest) returns (ConvertToPdfResponse);
 }
 
@@ -51,7 +50,7 @@ message SaveDocumentRequest {
     string url = 1;
     bytes content = 2;
   }
-  // Destino. Subcarpeta vacía = año actual; "TEMP" = carpeta temporal.
+  // Destination; empty subfolder means current year, "TEMP" the temp folder.
   StoredFile destination = 3;
   bool open = 4;
 }
@@ -70,7 +69,7 @@ message ReadDocumentResponse {
 }
 
 message OpenFolderRequest {
-  // Vacío abre la raíz de `documents_path`.
+  // Empty opens the root of `documents_path`.
   string subfolder = 1;
 }
 
@@ -84,6 +83,6 @@ message ConvertToPdfRequest {
 
 message ConvertToPdfResponse {
   Document document = 1;
-  // La conversión falló y se devolvió un PDF previo con el mismo nombre.
+  // Conversion failed and an existing PDF with the same name was returned.
   bool used_existing_pdf = 2;
 }

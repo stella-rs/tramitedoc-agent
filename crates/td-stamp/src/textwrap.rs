@@ -1,15 +1,13 @@
-//! Puerto de `textwrap.wrap(text, width)` de Python (valores por defecto:
-//! `break_long_words=True`, `break_on_hyphens=True`, `drop_whitespace=True`).
-//! El corte de líneas define el tamaño de la caja del sello.
+//! Port of Python `textwrap.wrap(text, width)` with default options; its line breaks set the stamp box size.
 
 const WS: [char; 6] = ['\t', '\n', '\x0b', '\x0c', '\r', ' '];
 
 fn is_letter(c: char) -> bool {
-    // `[^\d\W]`: caracteres de palabra que no son dígitos.
+    // `[^\d\W]`: word characters that are not digits.
     (c.is_alphanumeric() || c == '_') && !c.is_numeric()
 }
 
-/// `\w` de Python.
+/// Python's `\w`.
 fn is_word(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
@@ -19,7 +17,7 @@ fn is_word_punct(c: char) -> bool {
     is_word(c) || "!\"'&.,?".contains(c)
 }
 
-/// ¿En `i` empieza una raya `-{2,}` seguida de `\w`? Devuelve su largo.
+/// Does a `-{2,}` dash followed by `\w` start at `i`? Returns its length.
 fn em_dash_at(chars: &[char], i: usize) -> Option<usize> {
     let n = chars[i..].iter().take_while(|c| **c == '-').count();
     (n >= 2 && chars.get(i + n).copied().is_some_and(is_word)).then_some(n)
@@ -81,9 +79,7 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
     lines
 }
 
-/// Trozos como `TextWrapper._split` (`wordsep_re`, sin la regla de rayas `--`):
-/// espacios y palabras, cortando después de un guion "de palabra"
-/// `-(?:(?<=L{2}-)|(?<=L-L-))(?=L-?L)`.
+/// Chunks like `TextWrapper._split` (`wordsep_re`, minus `--`): spaces and words, split after a word hyphen `-(?:(?<=L{2}-)|(?<=L-L-))(?=L-?L)`.
 fn split_exact(text: &str) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
     let mut out = Vec::new();
@@ -98,20 +94,20 @@ fn split_exact(text: &str) -> Vec<String> {
             .then(|| em_dash_at(&chars, i))
             .flatten()
         {
-            // raya entre palabras: trozo propio
+            // dash between words: its own chunk
             i += n;
         } else {
-            // `nws+?` perezoso: termina en el primer guion de palabra o al final de la palabra.
+            // Lazy `nws+?`: ends at the first word hyphen or at the end of the word.
             loop {
                 i += 1;
                 if i >= chars.len() || chars[i] == ' ' {
                     break;
                 }
-                // fin de palabra antes de una raya
+                // end of word before a dash
                 if is_word_punct(chars[i - 1]) && em_dash_at(&chars, i).is_some() {
                     break;
                 }
-                let h = i - 1; // ¿el último carácter consumido es un guion de palabra?
+                let h = i - 1; // is the last consumed char a word hyphen?
                 if chars[h] == '-' {
                     let b2 = h >= 2 && is_letter(chars[h - 1]) && is_letter(chars[h - 2]);
                     let blhl = h >= 3

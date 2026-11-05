@@ -1,4 +1,4 @@
-//! TSL de INDECOPI: extracción de las CAs y comparación en 3 niveles (`tsl.py`).
+//! INDECOPI TSL: CA extraction and 3-level comparison (`tsl.py`).
 
 use base64::Engine;
 use td_domain::model::TrustedIssuers;
@@ -6,7 +6,7 @@ use td_domain::model::TrustedIssuers;
 use crate::ParsedCert;
 use crate::name::OID_O;
 
-/// Extrae los sujetos de todos los `<…X509Certificate>` del XML.
+/// Extracts the subjects of every `<…X509Certificate>` in the XML.
 pub fn parse(xml: &str) -> TrustedIssuers {
     let mut out = TrustedIssuers::default();
     for b64 in x509_elements(xml) {
@@ -32,8 +32,7 @@ pub fn parse(xml: &str) -> TrustedIssuers {
     out
 }
 
-/// Textos de los elementos cuyo nombre local es `X509Certificate`
-/// (con o sin prefijo de espacio de nombres, p. ej. `ds:`).
+/// Texts of elements whose local name is `X509Certificate` (with or without a namespace prefix, e.g. `ds:`).
 fn x509_elements(xml: &str) -> Vec<&str> {
     let mut found = Vec::new();
     let mut rest = xml;
@@ -58,7 +57,7 @@ fn x509_elements(xml: &str) -> Vec<&str> {
     found
 }
 
-/// ¿El emisor de `cert` está acreditado? Fail-open: con la TSL vacía, sí.
+/// Is `cert`'s issuer accredited? Fail-open: yes when the TSL is empty.
 pub fn issued_by_trusted(cert: &ParsedCert, issuers: &TrustedIssuers) -> bool {
     if issuers.is_empty() {
         return true;

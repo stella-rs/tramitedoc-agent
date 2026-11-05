@@ -1,8 +1,8 @@
-//! Entidades del dominio.
+//! Domain entities.
 
 use std::path::PathBuf;
 
-/// Algoritmo de digest usado al firmar.
+/// Digest algorithm used when signing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DigestAlgorithm {
     Sha256,
@@ -11,7 +11,7 @@ pub enum DigestAlgorithm {
 }
 
 impl DigestAlgorithm {
-    /// Longitud del digest en bytes.
+    /// Digest length in bytes.
     pub fn output_len(self) -> usize {
         match self {
             Self::Sha256 => 32,
@@ -20,7 +20,7 @@ impl DigestAlgorithm {
         }
     }
 
-    /// Prefijo DER de `DigestInfo` (PKCS#1 v1.5) para este algoritmo.
+    /// DER `DigestInfo` prefix (PKCS#1 v1.5) for this algorithm.
     pub fn digest_info_prefix(self) -> &'static [u8] {
         match self {
             Self::Sha256 => &[
@@ -38,26 +38,26 @@ impl DigestAlgorithm {
         }
     }
 
-    /// `DigestInfo` completo: prefijo + digest.
+    /// Full `DigestInfo`: prefix + digest.
     pub fn digest_info(self, digest: &[u8]) -> Vec<u8> {
         [self.digest_info_prefix(), digest].concat()
     }
 }
 
-/// Certificado X.509 en DER, tal como lo entrega un almacén.
+/// DER X.509 certificate, as returned by a store.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CertificateDer(pub Vec<u8>);
 
-/// Datos del agente para `health_check` / `SystemService.GetInfo`.
+/// Agent data for `health_check` / `SystemService.GetInfo`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AgentInfo {
     pub version: String,
-    /// "windows" | "darwin" | "linux" (mismos valores que `platform.system().lower()`).
+    /// "windows" | "darwin" | "linux" (same values as Python `platform.system().lower()`).
     pub platform: String,
     pub documents_path: PathBuf,
 }
 
-/// Información del equipo para `get_machine_info`.
+/// Machine information for `get_machine_info`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MachineInfo {
     pub hostname: String,
@@ -72,7 +72,7 @@ pub struct MachineInfo {
     pub websocket_port: u16,
 }
 
-/// Aplicación de firma instalada (ReFirma, Firma Perú, Firma ONPE).
+/// Installed signing application (ReFirma, Firma Perú, Firma ONPE).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SignApp {
     pub id: String,
@@ -82,14 +82,14 @@ pub struct SignApp {
     pub is_default: bool,
 }
 
-/// Archivo guardado en `documents_path`.
+/// File saved under `documents_path`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SavedFile {
     pub path: PathBuf,
     pub filename: String,
 }
 
-/// Archivo leído, con su contenido.
+/// File read, with its content.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileContent {
     pub filename: String,
@@ -97,69 +97,65 @@ pub struct FileContent {
     pub bytes: Vec<u8>,
 }
 
-/// Resultado de convertir a PDF.
+/// Result of converting to PDF.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConvertedPdf {
     pub file: FileContent,
-    /// La conversión falló y se devolvió un PDF previo con el mismo nombre.
+    /// Conversion failed and an existing PDF with the same name was returned.
     pub used_existing_pdf: bool,
 }
 
-/// Resultado de la limpieza de TEMP.
+/// Result of the TEMP cleanup.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CleanupReport {
     pub deleted_files: usize,
     pub deleted_bytes: u64,
 }
 
-// ---------------------------------------------------------------------------
-// Fase 2: certificados
-// ---------------------------------------------------------------------------
+// Phase 2: certificates
 
-/// Certificado de firma disponible en el equipo, como lo devuelve
-/// `list_certificates`. Las fechas son segundos Unix (UTC).
+/// Signing certificate available on the machine, as returned by `list_certificates`; dates are Unix seconds (UTC).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CertificateInfo {
     pub id: String,
-    /// RFC 4514 con el mismo formato que `cryptography` (orden invertido).
+    /// RFC 4514 in the same format as Python `cryptography` (reversed order).
     pub subject: String,
     pub issuer: String,
-    /// Número de serie en hexadecimal, sin ceros a la izquierda.
+    /// Serial number in hex, without leading zeros.
     pub serial_number: String,
     pub not_before: i64,
     pub not_after: i64,
     pub common_name: String,
     pub is_valid: bool,
-    /// Origen: `dnie-v2-native`, `macos-keychain`, `windows-capi-my-store`, ...
+    /// Origin: `dnie-v2-native`, `macos-keychain`, `windows-capi-my-store`, ...
     pub source: String,
     pub dni: String,
     pub der: CertificateDer,
 }
 
-/// Detalle técnico de un certificado (`certificate_details`).
+/// Technical details of a certificate (`certificate_details`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CertificateDetails {
     pub subject: String,
     pub issuer: String,
-    /// Número de serie en decimal.
+    /// Serial number in decimal.
     pub serial_number: String,
     pub not_before: i64,
     pub not_after: i64,
-    /// Hash del algoritmo de firma del certificado ("sha256", ...) o "unknown".
+    /// Hash of the certificate signature algorithm ("sha256", ...) or "unknown".
     pub signature_hash: String,
 }
 
-/// Emisores acreditados por INDECOPI (TSL), en los tres niveles de
-/// comparación de la versión 1.x. Vacío = TSL no disponible (fail-open).
+/// INDECOPI-accredited issuers (TSL) at the three 1.x matching levels; empty means TSL unavailable (fail-open).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TrustedIssuers {
-    /// DER del `Name` del sujeto de cada CA.
+    /// DER of each CA's subject `Name`.
     pub subject_ders: std::collections::HashSet<Vec<u8>>,
-    /// RFC 4514 en minúsculas.
+    /// Lowercase RFC 4514.
     pub subject_strings: std::collections::HashSet<String>,
-    /// Valores de `O=` en minúsculas (CAs antiguas de un mismo prestador).
+    /// Lowercase `O=` values (older CAs from the same provider).
     pub organizations: std::collections::HashSet<String>,
-    /// Certificados (DER) de las CAs de la TSL: raíces de confianza para validar.
+    /// DER certificates of the TSL CAs: trust roots for validation.
     pub certificates: Vec<Vec<u8>>,
 }
 

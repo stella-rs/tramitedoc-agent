@@ -1,26 +1,22 @@
-//! Firma PAdES por actualización incremental.
-//!
-//! Nunca se reescribe el PDF original: se agrega al final una revisión con
-//! los objetos nuevos o modificados y una tabla xref **clásica** con `/Prev`
-//! (la versión 1.x forzaba tabla clásica porque Firma ONPE fallaba con
-//! revisiones xref-stream encadenadas).
+//! Incremental PAdES signing with a classic `/Prev` xref (as 1.x: Firma ONPE broke on chained xref streams).
 
-use std::io::Write;
+mod xobject;
 
-use lopdf::{Dictionary, Object, ObjectId, Stream, StringFormat};
+use lopdf::{Dictionary, Object, ObjectId, StringFormat};
 use sha2::{Digest, Sha256};
 use td_domain::model::DigestAlgorithm;
 use td_domain::ports::{Signer, Timestamper};
 use td_domain::{DomainError, Result};
 
-use crate::appearance::{Appearance, Image};
+use crate::appearance::Appearance;
 use crate::cms::PreparedCms;
 use crate::der::civil;
 use crate::document::PdfDocument;
 use crate::objects::{self, text_string};
 use crate::revision::{self, Revision};
+use xobject::{appearance_object, name};
 
-/// Hora de la firma con su desfase (Perú: -300 minutos).
+/// Signing time with its UTC offset (Peru: -300 minutes).
 #[derive(Debug, Clone, Copy)]
 pub struct SigningTime {
     pub unix: i64,
@@ -47,9 +43,9 @@ impl SigningTime {
 
 pub struct SignatureSpec {
     pub field_name: String,
-    /// Página (base 0).
+    /// Page (0-based).
     pub page_index: usize,
-    /// `[llx, lly, urx, ury]` en espacio de página sin rotar.
+    /// `[llx, lly, urx, ury]` in unrotated page space.
     pub rect: [f64; 4],
     pub appearance: Appearance,
     pub reason: String,
@@ -60,92 +56,12 @@ pub struct SignatureSpec {
 
 const BYTE_RANGE_PLACEHOLDER: &str = "[0 0000000000 0000000000 0000000000]";
 
-/// Bytes reservados para el CMS: cadena + firma + sello de tiempo, con holgura.
+/// Bytes reserved for the CMS: chain + signature + timestamp, with slack.
 fn reserved_bytes(chain_len: usize, with_timestamp: bool) -> usize {
     8192 + chain_len + if with_timestamp { 12_288 } else { 0 }
 }
 
-fn name(n: &str) -> Object {
-    Object::Name(n.as_bytes().to_vec())
-}
-
-fn deflate(data: &[u8]) -> Vec<u8> {
-    let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
-    e.write_all(data).expect("compresión en memoria");
-    e.finish().expect("compresión en memoria")
-}
-
-fn image_object(rev: &mut Revision, img: &Image) -> ObjectId {
-    let mut dict = Dictionary::new();
-    dict.set("Type", name("XObject"));
-    dict.set("Subtype", name("Image"));
-    dict.set("Width", Object::Integer(img.width as i64));
-    dict.set("Height", Object::Integer(img.height as i64));
-    dict.set("ColorSpace", name("DeviceRGB"));
-    dict.set("BitsPerComponent", Object::Integer(8));
-    dict.set("Filter", name("FlateDecode"));
-    if let Some(alpha) = &img.alpha {
-        let mut sm = Dictionary::new();
-        sm.set("Type", name("XObject"));
-        sm.set("Subtype", name("Image"));
-        sm.set("Width", Object::Integer(img.width as i64));
-        sm.set("Height", Object::Integer(img.height as i64));
-        sm.set("ColorSpace", name("DeviceGray"));
-        sm.set("BitsPerComponent", Object::Integer(8));
-        sm.set("Filter", name("FlateDecode"));
-        let smask = rev.alloc();
-        rev.put(smask, &Object::Stream(Stream::new(sm, deflate(alpha))));
-        dict.set("SMask", Object::Reference(smask));
-    }
-    let id = rev.alloc();
-    rev.put(id, &Object::Stream(Stream::new(dict, deflate(&img.rgb))));
-    id
-}
-
-fn appearance_object(rev: &mut Revision, ap: &Appearance) -> ObjectId {
-    let mut fonts = Dictionary::new();
-    for f in &ap.fonts {
-        let mut fd = Dictionary::new();
-        fd.set("Type", name("Font"));
-        fd.set("Subtype", name("Type1"));
-        fd.set("BaseFont", name(&f.base_font));
-        fd.set("Encoding", name("WinAnsiEncoding"));
-        let id = rev.alloc();
-        rev.put(id, &Object::Dictionary(fd));
-        fonts.set(f.resource.as_str(), Object::Reference(id));
-    }
-    let mut xobjects = Dictionary::new();
-    for (res, img) in &ap.images {
-        let id = image_object(rev, img);
-        xobjects.set(res.as_str(), Object::Reference(id));
-    }
-    let mut resources = Dictionary::new();
-    if !ap.fonts.is_empty() {
-        resources.set("Font", Object::Dictionary(fonts));
-    }
-    if !ap.images.is_empty() {
-        resources.set("XObject", Object::Dictionary(xobjects));
-    }
-    let mut dict = Dictionary::new();
-    dict.set("Type", name("XObject"));
-    dict.set("Subtype", name("Form"));
-    dict.set(
-        "BBox",
-        Object::Array(vec![
-            0.into(),
-            0.into(),
-            Object::Real(ap.width as f32),
-            Object::Real(ap.height as f32),
-        ]),
-    );
-    dict.set("Resources", Object::Dictionary(resources));
-    let id = rev.alloc();
-    rev.put(id, &Object::Stream(Stream::new(dict, ap.content.clone())));
-    id
-}
-
-/// Agrega `field` a un array (inline o indirecto). Devuelve el array nuevo
-/// cuando era inline; si era indirecto, lo reescribe en la revisión.
+/// Appends `field` to an array (inline or indirect): returns the new array if inline, rewrites it in the revision if indirect.
 fn append_ref(
     pdf: &PdfDocument,
     rev: &mut Revision,
@@ -176,7 +92,7 @@ fn append_ref(
     }
 }
 
-/// Firma `pdf` y devuelve el PDF con la nueva revisión.
+/// Signs `pdf` and returns the PDF with the new revision.
 pub async fn sign_pdf(
     pdf_bytes: &[u8],
     spec: &SignatureSpec,
@@ -193,7 +109,7 @@ pub async fn sign_pdf(
 
     let mut rev = Revision::new(&pdf);
 
-    // Apariencia, firma y campo.
+    // Appearance, signature and field.
     let ap_id = appearance_object(&mut rev, &spec.appearance);
     let sig_id = rev.alloc();
     let field_id = rev.alloc();
@@ -209,7 +125,7 @@ pub async fn sign_pdf(
     sig_dict.set("Reason", text_string(&spec.reason));
     sig_dict.set("Location", text_string(&spec.location));
     sig_dict.set("ContactInfo", text_string(&spec.contact_info));
-    // ByteRange y Contents se escriben a mano para conocer sus offsets.
+    // ByteRange and Contents are written by hand to know their offsets.
     let mut sig_body = b"<</ByteRange ".to_vec();
     sig_body.extend_from_slice(BYTE_RANGE_PLACEHOLDER.as_bytes());
     sig_body.extend_from_slice(b"/Contents <");
@@ -218,7 +134,7 @@ pub async fn sign_pdf(
     sig_body.push(b'>');
     let mut rest = Vec::new();
     objects::dict(&sig_dict, &mut rest);
-    sig_body.extend_from_slice(&rest[2..]); // sin el `<<` inicial
+    sig_body.extend_from_slice(&rest[2..]); // without the leading `<<`
     rev.put_raw(sig_id, sig_body);
 
     let [llx, lly, urx, ury] = spec.rect;
@@ -239,12 +155,12 @@ pub async fn sign_pdf(
                 .collect(),
         ),
     );
-    field.set("F", Object::Integer(132)); // imprimir + bloqueado
+    field.set("F", Object::Integer(132)); // print + locked
     field.set("P", Object::Reference(page_id));
     field.set("AP", Object::Dictionary(ap));
     rev.put(field_id, &Object::Dictionary(field));
 
-    // Página: /Annots += campo.
+    // Page: /Annots += field.
     let mut page = pdf
         .doc
         .get_dictionary(page_id)
@@ -255,7 +171,7 @@ pub async fn sign_pdf(
     }
     rev.put(page_id, &Object::Dictionary(page));
 
-    // AcroForm: /Fields += campo, /SigFlags 3.
+    // AcroForm: /Fields += field, /SigFlags 3.
     let (catalog_id, catalog) = pdf.catalog()?;
     let mut catalog = catalog.clone();
     match catalog.get(b"AcroForm").ok().cloned() {
@@ -290,7 +206,7 @@ pub async fn sign_pdf(
         }
     }
 
-    // --- Escritura de la revisión ---
+    // Write the revision
     let seed = [spec.field_name.as_bytes(), &spec.time.unix.to_be_bytes()].concat();
     let written = revision::write(&pdf, &rev, &seed);
     let mut out = written.bytes;
@@ -298,7 +214,7 @@ pub async fn sign_pdf(
     let contents_at = body + contents_rel;
     let byte_range_at = body + b"<</ByteRange ".len();
 
-    // --- ByteRange y digest ---
+    // ByteRange and digest
     let contents_end = contents_at + reserved * 2 + 2; // `<` + hex + `>`
     let byte_range = format!(
         "[0 {contents_at} {contents_end} {}",
@@ -318,7 +234,7 @@ pub async fn sign_pdf(
     hasher.update(&out[contents_end..]);
     let content_digest = hasher.finalize();
 
-    // --- CMS ---
+    // CMS
     let cms = PreparedCms::new(&chain, &content_digest)?;
     let (alg, to_sign) = cms.digest_to_sign();
     let signature = signer.sign_digest(alg, &to_sign).await?;

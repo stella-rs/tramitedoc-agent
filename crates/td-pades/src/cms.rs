@@ -1,8 +1,4 @@
-//! CMS `SignedData` desacoplado con atributos firmados PAdES (CAdES-BES).
-//!
-//! Atributos firmados: `content-type`, `message-digest` y
-//! `signing-certificate-v2` (ESS). PAdES baseline **no** permite
-//! `signing-time` en los atributos: la fecha va en `/M` del diccionario.
+//! Detached CMS `SignedData` with PAdES signed attrs (CAdES-BES); PAdES baseline forbids `signing-time`, the date goes in `/M`.
 
 use sha2::{Digest, Sha256};
 use td_domain::model::{CertificateDer, DigestAlgorithm};
@@ -28,20 +24,20 @@ fn attribute(oid_str: &str, value: Vec<u8>) -> Vec<u8> {
 }
 
 fn sha256_alg() -> Vec<u8> {
-    // RFC 5754: para SHA-2 los parámetros se omiten.
+    // RFC 5754: parameters are omitted for SHA-2.
     seq(&[oid(OID_SHA256)])
 }
 
-/// Firma CMS en preparación: ya tiene los atributos firmados.
+/// CMS signature being prepared: signed attributes already built.
 pub struct PreparedCms {
     signer: ParsedCert,
     chain: Vec<CertificateDer>,
-    /// `SignedAttributes` codificados como SET (lo que se firma).
+    /// `SignedAttributes` encoded as a SET (what gets signed).
     signed_attrs_set: Vec<u8>,
 }
 
 impl PreparedCms {
-    /// `content_digest`: SHA-256 de los rangos firmados del PDF.
+    /// `content_digest`: SHA-256 of the PDF's signed byte ranges.
     pub fn new(chain: &[CertificateDer], content_digest: &[u8]) -> Result<Self> {
         let leaf = chain
             .first()
@@ -72,7 +68,7 @@ impl PreparedCms {
         })
     }
 
-    /// Lo que debe firmar el `Signer`: SHA-256 de los atributos firmados.
+    /// What the `Signer` must sign: SHA-256 of the signed attributes.
     pub fn digest_to_sign(&self) -> (DigestAlgorithm, Vec<u8>) {
         (
             DigestAlgorithm::Sha256,
@@ -80,7 +76,7 @@ impl PreparedCms {
         )
     }
 
-    /// `ContentInfo` final. `timestamp_token`: token RFC 3161 sobre `signature`.
+    /// Final `ContentInfo`; `timestamp_token` is an RFC 3161 token over `signature`.
     pub fn finish(&self, signature: &[u8], timestamp_token: Option<&[u8]>) -> Result<Vec<u8>> {
         let sig_alg = match self.signer.key_kind() {
             KeyKind::Rsa => seq(&[oid(OID_RSA), null()]),
@@ -98,7 +94,7 @@ impl PreparedCms {
             .map_err(|e| DomainError::internal(e.to_string()))?;
         let sid = seq(&[issuer, uint(tbs.serial_number.as_bytes())]);
 
-        // [0] IMPLICIT SET: mismo contenido, etiqueta 0xA0.
+        // [0] IMPLICIT SET: same content, tag 0xA0.
         let signed_attrs = tlv(
             0xa0,
             crate::der::read(&self.signed_attrs_set)
@@ -138,8 +134,7 @@ impl PreparedCms {
     }
 }
 
-/// Certificado del firmante de un `ContentInfo` CMS (el que coincide con el
-/// `sid` del primer `SignerInfo`; si no se encuentra, el primero).
+/// Signer certificate of a CMS `ContentInfo` (the one matching the first `SignerInfo` `sid`, else the first).
 pub fn signer_certificate(contents: &[u8]) -> Option<Vec<u8>> {
     use crate::der::{children, read};
     let (ci, _) = read(contents)?;
@@ -157,7 +152,7 @@ pub fn signer_certificate(contents: &[u8]) -> Option<Vec<u8>> {
     let sid = children(first.content)?.get(1).map(|t| t.raw.to_vec());
     let matches = |cert: &Vec<u8>| {
         let Some(sid) = &sid else { return false };
-        // issuerAndSerialNumber = SEQ { issuer, serial }: ambos aparecen en el TBS.
+        // issuerAndSerialNumber = SEQ { issuer, serial }: both appear in the TBS.
         let Some(parts) = children(read(sid).map(|t| t.0.content).unwrap_or_default()) else {
             return false;
         };

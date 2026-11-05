@@ -1,4 +1,4 @@
-//! Lectura de lo que el firmador necesita del PDF.
+//! Reads what the signer needs from the PDF.
 
 use lopdf::{Dictionary, Document, Object, ObjectId};
 use td_domain::{DomainError, Result};
@@ -10,13 +10,13 @@ pub struct PdfDocument {
     pub bytes: Vec<u8>,
 }
 
-/// Campo de firma existente.
+/// Existing signature field.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SignatureField {
     pub name: String,
-    /// `[llx, lly, urx, ury]` en espacio de página sin rotar.
+    /// `[llx, lly, urx, ury]` in unrotated page space.
     pub rect: Option<[f64; 4]>,
-    /// Diccionario `/V` (la firma), si el campo está firmado.
+    /// `/V` dictionary (the signature), if the field is signed.
     pub value: Option<Dictionary>,
 }
 
@@ -27,7 +27,7 @@ pub struct PageGeometry {
     pub rotate: i32,
 }
 
-/// Valor del último `startxref` del archivo.
+/// Value of the file's last `startxref`.
 fn last_startxref(bytes: &[u8]) -> Option<usize> {
     let tail = &bytes[bytes.len().saturating_sub(2048)..];
     let pos = tail.windows(9).rposition(|w| w == b"startxref")?;
@@ -38,10 +38,7 @@ fn last_startxref(bytes: &[u8]) -> Option<usize> {
         .ok()
 }
 
-/// Verifica que las tablas xref clásicas del archivo apunten a objetos
-/// reales. `lopdf` repara en memoria una xref dañada, pero la revisión nueva
-/// encadena con `/Prev` a la tabla original: firmar un PDF así produce un
-/// archivo que otros lectores no pueden abrir (pyHanko lo rechazaba).
+/// Checks classic xref tables point at real objects: lopdf repairs in memory, but `/Prev` chains to the broken table (pyHanko rejected these).
 fn check_xref_chain(bytes: &[u8], mut offset: usize) -> Result<()> {
     let broken = |detail: String| {
         DomainError::UnsupportedDocument(format!(
@@ -53,7 +50,7 @@ fn check_xref_chain(bytes: &[u8], mut offset: usize) -> Result<()> {
             return Err(broken(format!("startxref {offset} fuera del archivo")));
         };
         if !section.starts_with(b"xref") {
-            // xref stream: lo valida lopdf al leerlo.
+            // xref stream: lopdf validates it while reading.
             return Ok(());
         }
         let text = String::from_utf8_lossy(&section[..section.len().min(1 << 20)]);
@@ -127,8 +124,7 @@ fn check_xref_chain(bytes: &[u8], mut offset: usize) -> Result<()> {
 pub fn num(o: &Object) -> Option<f64> {
     match o {
         Object::Integer(i) => Some(*i as f64),
-        // `lopdf` guarda los reales como f32: se convierte por su representación
-        // decimal más corta (126.3, no 126.30000305) para no arrastrar error.
+        // lopdf stores reals as f32: convert via the shortest decimal repr (126.3, not 126.30000305) to avoid drift.
         Object::Real(r) => r.to_string().parse().ok(),
         _ => None,
     }
@@ -144,7 +140,7 @@ impl PdfDocument {
                 "El PDF está cifrado".into(),
             ));
         }
-        // `lopdf` informa `xref_start = 0` cuando tuvo que reconstruir la xref.
+        // lopdf reports `xref_start = 0` when it had to rebuild the xref.
         let startxref = last_startxref(bytes);
         if startxref != Some(doc.xref_start) {
             return Err(DomainError::UnsupportedDocument(
@@ -171,7 +167,7 @@ impl PdfDocument {
         self.doc.get_pages().len()
     }
 
-    /// Atributo heredable de la página (busca en `/Parent`).
+    /// Inheritable page attribute (looks up `/Parent`).
     fn inherited(&self, page: ObjectId, key: &[u8]) -> Option<&Object> {
         let mut current = self.doc.get_dictionary(page).ok()?;
         for _ in 0..32 {
@@ -184,7 +180,7 @@ impl PdfDocument {
         None
     }
 
-    /// Dimensiones y rotación de la página `index` (base 0). A4 si no se puede leer.
+    /// Size and rotation of page `index` (0-based); A4 if unreadable.
     pub fn geometry(&self, index: usize) -> PageGeometry {
         let Some(&page) = self.page_ids().get(index) else {
             return PageGeometry {
@@ -233,7 +229,7 @@ impl PdfDocument {
         ))
     }
 
-    /// Campos de firma (`/FT /Sig`) de primer nivel de `/AcroForm /Fields`.
+    /// Top-level signature fields (`/FT /Sig`) of `/AcroForm /Fields`.
     pub fn signature_fields(&self) -> Vec<SignatureField> {
         let Ok((_, catalog)) = self.catalog() else {
             return Vec::new();

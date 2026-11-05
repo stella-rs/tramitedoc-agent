@@ -1,5 +1,4 @@
-//! PAdES-B-LT: incrusta en `/DSS` los certificados y la información de
-//! revocación (OCSP o CRL) necesarios para validar las firmas sin red.
+//! PAdES-B-LT: embeds in `/DSS` the certificates and revocation info (OCSP or CRL) needed to validate offline.
 
 use lopdf::{Dictionary, Object, Stream};
 use td_domain::Result;
@@ -16,7 +15,7 @@ pub struct LtvReport {
     pub certs: usize,
     pub ocsps: usize,
     pub crls: usize,
-    /// Todos los certificados (salvo las raíces) tienen información de revocación.
+    /// Every certificate (except roots) has revocation info.
     pub complete: bool,
     pub problems: Vec<String>,
 }
@@ -27,7 +26,7 @@ fn push_unique(list: &mut Vec<Vec<u8>>, item: Vec<u8>) {
     }
 }
 
-/// Junta cadena y revocación de `leaf`. Devuelve `false` si queda incompleta.
+/// Collects chain and revocation for `leaf`; returns `false` if incomplete.
 async fn collect(
     leaf: &ParsedCert,
     pool: &mut Vec<ParsedCert>,
@@ -68,7 +67,7 @@ async fn collect(
         push_unique(&mut out.certs, cert.der.clone());
         let Some(issuer) = chain.get(i + 1) else {
             continue;
-        }; // la raíz no se revoca
+        }; // the root is not revoked
         match validate::revocation(cert, issuer, existing, ctx).await {
             (_, Some(RevocationData::Ocsp(r))) => push_unique(&mut out.ocsps, r),
             (_, Some(RevocationData::Crl(c))) => push_unique(&mut out.crls, c),
@@ -79,13 +78,13 @@ async fn collect(
                     cert.subject_rfc4514()
                 ));
             }
-            _ => {} // ya estaba en el DSS
+            _ => {} // already in the DSS
         }
     }
     complete
 }
 
-/// Agrega (o amplía) el `/DSS` con lo necesario para todas las firmas del PDF.
+/// Adds (or extends) the `/DSS` with what every signature in the PDF needs.
 pub async fn add_ltv(bytes: &[u8], ctx: &Context<'_>) -> Result<(Vec<u8>, LtvReport)> {
     let pdf = PdfDocument::parse(bytes)?;
     let existing = read_dss(&pdf).unwrap_or_default();
@@ -176,7 +175,7 @@ pub async fn add_ltv(bytes: &[u8], ctx: &Context<'_>) -> Result<(Vec<u8>, LtvRep
 
     let (catalog_id, catalog) = pdf.catalog()?;
     let mut catalog = catalog.clone();
-    // Conserva lo que ya hubiera en el DSS.
+    // Keep whatever the DSS already had.
     let old = catalog
         .get(b"DSS")
         .ok()

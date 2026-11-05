@@ -1,8 +1,4 @@
-//! Caja del sello en coordenadas de página (`stamper/injector.py`).
-//!
-//! Toda la aritmética de posición se hace en espacio de *visualización*
-//! (la página como la muestra el visor, ya rotada) y luego se convierte a
-//! espacio de página sin rotar, que es el que usa `/Rect`.
+//! Stamp box in page coords (`stamper/injector.py`): math runs in display (rotated) space, then converts to unrotated page space for `/Rect`.
 
 use td_pades::PdfDocument;
 
@@ -38,7 +34,7 @@ pub struct StampBounds {
     pub lly: f64,
     pub urx: f64,
     pub ury: f64,
-    /// `/Rotate` de la página (0, 90, 180, 270).
+    /// Page `/Rotate` (0, 90, 180, 270).
     pub rotate: i32,
 }
 
@@ -105,8 +101,7 @@ fn bounds(display: [f64; 4], w: f64, h: f64, rotate: i32) -> StampBounds {
     }
 }
 
-/// `upper_right_y` (en espacio de visualización) del V°B° más alto que se
-/// superpone horizontalmente con el nuevo sello.
+/// `upper_right_y` (display space) of the highest V°B° that overlaps the new stamp horizontally.
 fn highest_vb_top(
     doc: &PdfDocument,
     disp_w: f64,
@@ -132,8 +127,7 @@ fn highest_vb_top(
         })
 }
 
-/// `calculate_bounds`: siempre con las dimensiones y rotación de la página 1
-/// (como la versión 1.x), aunque se firme otra página.
+/// `calculate_bounds`: always uses page 1 size and rotation (like 1.x), even when signing another page.
 pub fn calculate(doc: &PdfDocument, data: &StampData) -> StampBounds {
     let geo = doc.geometry(0);
     let (raw_w, raw_h, rotate) = (geo.width, geo.height, geo.rotate);
@@ -193,7 +187,7 @@ pub fn calculate(doc: &PdfDocument, data: &StampData) -> StampBounds {
     )
 }
 
-/// `calculate_membrete_bounds`: banda superior de la página 1.
+/// `calculate_membrete_bounds`: top band of page 1.
 pub fn membrete(doc: &PdfDocument) -> StampBounds {
     let geo = doc.geometry(0);
     StampBounds {
