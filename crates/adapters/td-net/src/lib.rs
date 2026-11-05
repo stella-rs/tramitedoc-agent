@@ -8,6 +8,7 @@
 
 use std::time::Duration;
 
+pub mod tsa;
 pub mod tsl;
 
 use reqwest::StatusCode;

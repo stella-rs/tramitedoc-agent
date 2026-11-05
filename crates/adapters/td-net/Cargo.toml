@@ -10,6 +10,8 @@ publish.workspace = true
 [dependencies]
 td-domain.workspace = true
 td-x509.workspace = true
+td-pades.workspace = true
+getrandom.workspace = true
 tokio.workspace = true
 reqwest.workspace = true
 url.workspace = true
@@ -17,6 +19,7 @@ tracing.workspace = true
 
 [dev-dependencies]
 tokio.workspace = true
+td-pkcs12.workspace = true
 
 [lints]
 workspace = true

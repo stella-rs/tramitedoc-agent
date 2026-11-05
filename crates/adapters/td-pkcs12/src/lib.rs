@@ -210,3 +210,13 @@ mod tests {
         );
     }
 }
+
+/// `Pkcs12Opener` para los casos de uso.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Pkcs12Files;
+
+impl td_domain::ports::Pkcs12Opener for Pkcs12Files {
+    fn open(&self, data: &[u8], password: &str) -> Result<Box<dyn Signer>> {
+        Ok(Box::new(Pkcs12Signer::from_pkcs12(data, password)?))
+    }
+}
