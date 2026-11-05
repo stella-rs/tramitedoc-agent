@@ -265,6 +265,49 @@ Diferencias intencionales:
 
 **Salida:** `validate_document` devuelve los mismos estados que hoy para todo el corpus.
 
+**Estado (2026-11-05):** implementada. Falta probarla con cadenas reales de RENIEC y una TSA
+acreditada (con sus OCSP/CRL en línea), y en Adobe Acrobat.
+
+- **Validación** (`td-pades::validate`): por cada firma calcula integridad (digest de los
+  `ByteRange` contra `messageDigest`), firma criptográfica (RSA o ECDSA sobre los atributos
+  firmados), cobertura (archivo, revisión o parcial; el hueco sin firmar debe ser exactamente
+  `/Contents`), cadena hasta una raíz de confianza (completándola por AIA), revocación
+  (primero el DSS incrustado, después OCSP y CRL en línea) y sello de tiempo.
+- **Raíces de confianza**: las CAs de la **TSL de INDECOPI** más las que liste `trust_anchors`
+  en `config.json`. pyHanko usaba el almacén del sistema, donde no están las CAs peruanas.
+- **PAdES-B-LT** (`td-pades::ltv`): con TSA, después de firmar se incrusta un `/DSS` con las
+  cadenas (firmante y TSA) y un OCSP o una CRL por cada certificado que no es raíz. Si falta
+  información de revocación, no se declara B-LT y se entrega B-T.
+- `td-x509`: verificación de firmas, OCSP (solicitud, respuesta y firma del respondedor), CRL y
+  construcción de cadenas. `td-net`: AIA, CRL y OCSP por HTTP.
+- WebSocket `validate_document` (mismo formato que Python) y gRPC `DocumentService.ValidateDocument`
+  (con `intact`, `signature_valid`, `trusted`, `coverage`, `revocation`, `timestamp` y `has_ltv`).
+
+Verificación:
+
+- **Corpus golden de pyHanko**: todas sus firmas validan y son de confianza con la CA de prueba,
+  con la cobertura correcta.
+- **Contrato**: los 6 casos de `validate_document` coinciden con Python sobre los PDFs firmados
+  por Rust, salvo el alterado, que ahora **se detecta**.
+- **Revocación y LTV** con una PKI de prueba que tiene intermedia, AIA, OCSP y CRL
+  (`scripts/fase0/make_ltv_pki.py`): la intermedia se descarga por AIA, el certificado revocado
+  invalida la firma, y el PDF con DSS valida **sin red**.
+- **pyHanko valida nuestro PDF B-LT usando solo el DSS**, con revocación obligatoria
+  (`hard-fail`) y sin red. El CI repite esa validación.
+
+Corrige los dos errores de validación del agente Python:
+
+- `crypto_valid` (y por tanto `valid`) exige que el documento no se haya modificado.
+- `trust_chain_verified` es `true` solo si hay cadena hasta una raíz de confianza.
+
+Se mantiene la semántica de Python en lo demás: `valid` no exige confianza en la cadena (eso va
+en `trust_chain_verified`), y un PDF sin firmas responde `valid: true` en el WebSocket. En gRPC
+`valid` es falso si no hay firmas, como dice `documents.proto`.
+
+Configuración nueva en `config.json`: `trust_anchors` (rutas a certificados PEM o DER), `ltv`
+(por defecto `true`) y `validation_online` (por defecto `true`; en `false` solo se usa lo que
+trae el PDF).
+
 ### Fase 5 — Modo servidor (2 semanas)
 
 - `tramitedoc-api`: gRPC (`signing`, `documents`, `admin`) + REST compatible.
