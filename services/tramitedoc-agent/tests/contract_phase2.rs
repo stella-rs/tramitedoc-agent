@@ -1,7 +1,4 @@
-//! Fixtures de certificados (`contracts/ws/cases/`) contra el agente Rust,
-//! con la tarjeta DNIe simulada y un Keychain en memoria que aplica las
-//! mismas reglas que `KeychainStore` (el Keychain real se prueba en
-//! `td-certstore-macos/tests/real_keychain.rs`).
+//! Certificate fixtures (`contracts/ws/cases/`) with a fake DNIe and an in-memory Keychain obeying `KeychainStore` rules.
 
 mod common;
 
@@ -34,7 +31,7 @@ const PHASE2: &[&str] = &[
     "certificate_details-missing-id",
 ];
 
-/// Mismo contenido que el Keychain simulado al capturar los fixtures.
+/// Same content as the fake Keychain used when capturing the fixtures.
 const KEYCHAIN_CERTS: &[&str] = &["fau", "apple-dev", "root-ca", "noku", "expired"];
 
 fn pki(name: &str) -> String {

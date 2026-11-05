@@ -1,10 +1,4 @@
-//! Repite la sesión REST congelada de la versión 1.x (`contracts/rest/session.json`,
-//! capturada de la versión 1.x) contra el servidor y compara cada
-//! respuesta: estado, cabeceras relevantes y cuerpo normalizado.
-//!
-//! Los PDFs firmados son distintos de los de pyHanko, así que de las firmas
-//! solo se comparan las cabeceras. Las diferencias intencionales están en
-//! `DEVIATIONS` y en `contracts/rest/README.md`.
+//! Replays the frozen 1.x REST session (`contracts/rest/session.json`) comparing status, headers and normalized body (signed PDFs: headers only).
 
 mod common;
 
@@ -14,7 +8,7 @@ use std::sync::Arc;
 use serde_json::{Map, Value, json};
 use td_application::server::memory::MemoryKeys;
 
-/// Diferencias intencionales con la versión 1.x.
+/// Intentional differences from 1.x (also in `contracts/rest/README.md`).
 const DEVIATIONS: &[(&str, &str)] = &[
     ("health", "`version` es la del binario Rust"),
     (
@@ -48,7 +42,7 @@ fn deviation(name: &str) -> bool {
     DEVIATIONS.iter().any(|(n, _)| *n == name)
 }
 
-// --- normalización (la misma que se aplicó al capturar la sesión) -------------
+// Normalization (the same one applied when capturing the session).
 
 fn is_ts(s: &str) -> bool {
     let b = s.as_bytes();
@@ -153,7 +147,7 @@ async fn rest_session_matches_python_api() {
     .unwrap();
     let mut ids: HashMap<String, String> = HashMap::new();
     let mut secrets: HashMap<String, String> = HashMap::new(); // label → key
-    let mut created: HashMap<String, String> = HashMap::new(); // nombre → key
+    let mut created: HashMap<String, String> = HashMap::new(); // name → key
     let mut failures = Vec::new();
 
     for step in session["steps"].as_array().unwrap() {
@@ -203,7 +197,7 @@ async fn rest_session_matches_python_api() {
             if let Some(file) = req["save_as"].as_str() {
                 std::fs::write(www.signed().join(file), &bytes).unwrap();
             }
-            // El tamaño depende del motor PAdES: se compara que exista.
+            // Size depends on the PAdES engine: only presence is compared.
             json!({"pdf_bytes": want["body"]["pdf_bytes"]})
         } else if bytes.is_empty() {
             Value::Null
@@ -238,7 +232,7 @@ async fn rest_session_matches_python_api() {
             "body": norm.value(&body, ""),
         });
         let mut want = want.clone();
-        // FastAPI manda `content-type: application/json` en los 204 sin cuerpo.
+        // FastAPI sends `content-type: application/json` on bodiless 204s.
         if status == 204 {
             for v in [&mut got, &mut want] {
                 v["headers"].as_object_mut().unwrap().remove("content-type");
@@ -265,7 +259,7 @@ async fn rest_session_matches_python_api() {
                             .starts_with("HTTP Error 404")
                 }
                 "audit" => {
-                    // Igual salvo el texto del 404 del primer registro.
+                    // Same except the 404 text of the first entry.
                     let fix =
                         |v: &mut Value| v["body"]["audit"][0]["error"] = json!("HTTP Error 404");
                     let (mut g, mut w) = (got.clone(), want.clone());
@@ -300,7 +294,7 @@ async fn rest_session_matches_python_api() {
         }
     }
 
-    // Salidas para validar a mano (Adobe Acrobat, FirmaPerú).
+    // Outputs for manual validation (Adobe Acrobat, FirmaPerú).
     let out = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("td-signed-api");
     let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).unwrap();

@@ -1,5 +1,4 @@
-//! Logs en JSON, una línea por evento, con el mismo formato que el versión
-//! 1.x: `{"level": "info", "msg": "...", "time": "2026-11-04 17:35:56"}`.
+//! JSON logs, one line per event, in the 1.x format: `{"level": "info", "msg": "...", "time": "2026-11-04 17:35:56"}`.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -66,7 +65,7 @@ impl Visit for MessageVisitor {
     }
 }
 
-/// Nivel del config (`debug`, `info`, `warn`/`warning`, `error`).
+/// Level from config (`debug`, `info`, `warn`/`warning`, `error`).
 pub fn filter(level: &str) -> EnvFilter {
     let lvl = match level.to_ascii_lowercase().as_str() {
         "debug" => "debug",
@@ -74,7 +73,7 @@ pub fn filter(level: &str) -> EnvFilter {
         "error" => "error",
         _ => "info",
     };
-    // Solo los crates propios; las dependencias quedan en `warn`.
+    // Only our own crates; dependencies stay at `warn`.
     const OWN: &[&str] = &[
         "tramitedoc_agent",
         "td_application",
@@ -90,7 +89,7 @@ pub fn filter(level: &str) -> EnvFilter {
     EnvFilter::new(directives.join(","))
 }
 
-/// Consola + archivo. Si el archivo no se puede abrir, solo consola.
+/// Console + file; console only if the file can't be opened.
 pub fn init(log_file: &Path, level: &str) {
     let file = log_file
         .parent()

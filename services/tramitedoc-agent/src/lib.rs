@@ -1,5 +1,4 @@
-//! Composición del agente de escritorio. `main.rs` solo arranca el runtime;
-//! aquí vive el cableado, para poder probarlo en `tests/`.
+//! Desktop agent composition; `main.rs` only starts the runtime, the wiring lives here so `tests/` can exercise it.
 
 pub mod config;
 pub mod logging;

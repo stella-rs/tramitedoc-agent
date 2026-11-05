@@ -1,5 +1,4 @@
-//! Limpieza de TEMP: una vez 5 s después de arrancar y luego todos los días a
-//! la hora configurada (hora local), como el APScheduler de la versión 1.x.
+//! TEMP cleanup: once 5 s after startup, then daily at the configured local time, like 1.x's APScheduler.
 
 use std::time::Duration;
 
@@ -25,7 +24,7 @@ pub async fn run_cleanup(app: DesktopUseCases, at: Option<(u32, u32)>) {
     }
 }
 
-/// Tiempo hasta la próxima ocurrencia de `h:m` en hora local.
+/// Time until the next occurrence of `h:m` in local time.
 pub fn until_next(h: u32, m: u32) -> Duration {
     let now = Local::now().naive_local();
     let target_time = NaiveTime::from_hms_opt(h, m, 0).unwrap_or_default();

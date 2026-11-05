@@ -1,4 +1,4 @@
-//! gRPC de punta a punta: token, SystemService y DesktopService.
+//! End-to-end gRPC: token, SystemService and DesktopService.
 
 mod common;
 
@@ -258,7 +258,7 @@ async fn signing_service_signs_and_lists() {
     );
     assert!(list.signatures[0].signing_time.is_some());
 
-    // Validación: íntegra y de confianza (CA de prueba); alterada, inválida.
+    // Validation: intact and trusted (test CA); tampered, invalid.
     let mut content = std::fs::read(agent.docs.join("TEMP/grpc[F].pdf")).unwrap();
     let ok = documents
         .validate_document(authed(ValidateDocumentRequest {

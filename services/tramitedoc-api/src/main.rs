@@ -1,8 +1,4 @@
-//! `tramitedoc-api [serve | migrate | create-key --name N [--check-domains]
-//! [--expires-at ISO] | list-keys | --version]`
-//!
-//! Mismos comandos que la versión 1.x (`tramitedoc-agent api`, `migrate`,
-//! `create-key`, `list-keys`).
+//! `tramitedoc-api [serve | migrate | create-key --name N [--check-domains] [--expires-at ISO] | list-keys | --version]`, same commands as 1.x.
 
 use std::process::ExitCode;
 use std::sync::Arc;

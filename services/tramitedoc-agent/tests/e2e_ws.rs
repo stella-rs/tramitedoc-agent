@@ -1,4 +1,4 @@
-//! WebSocket de punta a punta: socket real, handshake, Origin y formato exacto.
+//! End-to-end WebSocket: real socket, handshake, Origin and exact format.
 
 mod common;
 
@@ -121,7 +121,7 @@ async fn origin_allowlist() {
 async fn accepts_large_messages_up_to_20_mib() {
     let (addr, _stop, agent) = start(&[]).await;
     let mut ws = connect(addr, None).await.unwrap();
-    // ~15 MiB de base64 (≈11 MiB de PDF), por debajo del límite de 20 MiB.
+    // ~15 MiB of base64 (≈11 MiB PDF), below the 20 MiB limit.
     use base64::Engine;
     let big = base64::engine::general_purpose::STANDARD.encode(vec![7u8; 11 * 1024 * 1024]);
     let msg = format!(

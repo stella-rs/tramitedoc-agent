@@ -1,7 +1,6 @@
-//! Agente de escritorio de tramitedoc: WebSocket (SGD web) + gRPC local.
+//! tramitedoc desktop agent: WebSocket (SGD web) + local gRPC.
 
-// Sin ventana de consola en Windows (como `pyinstaller --noconsole`): lo lanza
-// el Programador de tareas en cada sesión y registra en su archivo de log.
+// No console window on Windows (like `pyinstaller --noconsole`): Task Scheduler launches it and it logs to file.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 use tramitedoc_agent::config::{self, AgentConfig, LoadOutcome};
@@ -21,8 +20,7 @@ fn main() {
         }
     }
 
-    // Instancia única por sesión (Windows): el Programador de tareas puede
-    // lanzar el agente varias veces casi a la vez (inicio, desbloqueo, ...).
+    // Single instance per session (Windows): Task Scheduler may launch it several times at once (logon, unlock, ...).
     let Some(_instance) = td_os::windows::acquire_single_instance("TramitedocAgentSingleton")
     else {
         println!("Tramitedoc Agent ya esta en ejecucion en esta sesion.");
@@ -53,9 +51,7 @@ fn main() {
         match runtime::run(cfg, uc).await {
             Ok(()) => 0,
             Err(runtime::RunError::Folders(_)) => 1,
-            // Puerto ocupado tras los reintentos: casi siempre otra instancia
-            // (otra sesión, o la versión anterior durante una actualización).
-            // Es un estado esperado: se cierra sin error.
+            // Port still busy after retries: almost always another instance (other session or upgrade), so exit cleanly.
             Err(runtime::RunError::Bind(e)) => {
                 tracing::warn!(
                     "No se pudo iniciar el servidor WebSocket ({e}); probablemente otra instancia ya esta escuchando en el puerto. Cerrando."

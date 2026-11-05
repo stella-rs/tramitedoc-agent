@@ -24,7 +24,7 @@ serde_json.workspace = true
 chrono.workspace = true
 getrandom.workspace = true
 
-# DNIe por PC/SC en macOS y Linux (en Windows llega por el almacén MY).
+# DNIe via PC/SC on macOS and Linux (on Windows it comes through the MY store).
 [target.'cfg(not(windows))'.dependencies]
 td-dnie.workspace = true
 
@@ -34,7 +34,7 @@ td-certstore-macos.workspace = true
 [target.'cfg(windows)'.dependencies]
 td-certstore-windows.workspace = true
 
-# Icono y VERSIONINFO del .exe (usa rc.exe del Windows SDK).
+# .exe icon and VERSIONINFO (uses rc.exe from the Windows SDK).
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"
 

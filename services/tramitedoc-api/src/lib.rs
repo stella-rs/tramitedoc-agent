@@ -1,6 +1,4 @@
-//! Servidor de firma (`tramitedoc-api`): REST compatible con la versión 1.x
-//! y gRPC (`tramitedoc.v1`) en el **mismo puerto**. gRPC requiere HTTP/2: en
-//! claro (h2c) directo, o detrás de un proxy que hable HTTP/2 con el backend.
+//! Signing server: 1.x-compatible REST and gRPC (`tramitedoc.v1`) on the **same port**; gRPC needs HTTP/2 (h2c or an HTTP/2 proxy).
 
 pub mod config;
 
@@ -23,7 +21,7 @@ pub use config::ApiConfig;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// Puertos reemplazables en pruebas.
+/// Ports replaceable in tests.
 pub struct ApiDeps {
     pub keys: Arc<dyn ApiKeyRepository>,
     pub audit: Arc<dyn AuditLog>,
@@ -36,7 +34,7 @@ pub struct ApiDeps {
     pub extra_anchors: Vec<CertificateDer>,
 }
 
-/// "Windows" | "macOS" | "Linux" (para la "Ubicación" de auditoría PAdES).
+/// "Windows" | "macOS" | "Linux" (for the PAdES audit "Ubicación").
 pub fn os_name() -> &'static str {
     match std::env::consts::OS {
         "windows" => "Windows",
@@ -45,7 +43,7 @@ pub fn os_name() -> &'static str {
     }
 }
 
-/// Certificados PEM/DER de `TRUST_ANCHORS`; los ilegibles se avisan.
+/// PEM/DER certificates from `TRUST_ANCHORS`; unreadable ones are warned about.
 pub fn load_anchors(paths: &[String]) -> Vec<CertificateDer> {
     paths
         .iter()
@@ -74,7 +72,7 @@ pub fn use_cases(cfg: &ApiConfig, deps: ApiDeps, agent_version: &str) -> ServerU
     let signing = SigningUseCases {
         files: Arc::new(td_os::LocalFileStore),
         downloader: deps.downloader.clone(),
-        // Sin certificados del equipo: en el servidor solo se firma con PKCS#12.
+        // No machine certificates: the server signs only with PKCS#12.
         certificates: CertificateUseCases::new(Vec::new(), deps.trust),
         pkcs12: pkcs12.clone(),
         timestampers: Arc::new(td_net::tsa::HttpTimestampers),
@@ -117,7 +115,7 @@ async fn access_log(req: Request, next: Next) -> Response {
     resp
 }
 
-/// Servicios gRPC montados junto a la API REST (`/{servicio}/{método}`).
+/// gRPC services mounted next to the REST API (`/{service}/{method}`).
 pub const GRPC_SERVICES: [&str; 6] = [
     "tramitedoc.v1.SystemService",
     "tramitedoc.v1.SigningService",
@@ -127,10 +125,7 @@ pub const GRPC_SERVICES: [&str; 6] = [
     "grpc.reflection.v1.ServerReflection",
 ];
 
-/// REST (`/api/*`) + gRPC (`/tramitedoc.v1.*`, health, reflection).
-///
-/// gRPC se monta por prefijo de servicio (no con `merge`): así cualquier otra
-/// ruta sigue respondiendo el 404 JSON de la API REST.
+/// REST (`/api/*`) + gRPC mounted by service prefix (not `merge`) so any other route keeps the REST JSON 404.
 pub async fn app(server: ServerUseCases) -> axum::Router {
     let grpc = td_grpc::server::api_routes(server.clone(), VERSION)
         .await
