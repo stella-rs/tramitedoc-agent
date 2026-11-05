@@ -1,0 +1,12 @@
+{
+  "name": "list_certificates-empty",
+  "description": "Sin lector ni identidades",
+  "request": {
+    "action": "list_certificates"
+  },
+  "response": {
+    "status": "success",
+    "action": "list_certificates",
+    "count": 0
+  }
+}

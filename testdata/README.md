@@ -10,9 +10,24 @@ ningún sistema real debe confiar en `root-ca.pem`.
 - `root-ca.pem`: CA raíz "Tramitedoc TEST Root CA - NO CONFIAR".
 - `fir.pem`: persona natural, estilo FIR (DNI `12345678` en el CN y en `serialNumber`).
 - `fau.pem`: firma de entidad, estilo FAU (RUC en el CN, DNI `87654321` en `serialNumber`).
+- `apple-dev.pem`: firma de código emitida por "Apple Inc. TEST" (el Keychain lo descarta).
+- `noku.pem`: sin Key Usage; solo se acepta por la convención de nombre `FAU`.
+- `expired.pem`: vencido en 2021, con DNI en `serialNumber` como `DNI:11223344`.
+- `ec256.pem`: clave EC P-256.
 
-La captura empaqueta cada certificado como PKCS#12 con la contraseña `prueba123`. Los `.pfx` no
-se guardan porque `.gitignore` los excluye.
+`scripts/fase0/make_p12.py` empaqueta los certificados en PKCS#12 con la contraseña `prueba123`.
+La extensión es `.p12`, porque `.gitignore` excluye `*.pfx`:
+
+- `fir.p12` y `ec256.p12`: PBES2/AES.
+- `fir-legacy.p12` y `ec256-legacy.p12`: PBES1/3DES. Son los que aceptan `security import` en
+  macOS e `Import-PfxCertificate` en el CI de Windows.
+
+`expected.json`: valores que produce el **código real del agente Python** para cada certificado:
+modelos de DNIe, Windows y Keychain, filtros y `certificate_details`. Lo genera
+`scripts/fase0/x509_expected.py` y lo comprueba `crates/td-x509/tests/python_parity.rs`.
+
+Además, `capture_ws.py` genera `.pfx` temporales de `fir` y `fau` para los casos con `pfx_url`;
+esos no se guardan.
 
 ## `pdf/source/`: PDFs de entrada
 

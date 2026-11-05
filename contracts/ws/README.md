@@ -14,9 +14,18 @@ uv run python scripts/fase0/capture_ws.py --tsa-url http://timestamp.digicert.co
 ```
 
 `capture_ws.py` ejecuta el dispatcher real (`server._dispatch`) en proceso. Solo reemplaza lo que
-depende del equipo: abrir archivos o carpetas, apps de firma instaladas, almacén de certificados
-y DNIe, y conversión con LibreOffice o Word. La firma usa pyHanko de verdad, con un PFX de prueba
-que se sirve por HTTP local. La captura actual se hizo en macOS.
+depende del equipo: abrir archivos o carpetas, apps de firma instaladas y conversión con
+LibreOffice o Word. Para certificados simula **solo el hardware**: la tarjeta DNIe (que devuelve
+`fir.pem` con bytes de relleno, como una lectura APDU real) y las identidades del Keychain
+(`fau`, `apple-dev`, `root-ca`, `noku`, `expired`). El modelo, los filtros y los ids los arma el
+código real del agente. La firma usa pyHanko de verdad, con un PFX de prueba que se sirve por
+HTTP local. La captura actual se hizo en macOS.
+
+Para volver a capturar solo algunos casos, sin tocar el corpus golden:
+
+```bash
+uv run python scripts/fase0/capture_ws.py --only list_certificates certificate_details
+```
 
 ## Formato de cada caso
 
@@ -48,8 +57,30 @@ Marcadores de normalización (el adaptador Rust debe aplicar los mismos antes de
 3. **Los campos vacíos se omiten** en las respuestas exitosas (`null`, `""`, `[]`, `{}`), pero
    `false` y `0` se conservan. Ej.: un PDF sin firmas responde `count: 0` y **sin** `signatures`.
 4. Tipos de error en uso: `invalid_json`, `unknown_command`, `invalid_params` (solo
-   `certificate_details`) y `handler_error` para **cualquier** excepción, incluidos parámetros
-   faltantes y `CAN_REQUIRED`. El SGD distingue casos por el texto de `message`.
+   `certificate_details` sin `certificate_id`) y `handler_error` para **cualquier** excepción,
+   incluidos los parámetros faltantes. El SGD distingue casos por el texto de `message`.
+
+## Certificados: detalles de formato
+
+- `list_certificates`: fechas con `str(datetime)` (`2026-01-01 00:00:00+00:00`) y número de serie
+  en **hexadecimal** (`1001`).
+- `certificate_details`: `data` es un JSON **en texto** (`json.dumps`, con `ensure_ascii=True`),
+  con fechas `isoformat()` (`2026-01-01T00:00:00+00:00`) y número de serie en **decimal** (`4097`).
+- `subject`/`issuer`: RFC 4514 de `cryptography`, en orden inverso, con OID numérico para lo que
+  no tiene nombre corto (`2.5.4.42=` GN, `2.5.4.4=` SN, `2.5.4.5=` serialNumber).
+- Ids: DNIe y Windows `<dni>-<serial hex>` (o solo el serial si no hay DNI); Keychain
+  `keychain-<sha1 del DER>`.
+- DNI: el DNIe lo toma solo del CN (`FIR`/`AUT`); Windows y Keychain prueban primero
+  `serialNumber` (`PNOPE-`, `PNOJ-`, `DNI:`).
+- `can` no es el CAN del DNIe v3: filtra por DNI los certificados de Keychain y Windows (los que no
+  tienen DNI pasan siempre). El DNIe no se filtra. En el código actual no hay ningún
+  `CAN_REQUIRED`.
+- Keychain: se descartan firma de código (EKU `codeSigning`), emisores con "Apple" en `O=` y CAs.
+  Los vencidos **se listan** con `is_valid: false`.
+- En macOS y Linux, un id que no es de Keychain se resuelve leyendo el DNIe **sin comparar el id**
+  (caso `certificate_details-unknown`).
+- Los errores que vienen de `KeyError` llevan comillas simples:
+  `'Identidad de Keychain no encontrada: …'`.
 
 ## Diferencias entre la documentación y el código
 
@@ -81,5 +112,14 @@ comportamiento **actual**:
   (caso `sign_document-tsa`, "The signer's certificate could not be validated"). No cae a
   PAdES-B-B.
 - `broken-xref.pdf` se rechaza al contar páginas (`handler_error`), aunque `strict=False`.
+- **DNIe con certificado ilegible**: Python construye un certificado "sintético" firmado con una
+  clave EC aleatoria y lo usa en la firma, así que la firma resultante no se puede validar. La
+  versión Rust devuelve un error.
+- **CAPI legacy en Windows**: `CryptSignHash` devuelve la firma en little-endian y Python no la
+  invierte, así que esas firmas no deberían verificar. Si `CALG_SHA_256` no está disponible, Python
+  cae a SHA-1/MD5 con un digest SHA-256, lo que tampoco funciona. Rust invierte la firma y, si el
+  proveedor no soporta el hash, devuelve un error claro.
+- `verify_pin` interpreta cualquier SW `>= 0x63C0` como "PIN incorrecto" (incluido, por ejemplo,
+  `6A82`). Rust solo usa ese mensaje para `63Cx`.
 - Rutas sin sanear: `filename`, `subfolder` y `year` se concatenan a `documents_path` sin validar
   `..`.

@@ -85,14 +85,29 @@ class Env:
     docs: Path
     http: str
     opened: list[str] = field(default_factory=list)
+    card_present: bool = True
+    keychain_present: bool = True
+
+
+# Contenido simulado de la tarjeta DNIe y del Keychain (en este orden).
+DNIE_TRAILING = b"\x90\x00\xff\xff"
+KEYCHAIN_CERTS = ["fau", "apple-dev", "root-ca", "noku", "expired"]
+
+
+def _der(name: str) -> bytes:
+    cert = x509.load_pem_x509_certificate((PKI / f"{name}.pem").read_bytes())
+    return cert.public_bytes(serialization.Encoding.DER)
+
+
+def _keychain_id(name: str) -> str:
+    return "keychain-" + hashlib.sha1(_der(name)).hexdigest()
 
 
 def _install_stubs(env: Env) -> None:
     """Reemplaza solo lo que depende del equipo; el resto es código real."""
     from tramitedoc_agent.handlers import files, folder
     from tramitedoc_agent.launcher import detector
-    from tramitedoc_agent.models import Certificate, SignApp
-    from tramitedoc_agent.signature import certificates
+    from tramitedoc_agent.models import SignApp
 
     # Identidad del equipo fija: la "Ubicación" PAdES (_build_audit_location)
     # incluye usuario, IP y hostname, y no deben quedar datos reales en el repo.
@@ -113,25 +128,31 @@ def _install_stubs(env: Env) -> None:
                 version="1.5.4", is_default=True),
     ]
 
-    fir = x509.load_pem_x509_certificate((PKI / "fir.pem").read_bytes())
+    # Certificados: se simula SOLO el hardware (tarjeta DNIe) y el Keychain;
+    # el modelo, los filtros y los ids los arma el código real del agente.
+    from tramitedoc_agent.signature.certificates import macos, unix
+    from tramitedoc_agent.signature.dnie.version import DnieVersion
 
-    def fake_list(can: str = "", tsl_url: str = "") -> list[Certificate]:
-        if can == "000000":
-            raise RuntimeError("CAN_REQUIRED")
-        return [Certificate(
-            id="PNOPE-12345678", subject=fir.subject.rfc4514_string(), issuer=fir.issuer.rfc4514_string(),
-            serial_number=str(fir.serial_number), not_before=fir.not_valid_before_utc,
-            not_after=fir.not_valid_after_utc, common_name="PRUEBA PEREZ JUAN CARLOS FIR 12345678 hard",
-            is_valid=True, source="dnie", dni="12345678",
-        )]
+    class _FakeCard:
+        def __enter__(self) -> "_FakeCard":
+            return self
 
-    def fake_get(cert_id: str) -> x509.Certificate:
-        if cert_id != "PNOPE-12345678":
-            raise RuntimeError(f"Certificado no encontrado: {cert_id}")
-        return fir
+        def __exit__(self, *_: Any) -> None:
+            pass
 
-    certificates.list_certificates = fake_list
-    certificates.get_certificate_by_id = fake_get
+    def fake_open_card() -> _FakeCard:
+        if not env.card_present:
+            raise RuntimeError("No se detectó ningún lector de tarjetas")
+        return _FakeCard()
+
+    unix.open_card = fake_open_card
+    unix.detect_version = lambda _card: DnieVersion.V2
+    # Las lecturas APDU reales traen bytes de relleno después del DER.
+    unix.read_cert_v2 = lambda _card: _der("fir") + DNIE_TRAILING
+
+    keychain = [_der(n) for n in KEYCHAIN_CERTS]
+    macos._list_identities = lambda: list(range(len(keychain))) if env.keychain_present else []
+    macos._identity_cert_der = lambda i: keychain[i]
 
     def no_converter(*_: Any) -> str:
         raise RuntimeError("sin software de conversión (stub de captura)")
@@ -164,7 +185,10 @@ def _normalize(value: Any, env: Env, key: str = "") -> Any:
     if key == "platform":
         return "<PLATFORM>"
     if key == "data" and len(value) > 64:
-        return f"<base64:{len(base64.b64decode(value))}>"
+        try:  # estricto: `certificate_details` usa `data` para un JSON en texto
+            return f"<base64:{len(base64.b64decode(value, validate=True))}>"
+        except ValueError:
+            pass
     if key == "date" and _PDF_DATE.match(value):
         return "<PDF_DATE>"
     value = value.replace(str(env.docs), "<DOCS>").replace(env.http, "<HTTP>")
@@ -223,15 +247,27 @@ def build_cases(env: Env, tsa_url: str | None) -> list[Case]:
              {"action": "get_machine_info"}),
         Case("list_sign_apps", "Apps de firma instaladas (stub)", {"action": "list_sign_apps"}),
 
-        # --- certificados (almacén stub; forma de la respuesta real) ---
-        Case("list_certificates", "Listar certificados", {"action": "list_certificates", "can": ""}),
-        Case("list_certificates-can-required", "DNIe v3 sin CAN válido",
-             {"action": "list_certificates", "can": "000000"}),
-        Case("certificate_details", "Detalle de certificado",
-             {"action": "certificate_details", "certificate_id": "PNOPE-12345678"}),
-        Case("certificate_details-missing-id", "Sin certificate_id", {"action": "certificate_details"}),
-        Case("certificate_details-unknown", "certificate_id inexistente",
+        # --- certificados (tarjeta DNIe y Keychain simulados; modelo real) ---
+        Case("list_certificates", "DNIe + Keychain (con filtros de firma)", {"action": "list_certificates", "can": ""}),
+        Case("list_certificates-can", "CAN filtra el Keychain por DNI; el DNIe no se filtra",
+             {"action": "list_certificates", "can": "87654321"}),
+        Case("list_certificates-no-card", "Sin lector: solo el Keychain", {"action": "list_certificates"},
+             setup=lambda e: setattr(e, "card_present", False)),
+        Case("list_certificates-empty", "Sin lector ni identidades", {"action": "list_certificates"},
+             setup=lambda e: (setattr(e, "card_present", False), setattr(e, "keychain_present", False))),
+        Case("certificate_details-dnie", "Detalle del certificado del DNIe",
+             {"action": "certificate_details", "certificate_id": "12345678-1001"}),
+        Case("certificate_details-keychain", "Detalle de una identidad del Keychain",
+             {"action": "certificate_details", "certificate_id": _keychain_id("fau")}),
+        Case("certificate_details-unknown-keychain", "Id de Keychain inexistente",
+             {"action": "certificate_details", "certificate_id": "keychain-" + "0" * 40}),
+        Case("certificate_details-unknown",
+             "Id desconocido: en macOS/Linux se lee el DNIe, sin comparar el id",
              {"action": "certificate_details", "certificate_id": "NOPE"}),
+        Case("certificate_details-no-card", "Id desconocido y sin lector",
+             {"action": "certificate_details", "certificate_id": "NOPE"},
+             setup=lambda e: setattr(e, "card_present", False)),
+        Case("certificate_details-missing-id", "Sin certificate_id", {"action": "certificate_details"}),
 
         # --- archivos ---
         Case("download_to_temp", "Descargar a TEMP", {
@@ -361,7 +397,7 @@ def _tamper(env: Env) -> None:
 # Ejecución
 # ---------------------------------------------------------------------------
 
-async def run(tsa_url: str | None) -> None:
+async def run(tsa_url: str | None, only: list[str]) -> None:
     from tramitedoc_agent import server
     from tramitedoc_agent.config import Config
 
@@ -383,14 +419,23 @@ async def run(tsa_url: str | None) -> None:
     _install_stubs(env)
     cfg = Config(documents_path=str(docs), tsl_url="", logo_url="", tsa_url="")
 
-    for old in CASES.glob("*.json"):
-        old.unlink()
-    for old in GOLDEN.glob("*.pdf"):
-        old.unlink()
+    if only:
+        # Captura parcial: reemplaza solo esos fixtures, sin tocar el corpus golden.
+        for old in CASES.glob("*.json"):
+            if any(old.stem.startswith(p) for p in only):
+                old.unlink()
+    else:
+        for old in CASES.glob("*.json"):
+            old.unlink()
+        for old in GOLDEN.glob("*.pdf"):
+            old.unlink()
     GOLDEN.mkdir(parents=True, exist_ok=True)
 
     manifest: list[dict] = []
     for case in build_cases(env, tsa_url):
+        if only and not any(case.name.startswith(p) for p in only):
+            continue
+        env.card_present = env.keychain_present = True
         if case.setup:
             case.setup(env)
         env.opened.clear()
@@ -423,6 +468,12 @@ async def run(tsa_url: str | None) -> None:
         elif case.golden:
             print(f"    !! se esperaba un PDF golden y la firma falló: {response.get('message')}")
 
+    if only:
+        srv.shutdown()
+        shutil.rmtree(work, ignore_errors=True)
+        print("\ncaptura parcial: corpus golden sin cambios")
+        return
+
     (GOLDEN / "manifest.json").write_text(json.dumps({
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "generator": "scripts/fase0/capture_ws.py (agente Python + pyHanko)",
@@ -439,8 +490,10 @@ async def run(tsa_url: str | None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tsa-url", default=None, help="TSA RFC 3161 para los casos PAdES-B-T")
+    parser.add_argument("--only", nargs="*", default=[], metavar="PREFIJO",
+                        help="capturar solo los casos cuyo nombre empieza así (no toca el corpus golden)")
     args = parser.parse_args()
-    asyncio.run(run(args.tsa_url))
+    asyncio.run(run(args.tsa_url, args.only))
 
 
 if __name__ == "__main__":
