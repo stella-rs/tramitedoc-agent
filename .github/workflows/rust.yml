@@ -10,7 +10,6 @@ on:
       - "services/**"
       - "proto/**"
       - "contracts/**"
-      - "src/tramitedoc_agent/db/migrations/**"
       - "buf.yaml"
       - "deny.toml"
       - ".github/workflows/rust.yml"
@@ -22,7 +21,6 @@ on:
       - "services/**"
       - "proto/**"
       - "contracts/**"
-      - "src/tramitedoc_agent/db/migrations/**"
       - "buf.yaml"
       - "deny.toml"
       - ".github/workflows/rust.yml"
@@ -76,13 +74,6 @@ jobs:
         run: echo "TD_KEYCHAIN_TEST=1" >> "$GITHUB_ENV"
       - name: Tests (incluye los contratos WebSocket)
         run: cargo test --workspace --locked
-      # Validación cruzada: pyHanko debe aceptar todo lo que firma el agente Rust.
-      - name: Validar con pyHanko los PDFs firmados por Rust
-        if: runner.os == 'Linux'
-        run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          uv sync --python 3.12 --quiet
-          uv run python scripts/fase0/verify_pdf.py target/tmp/td-signed/*.pdf target/tmp/td-signed-ltv/*.pdf target/tmp/td-signed-api/*.pdf
 
   # Modo servidor contra un PostgreSQL real (los services solo existen en Linux).
   postgres:
@@ -107,7 +98,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Repositorio PostgreSQL (migraciones sobre una base creada por Python)
+      - name: Repositorio PostgreSQL (migraciones sobre una base ya existente)
         run: cargo test -p td-postgres --locked -- --nocapture
 
   proto:

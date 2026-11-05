@@ -23,22 +23,24 @@ async fn fresh() -> Option<Postgres> {
     Some(pg)
 }
 
-const PY_MIGRATIONS: [&str; 2] = [
-    include_str!("../../../../src/tramitedoc_agent/db/migrations/001_initial.sql"),
-    include_str!("../../../../src/tramitedoc_agent/db/migrations/002_add_sub.sql"),
+/// El esquema tal como lo dejan las versiones 1.x (`tramitedoc-agent migrate`
+/// ejecuta los mismos archivos, sin registrarlos en `_sqlx_migrations`).
+const LEGACY_SCHEMA: [&str; 2] = [
+    include_str!("../migrations/0001_initial.sql"),
+    include_str!("../migrations/0002_add_sub.sql"),
 ];
 
 #[tokio::test]
 async fn postgres_repository() {
     let Some(pg) = fresh().await else { return };
 
-    // Base creada por el agente Python (`tramitedoc-agent migrate`), con una
-    // key emitida por Python: sqlx migra encima sin perder nada.
-    for sql in PY_MIGRATIONS {
+    // Base creada por la versión 1.x, con una key emitida por ella: sqlx migra
+    // encima sin perder nada.
+    for sql in LEGACY_SCHEMA {
         pg.pool().execute(sql).await.unwrap();
     }
     let legacy = "tda_".to_string() + &"ab".repeat(32);
-    sqlx::query("INSERT INTO api_keys (name, key_hash) VALUES ('Python', $1)")
+    sqlx::query("INSERT INTO api_keys (name, key_hash) VALUES ('v1', $1)")
         .bind(td_application::server::hash_key(&legacy))
         .execute(pg.pool())
         .await
@@ -49,11 +51,11 @@ async fn postgres_repository() {
         .find_by_hash(&td_application::server::hash_key(&legacy))
         .await
         .unwrap()
-        .expect("la key de Python sigue valiendo");
-    assert_eq!(found.name, "Python");
+        .expect("la key de la 1.x sigue valiendo");
+    assert_eq!(found.name, "v1");
     assert!(found.is_active && !found.check_domains && found.expires_at.is_none());
 
-    // Alta con opciones (Python las ignoraba).
+    // Alta con opciones (la 1.x las ignoraba).
     let k = pg
         .insert(NewApiKey {
             name: "SGD".into(),
