@@ -47,6 +47,13 @@ const PHASE3: &[&str] = &[
     "list_document_signatures-a4-second-F",
     "list_document_signatures-unsigned",
     "list_document_signatures-missing-params",
+    // Fase 4: validación sobre los PDFs firmados por Rust.
+    "validate_document-a4-default-F",
+    "validate_document-3p-all-F",
+    "validate_document-vb-stack-F",
+    "validate_document-a4-second-F",
+    "validate_document-unsigned",
+    "validate_document-tampered",
 ];
 
 /// Diferencias intencionales con el agente Python (ver `contracts/ws/README.md`).
@@ -80,6 +87,7 @@ async fn phase3_fixtures_match_python_agent() {
         agent.app.clone(),
         agent.certs.clone(),
         agent.signing.clone(),
+        agent.validation.clone(),
     );
     let docs = agent.docs.display().to_string();
     let norm = Norm {
@@ -95,6 +103,13 @@ async fn phase3_fixtures_match_python_agent() {
             .iter()
             .find(|c| c.name == *name)
             .unwrap_or_else(|| panic!("falta el fixture {name}"));
+        if *name == "validate_document-tampered" {
+            // Mismo cambio que `_tamper()` de la captura: un byte dentro de lo firmado.
+            let mut bytes = std::fs::read(agent.docs.join("TEMP/a4-default[F].pdf")).unwrap();
+            let i = bytes.windows(8).position(|w| w == b"Pagina 1").unwrap();
+            bytes[i..i + 8].copy_from_slice(b"PAGINA 9");
+            std::fs::write(agent.docs.join("TEMP/tampered.pdf"), bytes).unwrap();
+        }
         let raw = dispatcher
             .handle(&materialize(&case.request, &http, &docs))
             .await;
@@ -128,6 +143,23 @@ async fn phase3_fixtures_match_python_agent() {
                     || !got["message"].as_str().unwrap_or("").starts_with(prefix)
                 {
                     failures.push(format!("{name}\n  obtenido: {got}"));
+                }
+                continue;
+            }
+            "validate_document-tampered" => {
+                let sig = &got["signatures"][0];
+                let ok = got["valid"] == false
+                    && sig["structural_valid"] == true
+                    && sig["crypto_valid"] == false
+                    && sig["error"].as_str().unwrap_or("").contains("modificado")
+                    && got["message"]
+                        .as_str()
+                        .unwrap_or("")
+                        .starts_with("Signature FirmaDigital1 crypto invalid");
+                if !ok {
+                    failures.push(format!(
+                        "{name}: se esperaba detectar la alteración\n  obtenido: {got}"
+                    ));
                 }
                 continue;
             }

@@ -138,6 +138,7 @@ async fn phase2_fixtures_match_python_agent() {
         agent.app.clone(),
         agent.certs.clone(),
         agent.signing.clone(),
+        agent.validation.clone(),
     );
     let norm = Norm {
         docs: agent.docs.display().to_string(),

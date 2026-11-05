@@ -108,16 +108,20 @@ declaradas en `services/tramitedoc-agent/tests/contract_phase3.rs`:
 - `sign_document-tsa`: Rust firma PAdES-B-T; Python fallaba (intentaba LTV sin poder validar la cadena).
 - `sign_document-broken-xref`: mensaje propio ("No se pudo leer el PDF: tabla xref dañada …").
 - `sign_document-bad-pfx-password`: se compara el prefijo; el detalle viene de la biblioteca PKCS#12.
+- `validate_document-tampered`: Rust detecta la alteración (`valid: false`, `crypto_valid: false`).
+  Los demás `validate_document` coinciden con Python validando con la CA de prueba como raíz.
 
 ## Hallazgos que la versión Rust no debe copiar
 
 Se documentan aquí para decidir si se corrigen también en Python. Los fixtures reflejan el
 comportamiento **actual**:
 
-- **`validate_document` da por válido un PDF alterado** (caso `validate_document-tampered`):
+- **`validate_document` da por válido un PDF alterado** (caso `validate_document-tampered`;
+  corregido en Rust en la fase 4):
   `crypto_valid` solo revisa `revoked` y `coverage`, e ignora `status.intact` y `status.valid` de
   pyHanko. pyHanko sí detecta la alteración (`intact=False`).
-- **`trust_chain_verified` es `true` aunque la cadena no se pudo construir**: pyHanko captura el
+- **`trust_chain_verified` es `true` aunque la cadena no se pudo construir** (corregido en Rust en
+  la fase 4, con las CAs de la TSL como raíces): pyHanko captura el
   `PathBuildingError` internamente y el handler pone `True` sin mirar `status.trusted`. Los
   fixtures usan una CA de prueba que no es de confianza y aun así marcan `true`.
 - **Con TSA configurada, firmar con una cadena que no se puede validar falla por completo**

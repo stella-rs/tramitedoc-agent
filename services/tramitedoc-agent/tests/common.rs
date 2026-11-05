@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use td_application::{
     CertificateUseCases, DesktopDeps, DesktopUseCases, SigningConfig, SigningUseCases,
+    ValidationUseCases,
 };
 use td_domain::model::MachineInfo;
 use td_domain::model::SignApp;
@@ -80,6 +81,7 @@ pub struct TestAgent {
     pub app: DesktopUseCases,
     pub certs: CertificateUseCases,
     pub signing: SigningUseCases,
+    pub validation: ValidationUseCases,
     pub docs: PathBuf,
     pub opened: Arc<Mutex<Vec<PathBuf>>>,
     _dir: tempfile::TempDir,
@@ -142,11 +144,14 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
             default_logo_url: String::new(),
             default_tsa_url: String::new(),
         },
+        ltv: None,
     };
+    let validation = test_validation(&docs);
     TestAgent {
         app,
         certs,
         signing,
+        validation,
         docs,
         opened,
         _dir: dir,
@@ -273,4 +278,21 @@ fn is_pdf_date(s: &str) -> bool {
     s.len() > 14
         && s[..14].bytes().all(|b| b.is_ascii_digit())
         && matches!(s.as_bytes()[14], b'-' | b'+' | b'Z')
+}
+
+/// Validación sin red que confía solo en la CA de prueba.
+pub fn test_validation(docs: &Path) -> ValidationUseCases {
+    let pem = std::fs::read(repo_root().join("testdata/pki/root-ca.pem")).unwrap();
+    ValidationUseCases {
+        files: Arc::new(LocalFileStore),
+        downloader: Arc::new(td_net::HttpDownloader::new().unwrap()),
+        trust: Arc::new(NoTsl),
+        extra_anchors: td_pades::validate::certificates_from(&pem)
+            .into_iter()
+            .map(td_domain::model::CertificateDer)
+            .collect(),
+        network: None,
+        clock: Arc::new(SystemClock),
+        documents_path: docs.to_path_buf(),
+    }
 }

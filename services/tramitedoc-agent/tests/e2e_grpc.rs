@@ -15,16 +15,18 @@ async fn start() -> (String, common::TestAgent) {
     let agent = common::test_agent();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = format!("http://{}", listener.local_addr().unwrap());
-    let (app, certs, signing) = (
+    let (app, certs, signing, validation) = (
         agent.app.clone(),
         agent.certs.clone(),
         agent.signing.clone(),
+        agent.validation.clone(),
     );
     tokio::spawn(td_grpc::serve(
         listener,
         app,
         certs,
         signing,
+        validation,
         TOKEN.into(),
         std::future::pending(),
     ));
@@ -149,6 +151,7 @@ async fn certificate_service_with_simulated_dnie() {
         agent.app.clone(),
         agent.certs.clone(),
         agent.signing.clone(),
+        agent.validation.clone(),
         TOKEN.into(),
         std::future::pending(),
     ));
@@ -196,7 +199,7 @@ async fn signing_service_signs_and_lists() {
     use td_proto::v1::signing_service_client::SigningServiceClient;
     use td_proto::v1::*;
 
-    let (addr, _agent) = start().await;
+    let (addr, agent) = start().await;
     let http = common::serve_testdata().await;
     let pdf = std::fs::read(common::repo_root().join("testdata/pdf/source/a4-3p.pdf")).unwrap();
     let mut signing = SigningServiceClient::connect(addr.clone()).await.unwrap();
@@ -254,4 +257,40 @@ async fn signing_service_signs_and_lists() {
         ("TESTER QUISPE MARIA", "87654321")
     );
     assert!(list.signatures[0].signing_time.is_some());
+
+    // Validación: íntegra y de confianza (CA de prueba); alterada, inválida.
+    let mut content = std::fs::read(agent.docs.join("TEMP/grpc[F].pdf")).unwrap();
+    let ok = documents
+        .validate_document(authed(ValidateDocumentRequest {
+            document: Some(DocumentSource {
+                source: Some(document_source::Source::Content(content.clone())),
+                filename: String::new(),
+            }),
+        }))
+        .await
+        .unwrap()
+        .into_inner();
+    assert!(
+        ok.valid
+            && ok
+                .signatures
+                .iter()
+                .all(|s| s.intact && s.signature_valid && s.trusted),
+        "{ok:?}"
+    );
+    assert_eq!(ok.signatures[0].coverage(), Coverage::EntireRevision);
+    assert_eq!(ok.signatures[1].coverage(), Coverage::EntireFile);
+    let i = content.windows(8).position(|w| w == b"Pagina 1").unwrap();
+    content[i] = b'X';
+    let bad = documents
+        .validate_document(authed(ValidateDocumentRequest {
+            document: Some(DocumentSource {
+                source: Some(document_source::Source::Content(content)),
+                filename: String::new(),
+            }),
+        }))
+        .await
+        .unwrap()
+        .into_inner();
+    assert!(!bad.valid && !bad.signatures[0].intact, "{bad:?}");
 }

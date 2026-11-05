@@ -15,6 +15,7 @@ td-net.workspace = true
 td-ws.workspace = true
 td-grpc.workspace = true
 td-pkcs12.workspace = true
+td-pades.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

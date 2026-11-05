@@ -32,6 +32,7 @@ async fn start(
             agent.app.clone(),
             agent.certs.clone(),
             agent.signing.clone(),
+            agent.validation.clone(),
         ),
         async {
             let _ = rx.await;

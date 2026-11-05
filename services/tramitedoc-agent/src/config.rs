@@ -25,6 +25,12 @@ pub struct AgentConfig {
     pub allowed_origins: Vec<String>,
     /// `/ContactInfo` de las firmas.
     pub contact_email: String,
+    /// Raíces de confianza adicionales a la TSL (rutas a certificados PEM o DER).
+    pub trust_anchors: Vec<String>,
+    /// Con TSA, agregar información de validación a largo plazo (PAdES-B-LT).
+    pub ltv: bool,
+    /// Validar consultando AIA, OCSP y CRL en línea.
+    pub validation_online: bool,
 }
 
 impl Default for AgentConfig {
@@ -41,6 +47,9 @@ impl Default for AgentConfig {
             grpc_port: DEFAULT_GRPC_PORT,
             allowed_origins: Vec::new(),
             contact_email: "otic@regionayacucho.gob.pe".into(),
+            trust_anchors: Vec::new(),
+            ltv: true,
+            validation_online: true,
         }
     }
 }
