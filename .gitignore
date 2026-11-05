@@ -1,11 +1,11 @@
 # Rust
 /target/
 
-# Builds locales (make build, make installer-windows)
+# Local builds (make build, make installer-windows)
 dist/
 installers/windows/installer.iss.tmp
 
-# Configuración local del servidor
+# Local server configuration
 .env
 
 # IDEs
@@ -18,12 +18,19 @@ installers/windows/installer.iss.tmp
 .DS_Store
 Thumbs.db
 
-# Logs y temporales
+# Logs and temporary files
 logs/
 *.log
 temp/
 
-# Certificados de firma de código (privados, nunca deben subirse)
+# Code-signing and personal certificates (private, never commit)
 certs/
 *.pfx
 *.cer
+
+# Real-certificate test run (make test-real): certificates and signed outputs stay local
+testdata/real/*
+!testdata/real/README.md
+!testdata/real/certs/
+testdata/real/certs/*
+!testdata/real/certs/.gitkeep

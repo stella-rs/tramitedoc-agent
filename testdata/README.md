@@ -60,9 +60,10 @@ byte a byte: la fecha de firma cambia en cada ejecución.
 
 ## Pendiente: casos que no se pueden generar en CI
 
-Requieren hardware o documentos reales. Se agregan a mano en `golden/real/`, con
-autorización y sin datos personales:
+Requieren hardware o documentos reales, y nunca se suben al repositorio.
 
+- **Hecho:** firma y visto bueno con un `.pfx` real sobre todos los PDF de `pdf/source/`, contra la
+  TSL de INDECOPI y OCSP/CRL en línea: `make test-real` (ver [`real/README.md`](real/README.md)).
 - DNIe v1/v2 y v3 (con CAN) en Windows y macOS.
 - Certificados del almacén de Windows (CNG/CAPI) y del Keychain de macOS.
 - PAdES-B-T con la TSA real (RENIEC u ONPE) y un certificado de cadena válida.

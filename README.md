@@ -135,6 +135,10 @@ cargo test --workspace
 - **Almacenes reales** en la CI: Keychain temporal (macOS) y almacén MY con la PKI de prueba
   (Windows).
 - **PostgreSQL**: `TD_TEST_DATABASE_URL=postgres://... make test-db` (la base se borra).
+- **Certificados reales** (a pedido, nunca en la CI): `TD_REAL_PFX_PASSWORD=… make test-real` firma todos
+  los casos con los `.pfx` de `testdata/real/certs/` y deja los PDF, el esperado al lado y un
+  `REPORT.md` en `testdata/real/out/` (todo ignorado por git). Ver
+  [`testdata/real/README.md`](testdata/real/README.md).
 
 ## Publicación
 
