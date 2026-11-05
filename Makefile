@@ -14,9 +14,9 @@ endif
 
 VERSION := $(shell cargo metadata --no-deps --format-version 1 2>/dev/null | sed -n 's/.*"name":"tramitedoc-agent","version":"\([^"]*\)".*/\1/p')
 
-.PHONY: help version check fmt lint test test-db test-sign test-real run api db db-down build build-api installer-windows \
+.PHONY: help version check fmt lint test test-sign test-real run build installer-windows \
 	install-windows uninstall-windows install-macos uninstall-macos install-linux uninstall-linux \
-	stop-windows cert-windows docker-api tag clean
+	stop-windows cert-windows tag clean
 
 help: ## Mostrar ayuda
 	@echo "tramitedoc-agent v$(VERSION)"
@@ -33,12 +33,8 @@ fmt: ## Verificar formato
 lint: ## Clippy sin advertencias
 	cargo clippy --workspace --all-targets --locked -- -D warnings
 
-test: ## Pruebas (contratos WebSocket y REST incluidos)
+test: ## Pruebas (contratos WebSocket incluidos)
 	cargo test --workspace --locked
-
-test-db: ## Pruebas de PostgreSQL (la base TD_TEST_DATABASE_URL se BORRA)
-	@test -n "$(TD_TEST_DATABASE_URL)" || (echo "Definir TD_TEST_DATABASE_URL (base desechable)"; exit 1)
-	cargo test -p td-postgres --locked
 
 test-sign: ## Firma los 17 casos con la PKI de prueba y compara con testdata/test/out (resultado en target/test-sign; UPDATE=1 reescribe la referencia)
 	TD_UPDATE_REFERENCE=$(UPDATE) cargo test -p tramitedoc-agent --test signing_report test_pki -- --ignored --nocapture
@@ -50,25 +46,10 @@ test-real: ## Firma todos los casos con los .pfx de testdata/real/certs (TD_REAL
 run: ## Agente de escritorio (WebSocket 127.0.0.1:8765 + gRPC local)
 	cargo run -p tramitedoc-agent
 
-api: db ## Servidor REST + gRPC en :8000 (lee .env)
-	cargo run -p tramitedoc-api -- serve
-
-db: ## Levantar PostgreSQL de desarrollo (Docker)
-	docker compose up -d tramitedoc-db
-
-db-down: ## Detener PostgreSQL de desarrollo
-	docker compose down
-
 build: ## Compilar el agente (release) en dist/
 	cargo build --release --locked -p tramitedoc-agent
 	@$(MKDIR_DIST)
 	$(COPY) target/release/$(BINARY) dist/$(BINARY)
-
-build-api: ## Compilar el servidor (release)
-	cargo build --release --locked -p tramitedoc-api
-
-docker-api: ## Imagen Docker del servidor
-	docker build -f docker/Dockerfile.api -t tramitedoc-api:$(VERSION) .
 
 installer-windows: build ## Instalador de Windows en dist/release (Inno Setup; SIGN=1 firma con eSigner)
 	@powershell -Command "if ('$(SIGN)') { & installers/windows/sign.ps1 -FilePath dist\tramitedoc-agent.exe }"

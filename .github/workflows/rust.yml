@@ -74,32 +74,6 @@ jobs:
       - name: Tests (incluye los contratos WebSocket)
         run: cargo test --workspace --locked
 
-  # Server mode against a real PostgreSQL (service containers only exist on Linux).
-  postgres:
-    name: PostgreSQL (td-postgres)
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_PASSWORD: td
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      # The database is wiped at the start of the test (it belongs to the job container).
-      TD_TEST_DATABASE_URL: postgres://postgres:td@127.0.0.1:5432/postgres
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Repositorio PostgreSQL (migraciones sobre una base ya existente)
-        run: cargo test -p td-postgres --locked -- --nocapture
-
   proto:
     name: Protobuf (buf)
     runs-on: ubuntu-latest
