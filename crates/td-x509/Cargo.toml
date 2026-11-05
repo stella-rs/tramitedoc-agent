@@ -1,6 +1,6 @@
 [package]
 name = "td-x509"
-description = "Utilidades X.509, extracción de DNI y parser de la TSL de INDECOPI"
+description = "X.509 sin I/O: parseo, RFC 4514 como cryptography, DNI, filtros de firma y TSL de INDECOPI"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,12 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+x509-cert.workspace = true
+sha1.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true

@@ -11,7 +11,8 @@ use std::time::Duration;
 
 use crate::Result;
 use crate::model::{
-    CertificateDer, CertificateId, CleanupReport, DigestAlgorithm, MachineInfo, SignApp,
+    CertificateDer, CertificateInfo, CleanupReport, DigestAlgorithm, MachineInfo, SignApp,
+    TrustedIssuers,
 };
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -76,17 +77,19 @@ pub trait Clock: Send + Sync {
 }
 
 // ---------------------------------------------------------------------------
-// Fases 2–3: certificados y firma
+// Fase 2: certificados y firma de digests
 // ---------------------------------------------------------------------------
 
 /// Firma un **digest**. La clave privada nunca sale del dispositivo (DNIe,
 /// token, almacén del SO): el motor PAdES calcula el hash de los atributos
 /// firmados y delega solo la operación de firma.
+///
+/// Resultado: RSA → firma PKCS#1 v1.5 (con `DigestInfo` para `algorithm`);
+/// ECDSA → firma en DER (`SEQUENCE { r, s }`), lista para CMS.
 pub trait Signer: Send + Sync {
-    /// Certificado del firmante y, si se conoce, su cadena (sin la raíz).
+    /// Certificado del firmante primero y, si se conoce, su cadena (sin la raíz).
     fn certificate_chain(&self) -> &[CertificateDer];
 
-    /// Devuelve la firma (PKCS#1 v1.5 o ECDSA según la clave) sobre `digest`.
     fn sign_digest<'a>(
         &'a self,
         algorithm: DigestAlgorithm,
@@ -94,16 +97,42 @@ pub trait Signer: Send + Sync {
     ) -> BoxFuture<'a, Result<Vec<u8>>>;
 }
 
-/// Enumera certificados con clave privada utilizable y construye `Signer`s.
+/// Un origen de certificados con clave privada: DNIe, almacén de Windows,
+/// Keychain de macOS.
 pub trait CertificateStore: Send + Sync {
-    fn list<'a>(&'a self, can: Option<&'a str>) -> BoxFuture<'a, Result<Vec<CertificateDer>>>;
+    /// Nombre para los logs.
+    fn name(&self) -> &'static str;
 
+    /// Si falla, ¿se sigue con los demás orígenes? (el DNIe es opcional:
+    /// "no hay lector" es un caso normal).
+    fn best_effort(&self) -> bool {
+        false
+    }
+
+    /// Certificados de firma, ya filtrados según las reglas de este origen.
+    /// `can` filtra por DNI donde el agente Python lo hacía.
+    fn list<'a>(&'a self, can: &'a str) -> BoxFuture<'a, Result<Vec<CertificateInfo>>>;
+
+    /// Certificado por id. `Ok(None)` = este origen no reconoce el id.
+    fn find<'a>(&'a self, id: &'a str) -> BoxFuture<'a, Result<Option<CertificateDer>>>;
+
+    /// `Signer` para el id. `Ok(None)` = este origen no reconoce el id.
     fn signer<'a>(
         &'a self,
-        id: &'a CertificateId,
-        pin: Option<&'a str>,
-    ) -> BoxFuture<'a, Result<Box<dyn Signer>>>;
+        id: &'a str,
+        pin: &'a str,
+    ) -> BoxFuture<'a, Result<Option<Box<dyn Signer>>>>;
 }
+
+/// Emisores acreditados (TSL de INDECOPI). Nunca falla: si la TSL no está
+/// disponible devuelve un conjunto vacío (fail-open).
+pub trait TrustList: Send + Sync {
+    fn trusted_issuers(&self) -> BoxFuture<'_, std::sync::Arc<TrustedIssuers>>;
+}
+
+// ---------------------------------------------------------------------------
+// Fase 3: sello de tiempo
+// ---------------------------------------------------------------------------
 
 /// Obtiene un token de sello de tiempo RFC 3161 para `message_imprint`.
 pub trait Timestamper: Send + Sync {
