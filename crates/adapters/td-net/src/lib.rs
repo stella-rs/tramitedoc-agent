@@ -5,8 +5,6 @@ use std::time::Duration;
 pub mod revocation;
 pub mod tsa;
 pub mod tsl;
-#[cfg(feature = "zitadel")]
-pub mod zitadel;
 
 use reqwest::StatusCode;
 use td_domain::ports::{BoxFuture, Downloader};

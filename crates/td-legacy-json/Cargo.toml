@@ -1,6 +1,6 @@
 [package]
 name = "td-legacy-json"
-description = "Presentación: JSON de firmas y validación de la versión 1.x, compartido por td-ws y td-http"
+description = "Presentación: JSON de firmas y validación de la versión 1.x, usado por td-ws y por tramitedoc-api"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

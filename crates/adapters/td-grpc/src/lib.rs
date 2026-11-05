@@ -1,11 +1,10 @@
-//! gRPC adapter: desktop agent (`serve`, loopback + per-session bearer token file) and server mode (`server::api_routes`).
+//! gRPC adapter for the desktop agent (`serve`, loopback + per-session bearer token file); `convert` and `error` are reused by tramitedoc-api.
 
 mod auth;
 mod certificates;
 pub mod convert;
 mod desktop;
 pub mod error;
-pub mod server;
 mod signing;
 mod system;
 

@@ -1,5 +1,0 @@
-# Fuera del contexto de la imagen: compilados, builds locales y configuración.
-target/
-dist/
-.git/
-.env

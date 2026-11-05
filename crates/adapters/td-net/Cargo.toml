@@ -16,21 +16,9 @@ tokio.workspace = true
 reqwest.workspace = true
 url.workspace = true
 tracing.workspace = true
-serde_json = { workspace = true, optional = true }
-jsonwebtoken = { workspace = true, optional = true }
-
-[features]
-# Zitadel JWT: server only (`tramitedoc-api`); the desktop agent doesn't include it.
-zitadel = ["dep:jsonwebtoken", "dep:serde_json"]
-
-[[test]]
-name = "zitadel"
-required-features = ["zitadel"]
 
 [dev-dependencies]
 tokio.workspace = true
-rsa.workspace = true
-base64.workspace = true
 
 [lints]
 workspace = true
