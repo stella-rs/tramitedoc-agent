@@ -10,6 +10,7 @@ on:
       - "services/**"
       - "proto/**"
       - "contracts/**"
+      - "src/tramitedoc_agent/db/migrations/**"
       - "buf.yaml"
       - "deny.toml"
       - ".github/workflows/rust.yml"
@@ -21,6 +22,7 @@ on:
       - "services/**"
       - "proto/**"
       - "contracts/**"
+      - "src/tramitedoc_agent/db/migrations/**"
       - "buf.yaml"
       - "deny.toml"
       - ".github/workflows/rust.yml"
@@ -80,7 +82,33 @@ jobs:
         run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
           uv sync --python 3.12 --quiet
-          uv run python scripts/fase0/verify_pdf.py target/tmp/td-signed/*.pdf target/tmp/td-signed-ltv/*.pdf
+          uv run python scripts/fase0/verify_pdf.py target/tmp/td-signed/*.pdf target/tmp/td-signed-ltv/*.pdf target/tmp/td-signed-api/*.pdf
+
+  # Modo servidor contra un PostgreSQL real (los services solo existen en Linux).
+  postgres:
+    name: PostgreSQL (td-postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: td
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # La base se borra al empezar la prueba (es del contenedor del job).
+      TD_TEST_DATABASE_URL: postgres://postgres:td@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Repositorio PostgreSQL (migraciones sobre una base creada por Python)
+        run: cargo test -p td-postgres --locked -- --nocapture
 
   proto:
     name: Protobuf (buf)
