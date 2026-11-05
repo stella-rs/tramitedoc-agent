@@ -86,7 +86,7 @@ pub async fn serve_www() -> Www {
         std::fs::copy(e.path(), dir.path().join("source").join(e.file_name())).unwrap();
     }
     std::fs::copy(
-        root.join("testdata/pki/fir.p12"),
+        root.join("testdata/test/pki/fir.p12"),
         dir.path().join("fir.pfx"),
     )
     .unwrap();
@@ -140,7 +140,7 @@ pub fn test_config() -> ApiConfig {
 
 /// Use cases matching the capture (1.x 1.1.8 on macOS).
 pub fn test_server(keys: Arc<MemoryKeys>) -> ServerUseCases {
-    let pem = std::fs::read(repo_root().join("testdata/pki/root-ca.pem")).unwrap();
+    let pem = std::fs::read(repo_root().join("testdata/test/pki/root-ca.pem")).unwrap();
     let deps = ApiDeps {
         audit: Arc::new(MemoryAudit::new(keys.clone())),
         keys,

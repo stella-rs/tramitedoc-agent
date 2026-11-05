@@ -56,7 +56,7 @@ fn sign_request(document: document_source::Source, pfx: Vec<u8>) -> SignDocument
 async fn grpc_on_the_api_port() {
     let www = common::serve_www().await;
     let base = common::spawn(common::test_server(Arc::new(MemoryKeys::default()))).await;
-    let pfx = std::fs::read(common::repo_root().join("testdata/pki/fir.p12")).unwrap();
+    let pfx = std::fs::read(common::repo_root().join("testdata/test/pki/fir.p12")).unwrap();
 
     // No credential: service info.
     let info = SystemServiceClient::connect(base.clone())

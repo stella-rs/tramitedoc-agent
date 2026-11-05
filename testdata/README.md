@@ -8,7 +8,25 @@ lee. Los scripts que lo generaron ya no están en este repositorio; quedan en el
 historial de git (`git show 85e529a:scripts/fase0/<script>`) por si alguna vez
 hace falta regenerarlo.
 
-## `pki/`: PKI de prueba
+## Estructura
+
+```
+pdf/source/   PDFs a firmar (los mismos para la PKI de prueba y los certificados reales)
+stamp/        valores de la 1.x para los sellos
+test/         PKI de prueba: se sube al repositorio
+  pki/        certificados de prueba (fir, fau, ltv…)
+  golden/     PDFs esperados, firmados por la 1.x, y manifest.json
+  out/        resultado de `make test-sign` (ignorado)
+real/         certificados reales: ignorado, salvo README.md y certs/.gitkeep
+  certs/      los .pfx de cada colaborador
+  out/        resultado de `make test-real`
+```
+
+`make test-sign` y `make test-real` firman los mismos 17 casos de `test/golden/manifest.json`
+(firma, visto bueno, numerador y membrete) y dejan en `out/` cada PDF junto a su
+`.esperado.pdf` y un `REPORT.md` con la comparación y la validación.
+
+## `test/pki/`: PKI de prueba
 
 Las claves privadas están en el repositorio **a propósito**: ningún sistema real
 debe confiar en `root-ca.pem`.
@@ -32,7 +50,7 @@ excluye `*.pfx`):
 DNIe, Windows y Keychain, filtros y `certificate_details`). Lo comprueba
 `crates/td-x509/tests/python_parity.rs`.
 
-### `pki/ltv/`: revocación
+### `test/pki/ltv/`: revocación
 
 CA intermedia (`ica`, emitida por `root-ca`) con AIA, OCSP y CRL bajo
 `http://pki.td.test/`, un certificado vigente (`good`, DNI `22334455`) y uno
@@ -49,7 +67,7 @@ Cajas y textos de los sellos calculados por la 1.x. Lo comprueba
 PDFs sintéticos escritos a mano: A4 de 1 y 3 páginas, carta, página rotada 90°,
 AcroForm, texto con tildes y ñ, y xref rota.
 
-## `golden/`: PDFs firmados por la 1.x
+## `test/golden/`: PDFs firmados por la 1.x
 
 Firmados por la 1.x junto con los fixtures de `contracts/ws/`. `manifest.json`
 indica qué caso produjo cada archivo. El validador Rust los valida

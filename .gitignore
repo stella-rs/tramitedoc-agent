@@ -28,6 +28,9 @@ certs/
 *.pfx
 *.cer
 
+# Signing report outputs (make test-sign)
+testdata/test/out/
+
 # Real-certificate test run (make test-real): certificates and signed outputs stay local
 testdata/real/*
 !testdata/real/README.md

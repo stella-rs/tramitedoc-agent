@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-11-04T22:37:14+00:00",
   "generator": "scripts/fase0/capture_ws.py (agente Python + pyHanko)",
-  "trust_anchor": "testdata/pki/root-ca.pem (SOLO PRUEBAS)",
+  "trust_anchor": "testdata/test/pki/root-ca.pem (SOLO PRUEBAS)",
   "pfx_password": "prueba123",
   "files": [
     {

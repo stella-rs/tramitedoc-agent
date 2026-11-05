@@ -35,7 +35,7 @@ const PHASE2: &[&str] = &[
 const KEYCHAIN_CERTS: &[&str] = &["fau", "apple-dev", "root-ca", "noku", "expired"];
 
 fn pki(name: &str) -> String {
-    std::fs::read_to_string(common::repo_root().join("testdata/pki").join(name)).unwrap()
+    std::fs::read_to_string(common::repo_root().join("testdata/test/pki").join(name)).unwrap()
 }
 
 fn der(name: &str) -> Vec<u8> {

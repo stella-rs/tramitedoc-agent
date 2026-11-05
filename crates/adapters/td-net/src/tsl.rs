@@ -134,7 +134,7 @@ mod tests {
 
     fn tsl_xml() -> String {
         let pem = std::fs::read_to_string(format!(
-            "{}/../../../testdata/pki/root-ca.pem",
+            "{}/../../../testdata/test/pki/root-ca.pem",
             env!("CARGO_MANIFEST_DIR")
         ))
         .unwrap();

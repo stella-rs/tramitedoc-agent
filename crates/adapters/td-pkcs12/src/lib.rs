@@ -137,7 +137,7 @@ mod tests {
 
     fn p12(name: &str) -> Vec<u8> {
         std::fs::read(format!(
-            "{}/../../../testdata/pki/{name}",
+            "{}/../../../testdata/test/pki/{name}",
             env!("CARGO_MANIFEST_DIR")
         ))
         .unwrap()

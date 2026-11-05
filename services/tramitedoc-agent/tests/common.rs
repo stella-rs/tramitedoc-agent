@@ -178,8 +178,8 @@ pub async fn serve_testdata() -> String {
                     .trim_start_matches('/')
                     .to_string();
                 let mapped = match path.as_str() {
-                    "fir.pfx" => repo.join("testdata/pki/fir.p12"),
-                    "fau.pfx" => repo.join("testdata/pki/fau.p12"),
+                    "fir.pfx" => repo.join("testdata/test/pki/fir.p12"),
+                    "fau.pfx" => repo.join("testdata/test/pki/fau.p12"),
                     "assets/logo.png" => repo.join("configs/assets/logo.png"),
                     p => repo.join("testdata/pdf").join(p),
                 };
@@ -277,7 +277,7 @@ fn is_pdf_date(s: &str) -> bool {
 
 /// Offline validation that trusts only the test CA.
 pub fn test_validation(docs: &Path) -> ValidationUseCases {
-    let pem = std::fs::read(repo_root().join("testdata/pki/root-ca.pem")).unwrap();
+    let pem = std::fs::read(repo_root().join("testdata/test/pki/root-ca.pem")).unwrap();
     ValidationUseCases {
         files: Arc::new(LocalFileStore),
         downloader: Arc::new(td_net::HttpDownloader::new().unwrap()),

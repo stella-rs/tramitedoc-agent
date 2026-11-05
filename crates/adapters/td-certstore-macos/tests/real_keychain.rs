@@ -51,7 +51,7 @@ impl TempKeychain {
         args.extend(original.iter().map(String::as_str));
         security(&args);
         security(&["unlock-keychain", "-p", "td-test", path.to_str().unwrap()]);
-        let pki = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../testdata/pki");
+        let pki = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../testdata/test/pki");
         for p12 in ["fir-legacy.p12", "ec256-legacy.p12"] {
             security(&[
                 "import",

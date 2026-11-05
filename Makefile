@@ -14,7 +14,7 @@ endif
 
 VERSION := $(shell cargo metadata --no-deps --format-version 1 2>/dev/null | sed -n 's/.*"name":"tramitedoc-agent","version":"\([^"]*\)".*/\1/p')
 
-.PHONY: help version check fmt lint test test-db test-real run api db db-down build build-api installer-windows \
+.PHONY: help version check fmt lint test test-db test-sign test-real run api db db-down build build-api installer-windows \
 	install-windows uninstall-windows install-macos uninstall-macos install-linux uninstall-linux \
 	stop-windows cert-windows docker-api tag clean
 
@@ -40,9 +40,12 @@ test-db: ## Pruebas de PostgreSQL (la base TD_TEST_DATABASE_URL se BORRA)
 	@test -n "$(TD_TEST_DATABASE_URL)" || (echo "Definir TD_TEST_DATABASE_URL (base desechable)"; exit 1)
 	cargo test -p td-postgres --locked
 
+test-sign: ## Firma todos los casos con la PKI de prueba y compara con testdata/test/golden (resultado en testdata/test/out)
+	cargo test -p tramitedoc-agent --test signing_report test_pki -- --ignored --nocapture
+
 test-real: ## Firma todos los casos con los .pfx de testdata/real/certs (TD_REAL_PFX_PASSWORD; ver testdata/real/README.md)
 	@test -n "$$TD_REAL_PFX_PASSWORD" || (echo "Falta TD_REAL_PFX_PASSWORD" && exit 1)
-	cargo test -p tramitedoc-agent --test real_certs -- --ignored --nocapture
+	cargo test -p tramitedoc-agent --test signing_report real_certificates -- --ignored --nocapture
 
 run: ## Agente de escritorio (WebSocket 127.0.0.1:8765 + gRPC local)
 	cargo run -p tramitedoc-agent

@@ -12,7 +12,7 @@ use td_domain::{DomainError, Result};
 
 fn pki(name: &str) -> String {
     std::fs::read_to_string(format!(
-        "{}/../../../testdata/pki/{name}",
+        "{}/../../../testdata/test/pki/{name}",
         env!("CARGO_MANIFEST_DIR")
     ))
     .unwrap()

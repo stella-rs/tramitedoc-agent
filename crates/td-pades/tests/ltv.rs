@@ -1,4 +1,4 @@
-//! Online validation (AIA, OCSP, CRL) and PAdES-B-LT against an in-memory network serving `testdata/pki/ltv/`.
+//! Online validation (AIA, OCSP, CRL) and PAdES-B-LT against an in-memory network serving `testdata/test/pki/ltv/`.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -15,7 +15,7 @@ fn testdata() -> PathBuf {
 }
 
 fn ltv_file(name: &str) -> Vec<u8> {
-    std::fs::read(testdata().join("pki/ltv").join(name)).unwrap()
+    std::fs::read(testdata().join("test/pki/ltv").join(name)).unwrap()
 }
 
 fn root() -> ParsedCert {
