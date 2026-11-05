@@ -1,6 +1,4 @@
-//! Servidor de pruebas: casos de uso reales con repositorios en memoria,
-//! administradores simulados (los mismos tokens de la captura) y un servidor
-//! HTTP local con los PDFs y el PFX de prueba.
+//! Test server: real use cases with in-memory repos, fake admins (capture tokens) and a local HTTP server for test PDFs/PFX.
 #![allow(dead_code)]
 
 use std::path::{Path, PathBuf};
@@ -22,7 +20,7 @@ pub fn repo_root() -> PathBuf {
         .unwrap()
 }
 
-/// Tokens de `contracts/rest/session.json` (`_fake_jwt` de la captura).
+/// Tokens from `contracts/rest/session.json` (the capture's `_fake_jwt`).
 pub struct FakeAdmins;
 
 impl AdminAuthenticator for FakeAdmins {
@@ -50,7 +48,7 @@ impl TrustList for NoTsl {
     }
 }
 
-/// Identidad fija, la de la captura (va en la "Ubicación" PAdES).
+/// Fixed identity from the capture (goes into the PAdES "Ubicación").
 pub struct CaptureMachine;
 
 impl MachineInfoProvider for CaptureMachine {
@@ -64,7 +62,7 @@ impl MachineInfoProvider for CaptureMachine {
     }
 }
 
-/// Directorio servido: `source/*.pdf`, `fir.pfx` y `signed/` (salidas guardadas).
+/// Served directory: `source/*.pdf`, `fir.pfx` and `signed/` (saved outputs).
 pub struct Www {
     pub dir: tempfile::TempDir,
     pub base: String,
@@ -114,7 +112,7 @@ pub async fn serve_www() -> Www {
                 let file = (!path.contains(".."))
                     .then(|| served.join(path))
                     .filter(|p| p.is_file());
-                // Mismo texto que `http.server` de Python.
+                // Same text as Python's `http.server`.
                 let (head, body) = match file {
                     Some(p) => ("200 OK", std::fs::read(p).unwrap()),
                     None => ("404 File not found", b"not found".to_vec()),
@@ -140,7 +138,7 @@ pub fn test_config() -> ApiConfig {
     cfg
 }
 
-/// Casos de uso como los de la captura (versión 1.x 1.1.8 en macOS).
+/// Use cases matching the capture (1.x 1.1.8 on macOS).
 pub fn test_server(keys: Arc<MemoryKeys>) -> ServerUseCases {
     let pem = std::fs::read(repo_root().join("testdata/pki/root-ca.pem")).unwrap();
     let deps = ApiDeps {
@@ -162,7 +160,7 @@ pub fn test_server(keys: Arc<MemoryKeys>) -> ServerUseCases {
     server
 }
 
-/// Levanta la app (REST + gRPC) en un puerto libre.
+/// Starts the app (REST + gRPC) on a free port.
 pub async fn spawn(server: ServerUseCases) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();

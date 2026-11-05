@@ -1,5 +1,4 @@
-//! `config.json` del agente. Mismas rutas y campos que la versión 1.x, más
-//! los campos nuevos de la versión Rust (`grpc_port`, `allowed_origins`).
+//! Agent `config.json`: same paths and fields as 1.x plus the Rust-only ones (`grpc_port`, `allowed_origins`).
 
 use std::path::{Path, PathBuf};
 
@@ -19,17 +18,17 @@ pub struct AgentConfig {
     pub tsl_url: String,
     pub logo_url: String,
     pub tsa_url: String,
-    /// gRPC local (127.0.0.1). 0 = desactivado.
+    /// Local gRPC (127.0.0.1); 0 = disabled.
     pub grpc_port: u16,
-    /// Orígenes permitidos para el WebSocket. Vacío = cualquiera (compatibilidad).
+    /// Allowed WebSocket origins; empty = any (compatibility).
     pub allowed_origins: Vec<String>,
-    /// `/ContactInfo` de las firmas.
+    /// Signature `/ContactInfo`.
     pub contact_email: String,
-    /// Raíces de confianza adicionales a la TSL (rutas a certificados PEM o DER).
+    /// Trust roots in addition to the TSL (paths to PEM or DER certificates).
     pub trust_anchors: Vec<String>,
-    /// Con TSA, agregar información de validación a largo plazo (PAdES-B-LT).
+    /// With a TSA, add long-term validation info (PAdES-B-LT).
     pub ltv: bool,
-    /// Validar consultando AIA, OCSP y CRL en línea.
+    /// Validate by querying AIA, OCSP and CRL online.
     pub validation_online: bool,
 }
 
@@ -57,15 +56,14 @@ impl Default for AgentConfig {
 #[derive(Debug, PartialEq, Eq)]
 pub enum LoadOutcome {
     Loaded,
-    /// No existía: se crearon los valores por defecto (y se intentó guardar).
+    /// Didn't exist: defaults were created (and saving was attempted).
     Created,
-    /// No se pudo leer o interpretar: valores por defecto, sin sobrescribir.
+    /// Couldn't be read or parsed: defaults, without overwriting.
     Invalid(String),
 }
 
 impl AgentConfig {
-    /// Como la 1.x (`Config.load()`): si no existe se crea; si está dañado se
-    /// usan los valores por defecto sin tocar el archivo.
+    /// Like 1.x `Config.load()`: created if missing; if corrupt, defaults are used without touching the file.
     pub fn load_or_create(path: &Path) -> (Self, LoadOutcome) {
         match std::fs::read_to_string(path) {
             Ok(text) => match serde_json::from_str::<AgentConfig>(&text) {
@@ -95,7 +93,7 @@ impl AgentConfig {
         std::fs::write(path, serde_json::to_string_pretty(self)? + "\n")
     }
 
-    /// `HH:MM` de la limpieza diaria de TEMP; `None` si el formato es inválido.
+    /// `HH:MM` of the daily TEMP cleanup; `None` if the format is invalid.
     pub fn cleanup_time(&self) -> Option<(u32, u32)> {
         let (h, m) = self.temp_cleanup_hour.split_once(':')?;
         let (h, m) = (h.trim().parse().ok()?, m.trim().parse().ok()?);
@@ -109,8 +107,7 @@ fn home() -> PathBuf {
         .unwrap_or_default()
 }
 
-/// `%LOCALAPPDATA%\Tramitedoc` | `~/Library/Application Support/tramitedoc` | `~/.config/tramitedoc`.
-/// Estado por usuario: nunca una ruta compartida entre usuarios de Windows.
+/// Per-user dir (never shared): `%LOCALAPPDATA%\Tramitedoc` | `~/Library/Application Support/tramitedoc` | `~/.config/tramitedoc`.
 pub fn state_dir() -> PathBuf {
     if cfg!(windows) {
         std::env::var_os("LOCALAPPDATA")
@@ -136,12 +133,12 @@ pub fn log_path() -> PathBuf {
     }
 }
 
-/// Archivo con el token del gRPC local.
+/// File holding the local gRPC token.
 pub fn grpc_token_path() -> PathBuf {
     state_dir().join("grpc-token")
 }
 
-/// Logos instalados (`logo.png`, `logo-vb.png`), en las mismas rutas que la versión 1.x.
+/// Installed logos (`logo.png`, `logo-vb.png`) at the same paths as 1.x.
 pub fn assets_path() -> PathBuf {
     if cfg!(windows) {
         PathBuf::from(r"C:\Tramitedoc\assets")

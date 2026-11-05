@@ -1,4 +1,4 @@
-//! Cableado de puertos y servidores.
+//! Wiring of ports and servers.
 
 use std::future::Future;
 use std::path::PathBuf;
@@ -23,7 +23,7 @@ use crate::{scheduler, token};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// Puertos reemplazables en pruebas.
+/// Ports replaceable in tests.
 pub struct AgentDeps {
     pub deps: DesktopDeps,
     pub certificates: CertificateUseCases,
@@ -33,7 +33,7 @@ pub struct AgentDeps {
     pub revocation: Option<Arc<dyn td_domain::ports::RevocationSource>>,
 }
 
-/// Casos de uso del agente.
+/// Agent use cases.
 #[derive(Clone)]
 pub struct UseCases {
     pub app: DesktopUseCases,
@@ -42,7 +42,7 @@ pub struct UseCases {
     pub validation: ValidationUseCases,
 }
 
-/// Raíces adicionales del `config.json` (PEM o DER). Las que no se pueden leer se avisan.
+/// Extra roots from `config.json` (PEM or DER); unreadable ones are warned about.
 fn load_anchors(paths: &[String]) -> Vec<td_domain::model::CertificateDer> {
     paths
         .iter()
@@ -65,7 +65,7 @@ pub fn os_name() -> &'static str {
     }
 }
 
-/// Orígenes de certificados de cada plataforma, en el orden de la versión 1.x.
+/// Per-platform certificate sources, in 1.x order.
 fn certificate_stores(
     trust: &Arc<dyn TrustList>,
     clock: &Arc<dyn Clock>,
@@ -93,7 +93,7 @@ fn certificate_stores(
 }
 
 impl AgentDeps {
-    /// Implementaciones reales del sistema.
+    /// Real system implementations.
     pub fn system(cfg: &AgentConfig) -> Result<Self, td_domain::DomainError> {
         let clock: Arc<dyn Clock> = Arc::new(SystemClock);
         let trust: Arc<dyn TrustList> = Arc::new(td_net::tsl::TslClient::new(cfg.tsl_url.clone())?);
@@ -169,14 +169,13 @@ pub fn build_use_cases(cfg: &AgentConfig, deps: AgentDeps) -> UseCases {
 
 #[derive(Debug)]
 pub enum RunError {
-    /// No se pudo crear `documents_path` (la versión 1.x salía con código 1).
+    /// Couldn't create `documents_path` (1.x exited with code 1).
     Folders(td_domain::DomainError),
-    /// El puerto WebSocket siguió ocupado tras los reintentos.
+    /// The WebSocket port stayed busy after retries.
     Bind(std::io::Error),
 }
 
-/// Ejecuta el agente hasta Ctrl+C o hasta que la sesión de Windows deje de
-/// ser la consola activa.
+/// Runs the agent until Ctrl+C or until the Windows session stops being the active console.
 pub async fn run(cfg: AgentConfig, uc: UseCases) -> Result<(), RunError> {
     let UseCases {
         app,
@@ -270,7 +269,7 @@ async fn spawn_grpc(
     }))
 }
 
-/// Se resuelve cuando la sesión deja de ser la consola activa (solo Windows).
+/// Resolves when the session stops being the active console (Windows only).
 async fn session_watchdog() {
     if !cfg!(windows) {
         return std::future::pending().await;

@@ -1,5 +1,4 @@
-//! Configuración por variables de entorno (las mismas de la versión 1.x en
-//! modo API, `Config.from_env()`), más un `.env` opcional.
+//! Configuration from environment variables (same as 1.x API mode `Config.from_env()`) plus an optional `.env`.
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -9,30 +8,30 @@ pub const CONTACT_EMAIL: &str = "otic@regionayacucho.gob.pe";
 
 #[derive(Debug, Clone)]
 pub struct ApiConfig {
-    /// `DATABASE_URL` (obligatoria).
+    /// `DATABASE_URL` (required).
     pub database_url: String,
-    /// `TRAMITEDOC_API_HOST` (0.0.0.0) y `TRAMITEDOC_API_PORT` (8000).
+    /// `TRAMITEDOC_API_HOST` (0.0.0.0) and `TRAMITEDOC_API_PORT` (8000).
     pub listen: SocketAddr,
-    /// `TRAMITEDOC_LOG_LEVEL` o `LOG_LEVEL` (info).
+    /// `TRAMITEDOC_LOG_LEVEL` or `LOG_LEVEL` (info).
     pub log_level: String,
     pub zitadel_issuer: String,
     pub zitadel_client_id: String,
     pub zitadel_project_id: String,
-    /// `TSL_URL`: raíces de confianza (INDECOPI).
+    /// `TSL_URL`: trust roots (INDECOPI).
     pub tsl_url: String,
-    /// `LOGO_URL`: logo por defecto si la petición no trae uno.
+    /// `LOGO_URL`: default logo when the request has none.
     pub logo_url: String,
-    /// `TSA_URL`: sello de tiempo RFC 3161 (vacío = PAdES-B-B).
+    /// `TSA_URL`: RFC 3161 timestamp (empty = PAdES-B-B).
     pub tsa_url: String,
-    /// `TRAMITEDOC_ASSETS_PATH`: `logo.png` / `logo-vb.png` instalados.
+    /// `TRAMITEDOC_ASSETS_PATH`: installed `logo.png` / `logo-vb.png`.
     pub assets_path: PathBuf,
-    /// `TRUST_ANCHORS`: rutas PEM/DER separadas por comas.
+    /// `TRUST_ANCHORS`: comma-separated PEM/DER paths.
     pub trust_anchors: Vec<String>,
-    /// `LTV` (true): PAdES-B-LT cuando hay sello de tiempo.
+    /// `LTV` (true): PAdES-B-LT when there is a timestamp.
     pub ltv: bool,
-    /// `VALIDATION_ONLINE` (true): OCSP/CRL/AIA en línea al validar.
+    /// `VALIDATION_ONLINE` (true): online OCSP/CRL/AIA when validating.
     pub validation_online: bool,
-    /// `TRAMITEDOC_AUTO_MIGRATE` (true): migrar al iniciar, como el `entrypoint.sh` actual.
+    /// `TRAMITEDOC_AUTO_MIGRATE` (true): run DB migrations on startup, like the current `entrypoint.sh`.
     pub auto_migrate: bool,
 }
 

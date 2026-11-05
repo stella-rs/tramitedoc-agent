@@ -1,4 +1,4 @@
-//! gRPC del servidor de punta a punta, en el mismo puerto que la API REST.
+//! End-to-end server gRPC on the same port as the REST API.
 
 mod common;
 
@@ -58,7 +58,7 @@ async fn grpc_on_the_api_port() {
     let base = common::spawn(common::test_server(Arc::new(MemoryKeys::default()))).await;
     let pfx = std::fs::read(common::repo_root().join("testdata/pki/fir.p12")).unwrap();
 
-    // Sin credencial: información del servicio.
+    // No credential: service info.
     let info = SystemServiceClient::connect(base.clone())
         .await
         .unwrap()
@@ -69,7 +69,7 @@ async fn grpc_on_the_api_port() {
     assert_eq!(info.mode, "api");
     assert!(info.documents_path.is_empty());
 
-    // Administración: JWT de administrador.
+    // Administration: admin JWT.
     let mut admin = AdminServiceClient::connect(base.clone()).await.unwrap();
     let err = admin
         .create_api_key(CreateApiKeyRequest {
@@ -103,7 +103,7 @@ async fn grpc_on_the_api_port() {
     let key_id = created.api_key.unwrap().id;
     assert!(key.starts_with("tda_") && key.len() == 68);
 
-    // Firma: documento y PFX en bytes (antes solo por URL).
+    // Signing: document and PFX as bytes (previously URL only).
     let mut signing = SigningServiceClient::connect(base.clone()).await.unwrap();
     let req = sign_request(
         document_source::Source::Content(pdf("a4-1p.pdf")),
@@ -129,7 +129,7 @@ async fn grpc_on_the_api_port() {
     assert_eq!(signed.field_names, ["FirmaDigital1"]);
     assert_eq!(signed.level(), PadesLevel::BB);
 
-    // Por URL también.
+    // By URL too.
     let by_url = signing
         .sign_document(with(
             &key,
@@ -143,7 +143,7 @@ async fn grpc_on_the_api_port() {
         .into_inner();
     assert_eq!(by_url.pages_stamped, 1);
 
-    // Lo que solo existe en el escritorio se rechaza.
+    // Desktop-only features are rejected.
     let mut local = req.clone();
     local.document.as_mut().unwrap().source =
         Some(document_source::Source::LocalPath("/etc/passwd".into()));
@@ -165,7 +165,7 @@ async fn grpc_on_the_api_port() {
         Code::InvalidArgument
     );
 
-    // Validación del PDF firmado.
+    // Validation of the signed PDF.
     let mut documents = DocumentServiceClient::connect(base.clone()).await.unwrap();
     let v = documents
         .validate_document(with(
@@ -197,7 +197,7 @@ async fn grpc_on_the_api_port() {
         .into_inner();
     assert_eq!(list.signatures[0].dni, "12345678");
 
-    // Con check_domains, un PFX en bytes no tiene dominio: se rechaza.
+    // With check_domains, a PFX given as bytes has no domain: rejected.
     admin
         .update_api_key(with(
             ADMIN,
@@ -234,8 +234,7 @@ async fn grpc_on_the_api_port() {
     assert_eq!(got.allowed_domains, ["files.example.pe"]);
     assert!(got.last_used_at.is_some());
 
-    // Auditoría paginada: dos firmas exitosas y una rechazada por la regla de dominio
-    // (esta última no se registra, como en la 1.x).
+    // Paginated audit: two successful signatures; the domain-rule rejection isn't logged (as in 1.x).
     let page = admin
         .list_audit_entries(with(
             ADMIN,
@@ -269,7 +268,7 @@ async fn grpc_on_the_api_port() {
             .all(|e| e.success && e.api_key_name == "SGD Backend" && e.pdf_sha256.len() == 64)
     );
 
-    // Revocada: deja de valer.
+    // Revoked: no longer valid.
     admin
         .revoke_api_key(with(ADMIN, RevokeApiKeyRequest { id: key_id.clone() }))
         .await
@@ -288,7 +287,7 @@ async fn grpc_on_the_api_port() {
         Code::Unauthenticated
     );
 
-    // Salud estándar y rutas REST desconocidas en el mismo puerto.
+    // Standard health and unknown REST routes on the same port.
     let channel = tonic::transport::Endpoint::from_shared(base.clone())
         .unwrap()
         .connect()

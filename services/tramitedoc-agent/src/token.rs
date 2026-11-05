@@ -1,5 +1,4 @@
-//! Token del gRPC local: aleatorio en cada arranque, guardado en un archivo
-//! que solo puede leer el usuario actual.
+//! Local gRPC token: random on every start, saved to a file only the current user can read.
 
 use std::io::Write;
 use std::path::Path;
@@ -21,7 +20,7 @@ pub fn write(path: &Path, token: &str) -> std::io::Result<()> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
-    // En Windows hereda la ACL de %LOCALAPPDATA%, que ya es privada del usuario.
+    // On Windows it inherits the %LOCALAPPDATA% ACL, which is already user-private.
     let mut f = opts.open(path)?;
     f.write_all(token.as_bytes())
 }

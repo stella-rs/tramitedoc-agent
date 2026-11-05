@@ -1,12 +1,4 @@
-# Servidor de firma en Rust (`tramitedoc-api`): REST + gRPC en el puerto 8000.
-#
-#   docker build -f docker/Dockerfile.api -t tramitedoc-api .
-#   docker run --env-file .env -p 8000:8000 tramitedoc-api
-#
-# Mismas variables que la imagen Python (DATABASE_URL, ZITADEL_*, TSL_URL,
-# LOGO_URL, TSA_URL, TRAMITEDOC_API_PORT). Las migraciones corren al iniciar
-# (TRAMITEDOC_AUTO_MIGRATE=false para desactivarlo); `tramitedoc-api migrate`
-# las ejecuta aparte.
+# Signing server image (tramitedoc-api, REST + gRPC on :8000): same env vars as the 1.x image; migrations run on startup unless TRAMITEDOC_AUTO_MIGRATE=false.
 
 FROM rust:1-slim-bookworm AS build
 WORKDIR /src
@@ -19,7 +11,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd -m -u 1001 tramitedoc
 COPY --from=build /src/target/release/tramitedoc-api /usr/local/bin/tramitedoc-api
-# Logos por defecto del sello (mismo lugar que en la imagen Python).
+# Default stamp logos (same location as in the Python image).
 COPY --chown=tramitedoc:tramitedoc configs/assets/ /home/tramitedoc/.config/tramitedoc/assets/
 USER tramitedoc
 EXPOSE 8000

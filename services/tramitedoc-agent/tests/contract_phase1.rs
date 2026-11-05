@@ -1,5 +1,4 @@
-//! Reproduce los fixtures de la fase 1 (`contracts/ws/cases/`) contra el
-//! agente Rust y compara con lo que respondió la versión 1.x.
+//! Replays the phase 1 fixtures (`contracts/ws/cases/`) against the Rust agent and compares with 1.x's responses.
 
 mod common;
 
@@ -9,7 +8,7 @@ use serde_json::Value;
 use td_ws::Dispatcher;
 use td_ws::contract::{Case, cases_dir, load_cases};
 
-/// Mismo orden que la captura (algunos casos dependen de los anteriores).
+/// Same order as the capture (some cases depend on earlier ones).
 const PHASE1: &[&str] = &[
     "protocol-invalid-json",
     "protocol-not-object",
@@ -33,7 +32,7 @@ const PHASE1: &[&str] = &[
     "convert_to_pdf-no-fallback",
 ];
 
-/// Request listo para enviar: sustituye `<HTTP>` y `<base64:N>`.
+/// Request ready to send: substitutes `<HTTP>` and `<base64:N>`.
 fn materialize(case: &Case, http: &str) -> String {
     let a4 = std::fs::read(common::repo_root().join("testdata/pdf/source/a4-1p.pdf")).unwrap();
     match &case.request {
@@ -126,7 +125,7 @@ async fn phase1_fixtures_match_python_agent() {
 
 #[test]
 fn every_phase1_command_has_fixtures() {
-    // Si se agrega un caso de fase 1 al capturador, debe entrar en PHASE1.
+    // A phase 1 case added to the capturer must be listed in PHASE1.
     let prefixes = [
         "protocol-",
         "health_check",

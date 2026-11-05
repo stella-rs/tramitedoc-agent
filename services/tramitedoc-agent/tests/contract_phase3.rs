@@ -1,13 +1,4 @@
-//! Firma y listado de firmas (`contracts/ws/cases/`) contra el agente Rust.
-//!
-//! Los PDFs firmados son distintos de los de pyHanko, así que en las
-//! respuestas de firma no se comparan `data` ni `size`. Sí se compara todo lo
-//! demás, y `list_document_signatures` sobre los PDFs firmados por Rust debe
-//! devolver lo mismo que devolvió la 1.x sobre los suyos (campos, firmante,
-//! motivo, ubicación, V°B°, `/Rect`, tamaños).
-//!
-//! Los PDFs firmados quedan en `target/tmp/td-signed/` para validarlos con
-//! un validador externo (Adobe Acrobat, FirmaPerú).
+//! Signing/listing fixtures vs the Rust agent (all but `data`/`size`); signed PDFs land in `target/tmp/td-signed/`.
 
 mod common;
 
@@ -17,7 +8,7 @@ use serde_json::Value;
 use td_ws::Dispatcher;
 use td_ws::contract::{cases_dir, load_cases};
 
-/// Mismo orden que la captura (las firmas encadenadas usan salidas anteriores).
+/// Same order as the capture (chained signatures use earlier outputs).
 const PHASE3: &[&str] = &[
     "sign_document-missing-params",
     "sign_document-missing-signer",
@@ -47,7 +38,7 @@ const PHASE3: &[&str] = &[
     "list_document_signatures-a4-second-F",
     "list_document_signatures-unsigned",
     "list_document_signatures-missing-params",
-    // Fase 4: validación sobre los PDFs firmados por Rust.
+    // Phase 4: validation on the Rust-signed PDFs.
     "validate_document-a4-default-F",
     "validate_document-3p-all-F",
     "validate_document-vb-stack-F",
@@ -56,7 +47,7 @@ const PHASE3: &[&str] = &[
     "validate_document-tampered",
 ];
 
-/// Diferencias intencionales con la versión 1.x (ver `contracts/ws/README.md`).
+/// Intentional differences from 1.x (see `contracts/ws/README.md`).
 const DEVIATIONS: &[(&str, &str)] = &[
     (
         "sign_document-tsa",
@@ -104,7 +95,7 @@ async fn phase3_fixtures_match_python_agent() {
             .find(|c| c.name == *name)
             .unwrap_or_else(|| panic!("falta el fixture {name}"));
         if *name == "validate_document-tampered" {
-            // Mismo cambio que `_tamper()` de la captura: un byte dentro de lo firmado.
+            // Same change as the capture's `_tamper()`: one byte inside the signed range.
             let mut bytes = std::fs::read(agent.docs.join("TEMP/a4-default[F].pdf")).unwrap();
             let i = bytes.windows(8).position(|w| w == b"Pagina 1").unwrap();
             bytes[i..i + 8].copy_from_slice(b"PAGINA 9");
@@ -122,7 +113,7 @@ async fn phase3_fixtures_match_python_agent() {
                 .as_str()
                 .is_some_and(|a| a.starts_with("sign"))
         {
-            // data y size dependen de los bytes del PDF: se verifica que sean coherentes.
+            // data and size depend on the PDF bytes: only their consistency is checked.
             let data = base64::engine::general_purpose::STANDARD
                 .decode(got_raw["data"].as_str().unwrap_or(""))
                 .unwrap_or_default();
@@ -181,7 +172,7 @@ async fn phase3_fixtures_match_python_agent() {
         }
     }
 
-    // Salidas para validar a mano (Adobe Acrobat, FirmaPerú).
+    // Outputs for manual validation (Adobe Acrobat, FirmaPerú).
     let out = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("td-signed");
     let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).unwrap();

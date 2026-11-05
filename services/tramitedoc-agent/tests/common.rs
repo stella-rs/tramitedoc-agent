@@ -1,4 +1,4 @@
-//! Utilidades compartidas por las pruebas de integración del agente.
+//! Helpers shared by the agent integration tests.
 #![allow(dead_code)]
 
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ pub fn repo_root() -> PathBuf {
         .unwrap()
 }
 
-/// Registra lo que se abre en lugar de abrirlo.
+/// Records what would be opened instead of opening it.
 #[derive(Default, Clone)]
 pub struct RecordingLauncher(pub Arc<Mutex<Vec<PathBuf>>>);
 
@@ -40,7 +40,7 @@ impl Launcher for RecordingLauncher {
     }
 }
 
-/// Sin LibreOffice ni Word (igual que el stub de la captura).
+/// No LibreOffice or Word (same as the capture stub).
 pub struct NoConverter;
 
 impl PdfConverter for NoConverter {
@@ -53,7 +53,7 @@ impl PdfConverter for NoConverter {
     }
 }
 
-/// TSL no disponible (fail-open).
+/// TSL unavailable (fail-open).
 pub struct NoTsl;
 
 impl TrustList for NoTsl {
@@ -62,8 +62,7 @@ impl TrustList for NoTsl {
     }
 }
 
-/// Identidad fija del equipo, la misma de la captura: la "Ubicación" PAdES
-/// de auditoría incluye usuario, IP y hostname.
+/// Fixed machine identity from the capture: the PAdES audit "Ubicación" includes user, IP and hostname.
 pub struct CaptureMachine;
 
 impl MachineInfoProvider for CaptureMachine {
@@ -87,8 +86,7 @@ pub struct TestAgent {
     _dir: tempfile::TempDir,
 }
 
-/// Agente con puertos reales (archivos, HTTP, reloj, equipo) salvo lo que
-/// abriría ventanas o depende del software instalado.
+/// Agent with real ports (files, HTTP, clock, machine) except those opening windows or needing installed software.
 pub fn test_agent() -> TestAgent {
     test_agent_with_stores(Vec::new())
 }
@@ -133,8 +131,7 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
         timestampers: Arc::new(td_net::tsa::HttpTimestampers),
         machine: Arc::new(CaptureMachine),
         clock: Arc::new(SystemClock),
-        // Igual que la captura (versión 1.x 1.1.8 en macOS), para comparar
-        // la "Ubicación" PAdES tal cual.
+        // Same as the capture (1.x 1.1.8 on macOS) so the PAdES "Ubicación" compares verbatim.
         config: SigningConfig {
             documents_path: docs.clone(),
             assets_dir: dir.path().join("sin-assets"),
@@ -159,8 +156,7 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
     }
 }
 
-/// Servidor HTTP mínimo con el mismo contenido que el de la captura:
-/// `/source/*` (PDFs), `/fir.pfx`, `/fau.pfx` y `/assets/logo.png`.
+/// Minimal HTTP server with the capture's content: `/source/*` (PDFs), `/fir.pfx`, `/fau.pfx` and `/assets/logo.png`.
 pub async fn serve_testdata() -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -206,9 +202,7 @@ pub async fn serve_testdata() -> String {
     base
 }
 
-// ---------------------------------------------------------------------------
-// Normalización de respuestas (la misma que se aplicó al capturar los fixtures)
-// ---------------------------------------------------------------------------
+// Response normalization (the same one applied when capturing the fixtures).
 
 use base64::Engine as _;
 use serde_json::{Map, Value};
@@ -230,7 +224,7 @@ pub struct Norm {
 }
 
 impl Norm {
-    /// Misma normalización que la de los fixtures de `contracts/ws/cases/`.
+    /// Same normalization as the `contracts/ws/cases/` fixtures.
     pub fn value(&self, v: &Value, key: &str) -> Value {
         match v {
             Value::Object(m) => Value::Object(
@@ -251,9 +245,9 @@ impl Norm {
         match key {
             "version" | "agent_version" => return "<VERSION>".into(),
             "platform" => return "<PLATFORM>".into(),
-            // Fecha PDF de firma (`^D?:?\d{14}[-+Z]`).
+            // PDF signing date (`^D?:?\d{14}[-+Z]`).
             "date" if is_pdf_date(s) => return "<PDF_DATE>".into(),
-            // Estricto: `certificate_details` usa `data` para un JSON en texto.
+            // Strict: `certificate_details` uses `data` for JSON as text.
             "data" if s.len() > 64 => {
                 if let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(s) {
                     return format!("<base64:{}>", bytes.len());
@@ -281,7 +275,7 @@ fn is_pdf_date(s: &str) -> bool {
         && matches!(s.as_bytes()[14], b'-' | b'+' | b'Z')
 }
 
-/// Validación sin red que confía solo en la CA de prueba.
+/// Offline validation that trusts only the test CA.
 pub fn test_validation(docs: &Path) -> ValidationUseCases {
     let pem = std::fs::read(repo_root().join("testdata/pki/root-ca.pem")).unwrap();
     ValidationUseCases {
