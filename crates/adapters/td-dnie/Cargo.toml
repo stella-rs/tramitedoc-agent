@@ -1,6 +1,6 @@
 [package]
 name = "td-dnie"
-description = "Outbound: DNIe por PC/SC"
+description = "Outbound: DNIe peruano por PC/SC (lectura del certificado y firma por APDU)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,21 @@ publish.workspace = true
 
 [dependencies]
 td-domain.workspace = true
+td-x509.workspace = true
+pcsc.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+rsa = { workspace = true, optional = true }
+
+[features]
+# Tarjeta simulada para pruebas de otros crates.
+test-util = ["dep:rsa"]
+
+[dev-dependencies]
+td-dnie = { path = ".", features = ["test-util"] }
+rsa.workspace = true
+sha2.workspace = true
+base64.workspace = true
 
 [lints]
 workspace = true
