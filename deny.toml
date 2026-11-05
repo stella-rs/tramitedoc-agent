@@ -15,6 +15,12 @@ ignore = [
   # usuario, digests de documentos propios con la clave de su .pfx: no hay
   # oráculo de descifrado. Revisar al pasar a `rsa` 0.10.
   { id = "RUSTSEC-2023-0071", reason = "solo firma local con PKCS#12; sin oráculo de descifrado (ver comentario)" },
+  # Tiempo variable en `crypto-bigint` 0.5 con enteros SECRETOS. Llega por
+  # `jsonwebtoken` (p256/p384 0.13) y solo en `tramitedoc-api`, que únicamente
+  # VERIFICA JWT de Zitadel: clave pública, firma y mensaje son públicos, no hay
+  # secretos que filtrar. Las firmas PAdES usan p256/p384 0.14 (crypto-bigint 0.7).
+  # Revisar cuando `jsonwebtoken` pase a las versiones nuevas de RustCrypto.
+  { id = "RUSTSEC-2026-0387", reason = "solo verificación de JWT (datos públicos) en el servidor; ver comentario" },
 ]
 
 [licenses]

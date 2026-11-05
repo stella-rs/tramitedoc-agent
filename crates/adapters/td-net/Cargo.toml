@@ -16,10 +16,22 @@ tokio.workspace = true
 reqwest.workspace = true
 url.workspace = true
 tracing.workspace = true
+serde_json = { workspace = true, optional = true }
+jsonwebtoken = { workspace = true, optional = true }
+
+[features]
+# JWT de Zitadel: solo el servidor (`tramitedoc-api`); el agente de escritorio no lo incluye.
+zitadel = ["dep:jsonwebtoken", "dep:serde_json"]
+
+[[test]]
+name = "zitadel"
+required-features = ["zitadel"]
 
 [dev-dependencies]
 tokio.workspace = true
 td-pkcs12.workspace = true
+rsa.workspace = true
+base64.workspace = true
 
 [lints]
 workspace = true
