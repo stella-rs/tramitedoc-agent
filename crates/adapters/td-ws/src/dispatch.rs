@@ -203,6 +203,7 @@ impl Dispatcher {
             tsa_url: p.text("tsa_url"),
             client_name: p.text("client_name"),
             client_version: p.text("client_version"),
+            ..Default::default()
         };
         let signed = self.signing.sign(kind, &opts).await?;
         let message = match kind {
@@ -237,26 +238,7 @@ impl Dispatcher {
             &doc,
         )
         .await?;
-        let list = signatures::list(&bytes)?;
-        let size = |r: &[f64], a: usize, b: usize| {
-            if r.len() == 4 {
-                json!(round1(r[a] - r[b]))
-            } else {
-                json!(0)
-            }
-        };
-        let items: Vec<Value> = list
-            .iter()
-            .map(|s| {
-                json!({
-                    "field_name": s.field_name, "name": s.name, "dni": s.dni, "subject": s.subject,
-                    "issuer": s.issuer, "serial": s.serial, "location": s.location, "reason": s.reason,
-                    "date": s.date, "rect": s.rect, "is_visto_bueno": s.is_visto_bueno, "valid": s.valid,
-                    "width_pt": size(&s.rect, 2, 0), "height_pt": size(&s.rect, 3, 1),
-                })
-            })
-            .collect();
-        Ok(obj(json!({"signatures": items, "count": list.len()})))
+        Ok(crate::legacy::signatures(&signatures::list(&bytes)?))
     }
 
     /// Mismo formato que el agente Python, pero `crypto_valid` exige que el
@@ -272,49 +254,8 @@ impl Dispatcher {
                 .map(|_| p.text("subfolder"))
                 .unwrap_or_else(|| "TEMP".into()),
         };
-        let results = self.validation.validate(&doc).await?;
-        let mut overall = true;
-        let mut message = "Documento válido".to_string();
-        let size = |r: &[f64], a: usize, b: usize| {
-            if r.len() == 4 {
-                json!(round1(r[a] - r[b]))
-            } else {
-                json!(0)
-            }
-        };
-        let items: Vec<Value> = results
-            .iter()
-            .map(|r| {
-                let (l, c) = (&r.listing, &r.check);
-                let crypto_valid = c.intact && c.signature_valid && c.coverage != td_pades::validate::Coverage::Partial
-                    && c.revocation != td_pades::validate::Revocation::Revoked;
-                let valid = c.structural_valid && crypto_valid;
-                let error = if valid {
-                    String::new()
-                } else if !c.structural_valid {
-                    "Firma estructuralmente inválida".into()
-                } else {
-                    c.problems.join("; ")
-                };
-                if !valid {
-                    overall = false;
-                    message = if c.structural_valid {
-                        format!("Signature {} crypto invalid: {error}", l.field_name)
-                    } else {
-                        format!("Signature {} tampered", l.field_name)
-                    };
-                }
-                json!({
-                    "field_name": l.field_name, "name": l.name, "dni": l.dni, "location": l.location,
-                    "reason": l.reason, "date": l.date, "is_visto_bueno": l.is_visto_bueno, "valid": valid,
-                    "structural_valid": c.structural_valid, "crypto_valid": crypto_valid,
-                    "trust_chain_verified": c.trusted, "error": error,
-                    "width_pt": size(&l.rect, 2, 0), "height_pt": size(&l.rect, 3, 1),
-                })
-            })
-            .collect();
-        Ok(obj(
-            json!({"valid": overall, "signatures": items, "count": results.len(), "message": message}),
+        Ok(crate::legacy::validation(
+            &self.validation.validate(&doc).await?,
         ))
     }
 
@@ -489,11 +430,6 @@ fn obj(v: Value) -> Map<String, Value> {
         Value::Object(m) => m,
         _ => unreachable!("se construye siempre con json!({{...}})"),
     }
-}
-
-/// `round(x, 1)` de Python (redondeo correcto del valor binario).
-fn round1(x: f64) -> f64 {
-    format!("{x:.1}").parse().unwrap_or(x)
 }
 
 pub fn encode_base64(bytes: &[u8]) -> String {
