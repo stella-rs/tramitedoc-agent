@@ -52,8 +52,13 @@ esac
 # Obtener latest.json
 echo -e "${YELLOW}Checking ${CHANNEL} version from R2...${NC}"
 LATEST=$(curl -fsSL "$LATEST_JSON")
-VERSION=$(echo "$LATEST" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['version'])")
-DOWNLOAD_URL=$(echo "$LATEST" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['downloads']['${PLATFORM}'])")
+# Sin dependencias (ni python ni jq): el manifiesto tiene una clave por línea.
+VERSION=$(printf '%s\n' "$LATEST" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1)
+DOWNLOAD_URL=$(printf '%s\n' "$LATEST" | sed -n "s/.*\"${PLATFORM}\": *\"\([^\"]*\)\".*/\1/p" | head -1)
+if [ -z "$VERSION" ] || [ -z "$DOWNLOAD_URL" ]; then
+    echo -e "${RED}No se pudo leer ${CHANNEL}.json (plataforma ${PLATFORM})${NC}"
+    exit 1
+fi
 
 
 echo -e "${GREEN}Latest version: v${VERSION}${NC}"

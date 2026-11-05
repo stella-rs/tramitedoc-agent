@@ -1,11 +1,8 @@
-; Inno Setup Script para Tramitedoc Agent
+; Inno Setup Script para Tramitedoc Agent (release-rust.yml).
 ;
-; AgentFlavor: "python" (por defecto, release.yml) o "rust" (release-rust.yml:
-; iscc /DAgentFlavor=rust). Mismo AppId: la version Rust se instala encima de
-; la Python, y la Python encima de la Rust (rollback).
-#ifndef AgentFlavor
-  #define AgentFlavor "python"
-#endif
+; Mismo AppId que las versiones 1.x (tramitedoc-agent-py): la 2.x se instala
+; encima de la 1.x y limpia lo que esta dejaba (regla de firewall y exclusion
+; de antivirus), y la 1.x se puede reinstalar encima de la 2.x (rollback).
 #define MyAppName "Tramitedoc Agent"
 #define MyAppVersion "PLACEHOLDER_VERSION"
 #define MyAppPublisher "Gobierno Regional de Ayacucho - OTIC"
@@ -143,8 +140,8 @@ begin
   // MultipleInstancesPolicy=Parallel: IgnoreNew descarta el trigger de una
   // sesion si otra instancia (de OTRA sesion) sigue cerrando; con Parallel
   // se permite arrancar igual. Los duplicados dentro de la MISMA sesion los
-  // evita el mutex de main.py, y el solape breve de puerto lo absorbe el
-  // retry de bind en server.py.
+  // evita el mutex de instancia unica del agente, y el solape breve de
+  // puerto lo absorben los reintentos de bind del servidor WebSocket.
   Result :=
     '<?xml version="1.0" encoding="UTF-16"?>' + #13#10 +
     '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">' + #13#10 +
@@ -222,10 +219,9 @@ begin
     RegWriteDWordValue(HKLM64, CfaAllowedAppsKey, ExePath, 0);
 end;
 
-// La exclusion de antivirus solo hace falta para el .exe onefile de
-// PyInstaller (heuristicas de "malware empaquetado"). El binario Rust no es
-// un empaquetado: no se excluye la carpeta y se quita la exclusion que pudo
-// dejar la version Python.
+// Las versiones 1.x excluian {app} del antivirus porque su .exe era un
+// empaquetado de un solo archivo (heuristicas de "malware empaquetado"). El
+// binario actual no lo es: no se excluye la carpeta y se quita esa exclusion.
 procedure RemoveDefenderExclusion();
 begin
   RegDeleteValue(HKLM64, DefenderExclusionPathsKey, ExpandConstant('{app}'));
@@ -250,16 +246,7 @@ begin
   AllowThroughCFAIfExists('C:\Program Files (x86)\Microsoft Office\Office16\WINWORD.EXE');
   AllowThroughCFAIfExists('C:\Program Files\Microsoft Office\Office15\WINWORD.EXE');
   AllowThroughCFAIfExists('C:\Program Files (x86)\Microsoft Office\Office15\WINWORD.EXE');
-#if AgentFlavor == "python"
-  // Aparte de CFA (que protege carpetas), Defender tambien puede poner el exe
-  // mismo en cuarentena: los binarios de un solo archivo (PyInstaller/Nuitka)
-  // disparan heuristicas de "posible malware empaquetado" con frecuencia,
-  // firma digital incluida. La exclusion evita tanto la cuarentena como el
-  // escaneo continuo de la carpeta de instalacion en cada arranque del agente.
-  RegWriteDWordValue(HKLM64, DefenderExclusionPathsKey, ExpandConstant('{app}'), 0);
-#else
   RemoveDefenderExclusion();
-#endif
 end;
 
 procedure RemoveDefenderSettings();
@@ -268,23 +255,9 @@ begin
   RegDeleteValue(HKLM64, DefenderExclusionPathsKey, ExpandConstant('{app}'));
 end;
 
-// El agente escucha su WebSocket en 0.0.0.0 (todas las interfaces), no solo
-// loopback (server.py, _bind_with_retry). Windows muestra el dialogo de
-// Firewall la primera vez que se abre el puerto, y en equipos de dominio con
-// GPO que oculta ese dialogo la conexion queda bloqueada sin aviso. Se crea
-// la regla de antemano para que quede permitido en todos los perfiles de red
-// desde la primera ejecucion.
-procedure AllowThroughFirewall();
-var
-  ResultCode: Integer;
-  ExePath: String;
-begin
-  ExePath := ExpandConstant('{app}\{#MyAppExeName}');
-  Exec('netsh.exe',
-    'advfirewall firewall add rule name="Tramitedoc Agent" dir=in action=allow program="' + ExePath + '" enable=yes profile=any',
-    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-end;
-
+// El agente escucha solo en 127.0.0.1 y el firewall de Windows no filtra
+// loopback: no hace falta regla de entrada. Se borra la que creaban las
+// versiones 1.x (escuchaban en todas las interfaces).
 procedure RemoveFromFirewall();
 var
   ResultCode: Integer;
@@ -305,13 +278,7 @@ begin
     else
       RemoveAutoStartTask();
     ApplyDefenderSettings();
-#if AgentFlavor == "python"
-    AllowThroughFirewall();
-#else
-    // La version Rust escucha solo en 127.0.0.1 (el firewall no filtra
-    // loopback): se quita la regla de entrada que creaba la version Python.
     RemoveFromFirewall();
-#endif
   end;
 end;
 

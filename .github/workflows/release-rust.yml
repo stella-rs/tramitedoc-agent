@@ -1,11 +1,11 @@
 name: Release (Rust)
 
-# Versión Rust del agente (2.x) y del servidor. La versión Python (1.x) sigue
-# en release.yml. Ver docs/release.md.
+# Agente (2.x) y servidor. Las versiones 1.x (Python) se publican desde el
+# repositorio tramitedoc-agent-py en el mismo bucket. Ver docs/release.md.
 #
 # - Tag `v2.0.0-beta.N` (pre-release): publica en R2 `v<versión>/` y actualiza
 #   SOLO `beta.json`. Los usuarios de `latest.json` siguen con la versión anterior.
-# - Tag `v2.0.0` (estable): además actualiza `latest.json`, como release.yml.
+# - Tag `v2.0.0` (estable): además actualiza `latest.json`.
 # - Pull request: compila y empaqueta todo (incluido el instalador), sin publicar.
 # - Promover o volver atrás (rollback): workflow `promote.yml`.
 
@@ -164,7 +164,7 @@ jobs:
           $iss = 'installers\windows\installer.iss'
           (Get-Content $iss -Raw).Replace('PLACEHOLDER_VERSION', '${{ needs.version.outputs.version }}') |
             Set-Content $iss -NoNewline -Encoding utf8
-          iscc /DAgentFlavor=rust $iss
+          iscc $iss
           if ($LASTEXITCODE -ne 0) { throw "iscc falló ($LASTEXITCODE)" }
           Copy-Item dist\release\tramitedoc-agent-setup-windows.exe dist\tramitedoc-agent-windows-setup.exe
 
