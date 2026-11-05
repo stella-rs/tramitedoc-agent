@@ -1,8 +1,9 @@
 //! Formato JSON de la versión 1.x para firmas y validación.
 //!
-//! Lo comparten el WebSocket (`list_document_signatures`, `validate_document`)
-//! y la API REST del servidor (`/api/signatures`, `/api/validate`), que en
-//! la 1.x devolvían el mismo diccionario.
+//! Presentación compartida por los adaptadores de entrada: el WebSocket
+//! (`list_document_signatures`, `validate_document`) y la API REST del
+//! servidor (`/api/signatures`, `/api/validate`) devolvían en la 1.x el
+//! mismo diccionario. Vive aparte para que ningún adaptador dependa de otro.
 
 use serde_json::{Map, Value, json};
 use td_application::{SignatureListing, ValidatedSignature};

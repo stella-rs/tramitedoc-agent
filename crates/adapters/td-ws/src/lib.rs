@@ -6,7 +6,6 @@
 
 pub mod contract;
 pub mod dispatch;
-pub mod legacy;
 pub mod protocol;
 pub mod server;
 

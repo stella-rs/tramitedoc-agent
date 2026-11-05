@@ -10,7 +10,7 @@
 use std::sync::Arc;
 
 use sha2::{Digest, Sha256};
-use td_domain::ports::{Clock, Downloader, Pkcs12Opener};
+use td_domain::ports::{Clock, Downloader, Pkcs12Opener, SecureRandom};
 use td_domain::server::{
     Admin, AdminAuthenticator, AllowedDomain, ApiKey, ApiKeyRepository, ApiKeyUpdate, AuditAction,
     AuditEntry, AuditLog, Micros, NewApiKey, NewAuditEntry,
@@ -39,11 +39,10 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// `tda_` + 64 hex (32 bytes del generador del SO), como `secrets.token_hex(32)`.
-pub fn generate_key() -> Result<String> {
+/// `tda_` + 64 hex (32 bytes aleatorios), como `secrets.token_hex(32)`.
+pub fn generate_key(random: &dyn SecureRandom) -> Result<String> {
     let mut buf = [0u8; 32];
-    getrandom::fill(&mut buf)
-        .map_err(|e| DomainError::internal(format!("generador aleatorio: {e}")))?;
+    random.fill(&mut buf)?;
     Ok(format!("{KEY_PREFIX}{}", hex(&buf)))
 }
 
@@ -136,6 +135,8 @@ pub struct ServerUseCases {
     pub downloader: Arc<dyn Downloader>,
     pub pkcs12: Arc<dyn Pkcs12Opener>,
     pub clock: Arc<dyn Clock>,
+    /// Generador de las API keys.
+    pub random: Arc<dyn SecureRandom>,
 }
 
 impl ServerUseCases {
@@ -285,7 +286,7 @@ impl ServerUseCases {
         check_domains: bool,
         expires_at: Option<Micros>,
     ) -> Result<(String, ApiKey)> {
-        let raw = generate_key()?;
+        let raw = generate_key(self.random.as_ref())?;
         let key = self
             .keys
             .insert(NewApiKey {
@@ -382,6 +383,7 @@ impl ServerUseCases {
 /// Repositorios en memoria (pruebas y desarrollo sin PostgreSQL).
 pub mod memory {
     use std::sync::Mutex;
+    use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{SystemTime, UNIX_EPOCH};
 
     use td_domain::Result;
@@ -394,9 +396,12 @@ pub mod memory {
             .map_or(0, |d| d.as_micros() as i64)
     }
 
+    /// UUID con forma de v4 a partir de un contador: estos repositorios son
+    /// dobles de prueba, no necesitan aleatoriedad (y así son deterministas).
     fn uuid_v4() -> String {
+        static NEXT: AtomicU64 = AtomicU64::new(1);
         let mut b = [0u8; 16];
-        getrandom::fill(&mut b).expect("generador aleatorio");
+        b[8..].copy_from_slice(&NEXT.fetch_add(1, Ordering::Relaxed).to_be_bytes());
         b[6] = (b[6] & 0x0f) | 0x40;
         b[8] = (b[8] & 0x3f) | 0x80;
         let h = super::hex(&b);
@@ -599,12 +604,25 @@ pub mod memory {
 mod tests {
     use super::*;
 
+    /// Bytes 0, 1, 2…: distintos en cada llamada.
+    struct Counter(std::sync::atomic::AtomicU8);
+
+    impl SecureRandom for Counter {
+        fn fill(&self, buf: &mut [u8]) -> Result<()> {
+            for b in buf {
+                *b = self.0.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }
+            Ok(())
+        }
+    }
+
     #[test]
     fn key_format_and_hash() {
-        let k = generate_key().unwrap();
+        let random = Counter(Default::default());
+        let k = generate_key(&random).unwrap();
         assert!(k.starts_with("tda_") && k.len() == 68);
-        assert!(k[4..].bytes().all(|b| b.is_ascii_hexdigit()));
-        assert_ne!(generate_key().unwrap(), k);
+        assert_eq!(&k[4..10], "000102");
+        assert_ne!(generate_key(&random).unwrap(), k);
         // hashlib.sha256(b"abc").hexdigest()
         assert_eq!(
             hash_key("abc"),

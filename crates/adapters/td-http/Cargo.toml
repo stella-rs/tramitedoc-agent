@@ -10,7 +10,7 @@ publish.workspace = true
 [dependencies]
 td-domain.workspace = true
 td-application.workspace = true
-td-ws.workspace = true
+td-legacy-json.workspace = true
 axum.workspace = true
 serde.workspace = true
 serde_json.workspace = true

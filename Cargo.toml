@@ -1,8 +1,10 @@
 [workspace]
 resolver = "3"
-# Dependencias permitidas (arquitectura hexagonal):
-#   td-domain ← td-application ← adapters/* ← services/*
+# Dependencias permitidas (arquitectura hexagonal; la CI las verifica en el
+# job `architecture` de .github/workflows/rust.yml):
+#   td-domain ← td-application ← td-proto, td-legacy-json ← adapters/* ← services/*
 #   td-pades, td-stamp, td-x509: núcleo puro, sin red, disco ni APIs del SO.
+#   Un adaptador nunca depende de otro; lo que comparten va en crates/td-*.
 members = ["crates/td-*", "crates/adapters/*", "services/*"]
 
 [workspace.package]
@@ -76,6 +78,7 @@ td-pades = { path = "crates/td-pades" }
 td-stamp = { path = "crates/td-stamp" }
 td-x509 = { path = "crates/td-x509" }
 td-proto = { path = "crates/td-proto" }
+td-legacy-json = { path = "crates/td-legacy-json" }
 td-ws = { path = "crates/adapters/td-ws" }
 td-grpc = { path = "crates/adapters/td-grpc" }
 td-net = { path = "crates/adapters/td-net" }

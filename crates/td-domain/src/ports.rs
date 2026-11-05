@@ -76,6 +76,11 @@ pub trait Clock: Send + Sync {
     fn current_year(&self) -> i32;
 }
 
+/// Bytes aleatorios criptográficamente seguros (API keys).
+pub trait SecureRandom: Send + Sync {
+    fn fill(&self, buf: &mut [u8]) -> Result<()>;
+}
+
 // ---------------------------------------------------------------------------
 // Fase 2: certificados y firma de digests
 // ---------------------------------------------------------------------------

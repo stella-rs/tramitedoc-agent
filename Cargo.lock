@@ -3539,7 +3539,6 @@ dependencies = [
 name = "td-application"
 version = "2.0.0-beta.1"
 dependencies = [
- "getrandom 0.3.4",
  "sha2 0.10.9",
  "td-domain",
  "td-pades",
@@ -3629,8 +3628,17 @@ dependencies = [
  "serde_json",
  "td-application",
  "td-domain",
- "td-ws",
+ "td-legacy-json",
  "tracing",
+]
+
+[[package]]
+name = "td-legacy-json"
+version = "2.0.0-beta.1"
+dependencies = [
+ "serde_json",
+ "td-application",
+ "td-pades",
 ]
 
 [[package]]
@@ -3657,6 +3665,7 @@ name = "td-os"
 version = "2.0.0-beta.1"
 dependencies = [
  "chrono",
+ "getrandom 0.3.4",
  "mac_address",
  "sysinfo",
  "td-domain",
@@ -3742,7 +3751,7 @@ dependencies = [
  "serde_json",
  "td-application",
  "td-domain",
- "td-pades",
+ "td-legacy-json",
  "tempfile",
  "tokio",
  "tokio-tungstenite",

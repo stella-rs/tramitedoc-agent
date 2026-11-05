@@ -239,7 +239,7 @@ async fn list_signatures(
         .list_signatures(&Document::Url(body.url))
         .await
         .map_err(|e| map(e, Mapping::Signing))?;
-    Ok(Json(Value::Object(td_ws::legacy::signatures(&list))))
+    Ok(Json(Value::Object(td_legacy_json::signatures(&list))))
 }
 
 async fn validate_document(
@@ -256,7 +256,7 @@ async fn validate_document(
         .validate(&Document::Url(body.url))
         .await
         .map_err(|e| map(e, Mapping::Signing))?;
-    Ok(Json(Value::Object(td_ws::legacy::validation(&results))))
+    Ok(Json(Value::Object(td_legacy_json::validation(&results))))
 }
 
 #[derive(Deserialize)]

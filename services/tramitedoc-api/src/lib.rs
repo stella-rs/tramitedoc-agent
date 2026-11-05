@@ -101,6 +101,7 @@ pub fn use_cases(cfg: &ApiConfig, deps: ApiDeps, agent_version: &str) -> ServerU
         downloader: deps.downloader,
         pkcs12,
         clock: deps.clock,
+        random: Arc::new(td_os::OsRandom),
     }
 }
 

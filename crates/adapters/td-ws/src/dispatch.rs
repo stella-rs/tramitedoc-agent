@@ -238,7 +238,7 @@ impl Dispatcher {
             &doc,
         )
         .await?;
-        Ok(crate::legacy::signatures(&signatures::list(&bytes)?))
+        Ok(td_legacy_json::signatures(&signatures::list(&bytes)?))
     }
 
     /// Mismo formato que la versión 1.x, pero `crypto_valid` exige que el
@@ -254,7 +254,7 @@ impl Dispatcher {
                 .map(|_| p.text("subfolder"))
                 .unwrap_or_else(|| "TEMP".into()),
         };
-        Ok(crate::legacy::validation(
+        Ok(td_legacy_json::validation(
             &self.validation.validate(&doc).await?,
         ))
     }
