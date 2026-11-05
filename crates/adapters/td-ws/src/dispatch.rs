@@ -3,7 +3,10 @@
 use base64::Engine;
 use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
 use serde_json::{Map, Value, json};
-use td_application::{CertificateUseCases, DesktopUseCases, Folder};
+use td_application::signatures::{self, DocumentRef};
+use td_application::{
+    CertificateUseCases, DesktopUseCases, Folder, SignKind, SignOptions, SigningUseCases,
+};
 use td_domain::{DomainError, Result};
 use tracing::{error, info, warn};
 
@@ -27,22 +30,22 @@ impl From<DomainError> for Failure {
 }
 
 /// Comandos del agente Python que llegan en fases posteriores.
-const LATER_PHASES: &[&str] = &[
-    "sign_document",
-    "sign_membrete_document",
-    "list_document_signatures",
-    "validate_document",
-];
+const LATER_PHASES: &[&str] = &["validate_document"];
 
 #[derive(Clone)]
 pub struct Dispatcher {
     app: DesktopUseCases,
     certs: CertificateUseCases,
+    signing: SigningUseCases,
 }
 
 impl Dispatcher {
-    pub fn new(app: DesktopUseCases, certs: CertificateUseCases) -> Self {
-        Self { app, certs }
+    pub fn new(app: DesktopUseCases, certs: CertificateUseCases, signing: SigningUseCases) -> Self {
+        Self {
+            app,
+            certs,
+            signing,
+        }
     }
 
     /// Procesa un mensaje de texto y devuelve la respuesta serializada.
@@ -124,6 +127,9 @@ impl Dispatcher {
             "open_folder" => self.open_folder(p).await,
             "convert_to_pdf" => self.convert_to_pdf(p).await,
             "list_certificates" => self.list_certificates(p).await,
+            "sign_document" => self.sign(SignKind::Document, p).await,
+            "sign_membrete_document" => self.sign(SignKind::Membrete, p).await,
+            "list_document_signatures" => self.list_signatures(p).await,
             "certificate_details" => return Some(self.certificate_details(p).await),
             a if LATER_PHASES.contains(&a) => Err(DomainError::unavailable(format!(
                 "El comando '{a}' todavía no está disponible en el agente Rust (llega en una fase posterior)"
@@ -146,6 +152,102 @@ impl Dispatcher {
             })
             .collect();
         Ok(obj(json!({"certificates": list, "count": certs.len()})))
+    }
+
+    async fn sign(&self, kind: SignKind, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let opts = SignOptions {
+            url: p.text("url"),
+            local_path: p.text("local_path"),
+            filename: p.text("filename"),
+            certificate_id: p.text("certificate_id"),
+            pin: p.text("pin"),
+            pfx_url: p.text("pfx_url"),
+            pfx_password: p.text("pfx_password"),
+            cargo: p.text("cargo"),
+            ruc: p.text("ruc"),
+            motivo: p
+                .0
+                .get("motivo")
+                .map(|_| p.text("motivo"))
+                .unwrap_or_else(|| "Firma Digital".into()),
+            lugar: p.text("lugar"),
+            logo_url: p.text("logo_url"),
+            logo_path: p.text("logo_path"),
+            stamp_x: p.number("stamp_x"),
+            stamp_y: p.number("stamp_y"),
+            visto_bueno: p.truthy("visto_bueno"),
+            vb_orden: p.number("vb_orden").max(0.0) as u32,
+            page_mode: p
+                .0
+                .get("page_mode")
+                .map(|_| p.text("page_mode"))
+                .unwrap_or_else(|| "all".into()),
+            pages: p
+                .0
+                .get("pages")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(Value::as_i64).collect())
+                .unwrap_or_default(),
+            lugar_y_fecha: p.text("lugar_y_fecha"),
+            nombre_doc: p.text("nombre_doc"),
+            membrete_solo: p.truthy("membrete_solo"),
+            tsa_url: p.text("tsa_url"),
+            client_name: p.text("client_name"),
+            client_version: p.text("client_version"),
+        };
+        let signed = self.signing.sign(kind, &opts).await?;
+        let message = match kind {
+            SignKind::Document => "Documento firmado correctamente",
+            SignKind::Membrete => "Documento firmado con membrete correctamente",
+        };
+        Ok(obj(json!({
+            "path": signed.path.display().to_string(),
+            "filename": signed.filename,
+            "message": message,
+            "data": encode_base64(&signed.bytes),
+            "size": signed.bytes.len(),
+            "pages_stamped": signed.pages_stamped,
+        })))
+    }
+
+    async fn list_signatures(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let doc = DocumentRef {
+            url: p.text("url"),
+            local_path: p.text("local_path"),
+            filename: p.text("filename"),
+            subfolder: p
+                .0
+                .get("subfolder")
+                .map(|_| p.text("subfolder"))
+                .unwrap_or_else(|| "TEMP".into()),
+        };
+        let bytes = signatures::load(
+            &self.signing.files,
+            &self.signing.downloader,
+            &self.signing.config.documents_path,
+            &doc,
+        )
+        .await?;
+        let list = signatures::list(&bytes)?;
+        let size = |r: &[f64], a: usize, b: usize| {
+            if r.len() == 4 {
+                json!(round1(r[a] - r[b]))
+            } else {
+                json!(0)
+            }
+        };
+        let items: Vec<Value> = list
+            .iter()
+            .map(|s| {
+                json!({
+                    "field_name": s.field_name, "name": s.name, "dni": s.dni, "subject": s.subject,
+                    "issuer": s.issuer, "serial": s.serial, "location": s.location, "reason": s.reason,
+                    "date": s.date, "rect": s.rect, "is_visto_bueno": s.is_visto_bueno, "valid": s.valid,
+                    "width_pt": size(&s.rect, 2, 0), "height_pt": size(&s.rect, 3, 1),
+                })
+            })
+            .collect();
+        Ok(obj(json!({"signatures": items, "count": list.len()})))
     }
 
     async fn certificate_details(
@@ -277,6 +379,28 @@ impl Payload<'_> {
         }
     }
 
+    /// `float(payload.get(key, 0))`.
+    fn number(&self, key: &str) -> f64 {
+        match self.0.get(key) {
+            Some(Value::Number(n)) => n.as_f64().unwrap_or(0.0),
+            Some(Value::String(s)) => s.trim().parse().unwrap_or(0.0),
+            Some(Value::Bool(b)) => *b as u8 as f64,
+            _ => 0.0,
+        }
+    }
+
+    /// `bool(payload.get(key, False))` (verdad de Python).
+    fn truthy(&self, key: &str) -> bool {
+        match self.0.get(key) {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(b)) => *b,
+            Some(Value::Number(n)) => n.as_f64() != Some(0.0),
+            Some(Value::String(s)) => !s.is_empty(),
+            Some(Value::Array(a)) => !a.is_empty(),
+            Some(Value::Object(o)) => !o.is_empty(),
+        }
+    }
+
     /// Campo no vacío (equivale a `payload.get(key) or ...` en Python).
     fn opt(&self, key: &str) -> Option<String> {
         Some(self.text(key)).filter(|s| !s.is_empty())
@@ -297,6 +421,11 @@ fn obj(v: Value) -> Map<String, Value> {
         Value::Object(m) => m,
         _ => unreachable!("se construye siempre con json!({{...}})"),
     }
+}
+
+/// `round(x, 1)` de Python (redondeo correcto del valor binario).
+fn round1(x: f64) -> f64 {
+    format!("{x:.1}").parse().unwrap_or(x)
 }
 
 pub fn encode_base64(bytes: &[u8]) -> String {

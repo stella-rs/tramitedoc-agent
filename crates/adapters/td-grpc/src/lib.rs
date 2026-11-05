@@ -8,14 +8,17 @@
 mod certificates;
 mod desktop;
 mod error;
+mod signing;
 mod system;
 
 use std::future::Future;
 use std::time::Duration;
 
-use td_application::{CertificateUseCases, DesktopUseCases};
+use td_application::{CertificateUseCases, DesktopUseCases, SigningUseCases};
 use td_proto::v1::certificate_service_server::CertificateServiceServer;
 use td_proto::v1::desktop_service_server::DesktopServiceServer;
+use td_proto::v1::document_service_server::DocumentServiceServer;
+use td_proto::v1::signing_service_server::SigningServiceServer;
 use td_proto::v1::system_service_server::SystemServiceServer;
 use tokio::net::TcpListener;
 use tokio_stream::wrappers::TcpListenerStream;
@@ -25,6 +28,7 @@ use tracing::info;
 
 pub use certificates::CertificateApi;
 pub use desktop::DesktopApi;
+pub use signing::{DocumentApi, SigningApi};
 pub use system::SystemApi;
 
 /// Límite de mensaje (documentado en `common.proto`).
@@ -70,6 +74,7 @@ pub async fn serve(
     listener: TcpListener,
     app: DesktopUseCases,
     certs: CertificateUseCases,
+    signing: SigningUseCases,
     token: String,
     shutdown: impl Future<Output = ()>,
 ) -> Result<(), tonic::transport::Error> {
@@ -95,6 +100,12 @@ pub async fn serve(
     let certificates = CertificateServiceServer::new(CertificateApi::new(certs))
         .max_decoding_message_size(MAX_MESSAGE_BYTES)
         .max_encoding_message_size(MAX_MESSAGE_BYTES);
+    let signing_svc = SigningServiceServer::new(SigningApi::new(signing.clone()))
+        .max_decoding_message_size(MAX_MESSAGE_BYTES)
+        .max_encoding_message_size(MAX_MESSAGE_BYTES);
+    let documents = DocumentServiceServer::new(DocumentApi::new(signing))
+        .max_decoding_message_size(MAX_MESSAGE_BYTES)
+        .max_encoding_message_size(MAX_MESSAGE_BYTES);
 
     if let Ok(addr) = listener.local_addr() {
         info!("Servidor gRPC escuchando en {addr}");
@@ -113,7 +124,14 @@ pub async fn serve(
         ))
         .add_service(tonic::service::interceptor::InterceptedService::new(
             certificates,
-            auth,
+            auth.clone(),
+        ))
+        .add_service(tonic::service::interceptor::InterceptedService::new(
+            signing_svc,
+            auth.clone(),
+        ))
+        .add_service(tonic::service::interceptor::InterceptedService::new(
+            documents, auth,
         ))
         .serve_with_incoming_shutdown(TcpListenerStream::new(listener), shutdown)
         .await

@@ -10,6 +10,8 @@ publish.workspace = true
 [dependencies]
 td-domain.workspace = true
 td-x509.workspace = true
+td-pades.workspace = true
+td-stamp.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
