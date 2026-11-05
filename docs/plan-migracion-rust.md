@@ -49,7 +49,7 @@ tramitedoc-agent/
 │       ├── td-http/               # inbound: REST axum (compatibilidad, modo servidor)
 │       ├── td-certstore-windows/  # outbound: CNG / CAPI (crate `windows`)
 │       ├── td-certstore-macos/    # outbound: Keychain (`security-framework`)
-│       ├── td-pkcs11/             # outbound: PKCS#11 (`cryptoki`)
+│       ├── td-pkcs12/             # outbound: firmante .pfx/.p12 en memoria
 │       ├── td-dnie/               # outbound: PC/SC (`pcsc`), detección de versión
 │       ├── td-net/                # outbound: TSA, OCSP, CRL, AIA, TSL, descargas
 │       ├── td-os/                 # outbound: abrir archivos/carpetas, LibreOffice, sesión Windows
@@ -66,8 +66,8 @@ Postgres, JWT y Zitadel, y reduce la superficie de ataque del agente local.
 
 | Puerto                            | Responsabilidad                                    | Adaptadores                   |
 | --------------------------------- | -------------------------------------------------- | ----------------------------- |
-| `CertificateStore`                | Enumerar certificados con clave privada utilizable | Windows, macOS, PKCS#11, DNIe |
-| `Signer`                          | **Firmar un digest** (nunca exponer la clave)      | Los mismos que arriba         |
+| `CertificateStore`                | Enumerar certificados con clave privada utilizable | Windows, macOS, DNIe |
+| `Signer`                          | **Firmar un digest** (nunca exponer la clave)      | Los mismos + PKCS#12 (`.pfx`) |
 | `Timestamper`                     | Obtener un token RFC 3161                          | `td-net` (HTTP)               |
 | `RevocationSource`                | OCSP, CRL y certificados intermedios por AIA       | `td-net`                      |
 | `TrustList`                       | ¿El emisor está acreditado por INDECOPI?           | `td-net` + cache              |
@@ -170,6 +170,42 @@ Configuración nueva en `config.json` (el agente Python la ignora): `grpc_port` 
 - Comandos: `list_certificates`, `certificate_details`.
 
 **Salida:** se listan y se "firman digests" con cada tipo de certificado en las 3 plataformas.
+
+**Estado (2026-11-04):** implementada. Falta probarla con un DNIe físico y con el minidriver de
+RENIEC en Windows.
+
+- `td-x509` (sin I/O): parseo, RFC 4514 idéntico a `cryptography`, DNI, filtros de firma, modelos
+  de cada almacén y TSL. `tests/python_parity.rs` lo compara contra los valores que produce el
+  **código real del agente Python** para 7 certificados de prueba (`testdata/pki/expected.json`).
+- `td-dnie`: lectura V1/V2 y firma por APDU (VERIFY PIN, MSE SET con respaldo DST→AT, PSO:CDS),
+  con PC/SC en modo exclusivo. Se prueba contra una tarjeta simulada que firma con RSA de verdad.
+- `td-certstore-macos`: Keychain con firma *Digest* RSA y ECDSA. La prueba crea un keychain
+  temporal, importa la PKI de prueba, firma y verifica (CI macOS).
+- `td-certstore-windows`: almacén MY, CNG (con PIN de tarjeta) y CAPI, y foco para el diálogo de
+  PIN. La prueba importa la PKI de prueba en el almacén del runner, firma y verifica (CI Windows).
+- `td-pkcs12`: firmante `.pfx`/`.p12` (AES y 3DES/RC2; RSA, P-256 y P-384), que usará la fase 3
+  para `pfx_url`.
+- `td-net`: TSL de INDECOPI con caché de 24 h, caché negativa de 5 min y fail-open.
+- WebSocket `list_certificates` y `certificate_details`: los 10 fixtures de certificados
+  coinciden con el agente Python. gRPC `CertificateService` (con `issuer_accredited` según la TSL).
+
+Decisiones y diferencias con el agente Python:
+
+- **PKCS#11 queda fuera**: el agente Python no lo usa (`pkcs11_available()` no se llama desde
+  ningún lado). Se puede agregar como otro `CertificateStore` si aparece un token que no tenga
+  minidriver.
+- **DNIe por PC/SC también en Linux** (en Python solo funcionaba en macOS: `pyscard` solo se
+  instala en darwin). Requiere `pcscd`.
+- **Sin certificado sintético**: si el DER del DNIe no se puede leer, es un error. Python firmaba
+  con un certificado inventado.
+- **CAPI**: se invierte la firma (little-endian) y no se cae a SHA-1/MD5 (ver
+  `contracts/ws/README.md`).
+- El algoritmo de digest se respeta en todos los firmantes. Python usaba siempre SHA-256 en el
+  DNIe y en CNG.
+- Seguridad de dependencias: se actualizó a `p256`/`p384` 0.14 (`crypto-bigint` 0.7). Queda una
+  excepción documentada en `deny.toml` para el Marvin Attack de `rsa` 0.9, porque no hay versión
+  estable corregida y el agente solo firma, sin descifrar. Revisar al salir `rsa` 0.10.
+- MSRV corregido a **1.88**: el código usa *let chains*.
 
 ### Fase 3 — Firma PAdES B-B / B-T y sellos visibles (4–6 semanas)
 
