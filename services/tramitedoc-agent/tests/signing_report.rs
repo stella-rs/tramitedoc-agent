@@ -1,4 +1,4 @@
-//! Signing report (ignored by default): signs every golden case with the test PKI (make test-sign) or the real .pfx files (make test-real) and writes results + REPORT.md next to the expected PDFs.
+//! Signing report (ignored by default): signs the 17 reference cases with the test PKI (make test-sign) or real .pfx files (make test-real) and compares them with testdata/test/out.
 
 mod common;
 #[path = "signing_report/compare.rs"]
@@ -16,7 +16,7 @@ use td_ws::Dispatcher;
 use td_ws::contract::{cases_dir, load_cases};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-/// Golden cases in signing order (chained cases reuse earlier outputs from TEMP).
+/// Reference cases in signing order (chained cases reuse earlier outputs from TEMP).
 const CASES: &[&str] = &[
     "sign_document-a4-default",
     "sign_document-3p-last",
@@ -43,6 +43,11 @@ fn testdata() -> PathBuf {
     common::repo_root().join("testdata")
 }
 
+/// Committed reference: the 17 cases signed with the test PKI, plus manifest.json.
+fn reference_dir() -> PathBuf {
+    testdata().join("test/out")
+}
+
 /// One signing run: certificates served as `fir.pfx`/`fau.pfx`, trust mode and output folder.
 struct Run {
     title: String,
@@ -53,6 +58,8 @@ struct Run {
     /// INDECOPI TSL + online OCSP/CRL (real certificates) instead of the offline test root.
     online: bool,
     out: PathBuf,
+    /// Rewrite the reference (testdata/test/out) instead of writing a comparison folder.
+    update: bool,
 }
 
 /// Serves the source PDFs and logo like the capture, with `fir.pfx`/`fau.pfx` mapped to the run's certificates.
@@ -109,7 +116,9 @@ fn materialize(request: &Value, http: &str, docs: &str, password: &str, tsa: &st
 }
 
 async fn run_signing(run: &Run) -> (usize, usize) {
-    let _ = std::fs::remove_dir_all(&run.out);
+    if !run.update {
+        let _ = std::fs::remove_dir_all(&run.out);
+    }
     std::fs::create_dir_all(&run.out).unwrap();
     let (out, password, tsa) = (&run.out, run.password.as_str(), run.tsa.as_str());
     let http = serve(run.fir.clone(), run.fau.clone()).await;
@@ -134,11 +143,11 @@ async fn run_signing(run: &Run) -> (usize, usize) {
         validation,
     );
     let docs = agent.docs.display().to_string();
-    let golden_dir = testdata().join("test/golden");
+    let reference = reference_dir();
     let manifest: Value =
-        serde_json::from_str(&std::fs::read_to_string(golden_dir.join("manifest.json")).unwrap())
+        serde_json::from_str(&std::fs::read_to_string(reference.join("manifest.json")).unwrap())
             .unwrap();
-    let golden: HashMap<String, (String, String)> = manifest["files"]
+    let cases_info: HashMap<String, (String, String)> = manifest["files"]
         .as_array()
         .unwrap()
         .iter()
@@ -167,7 +176,7 @@ async fn run_signing(run: &Run) -> (usize, usize) {
     let (mut ok, mut total) = (0, 0);
     for case_name in CASES {
         let case = cases.iter().find(|c| c.name == *case_name).expect("caso");
-        let (file, description) = golden.get(*case_name).cloned().unwrap_or_default();
+        let (file, description) = cases_info.get(*case_name).cloned().unwrap_or_default();
         total += 1;
         let raw = dispatcher
             .handle(&materialize(&case.request, &http, &docs, password, tsa))
@@ -185,13 +194,22 @@ async fn run_signing(run: &Run) -> (usize, usize) {
             .docs
             .join("TEMP")
             .join(signed["filename"].as_str().unwrap());
+        let expected_path = reference.join(&file);
+        let expected = listing(&expected_path);
+        if !run.update {
+            let stem = file.trim_end_matches(".pdf");
+            std::fs::copy(&expected_path, out.join(format!("{stem}.esperado.pdf"))).unwrap();
+        }
         std::fs::copy(&produced, out.join(&file)).unwrap();
-        let expected_path = golden_dir.join(&file);
-        let stem = file.trim_end_matches(".pdf");
-        std::fs::copy(&expected_path, out.join(format!("{stem}.esperado.pdf"))).unwrap();
 
-        let (errors, notes) = compare(&listing(&expected_path), &listing(&produced));
+        let is_new = run.update && expected.is_empty();
+        let (errors, notes) = if is_new {
+            (Vec::new(), Vec::new())
+        } else {
+            compare(&expected, &listing(&produced))
+        };
         let layout = match (errors.is_empty(), notes.is_empty()) {
+            _ if is_new => "🆕 nuevo en la referencia".to_string(),
             (true, true) => "✅ igual".to_string(),
             (true, false) => format!(
                 "✅ misma posición; tamaño según el texto: {}",
@@ -221,9 +239,10 @@ async fn run_signing(run: &Run) -> (usize, usize) {
 }
 
 #[tokio::test]
-#[ignore = "writes testdata/test/out (make test-sign)"]
+#[ignore = "on demand: make test-sign (UPDATE=1 rewrites testdata/test/out)"]
 async fn test_pki() {
     let pki = testdata().join("test/pki");
+    let update = std::env::var("TD_UPDATE_REFERENCE").is_ok_and(|v| v == "1");
     let run = Run {
         title: "PKI de prueba (fir.p12, fau.p12)".into(),
         fir: pki.join("fir.p12"),
@@ -231,7 +250,12 @@ async fn test_pki() {
         password: "prueba123".into(),
         tsa: String::new(),
         online: false,
-        out: testdata().join("test/out"),
+        out: if update {
+            reference_dir()
+        } else {
+            common::repo_root().join("target/test-sign")
+        },
+        update,
     };
     let (ok, total) = run_signing(&run).await;
     assert_eq!(ok, total, "ver {}", run.out.join("REPORT.md").display());
@@ -260,6 +284,7 @@ async fn real_certificates() {
             tsa: tsa.clone(),
             online: true,
             out: testdata().join("real/out").join(&name),
+            update: false,
         };
         run_signing(&run).await;
     }

@@ -2,29 +2,31 @@
 
 Material de prueba. **Nada de esto tiene valor legal.**
 
-Todo está congelado: se generó una sola vez, con la versión 1.x del agente
-(repositorio `tramitedoc-agent-py`) como referencia, y desde entonces solo se
-lee. Los scripts que lo generaron ya no están en este repositorio; quedan en el
-historial de git (`git show 85e529a:scripts/fase0/<script>`) por si alguna vez
-hace falta regenerarlo.
+La PKI de prueba y `stamp/expected.json` se generaron una sola vez con la 1.x (repositorio
+`tramitedoc-agent-py`); los scripts quedan en el historial de git
+(`git show 85e529a:scripts/fase0/<script>`). La referencia de firmas (`test/out/`) la genera la 2.x
+con `make test-sign UPDATE=1`.
 
 ## Estructura
 
 ```
-pdf/   PDFs a firmar (los mismos para la PKI de prueba y los certificados reales)
+pdf/          PDFs a firmar (los mismos para la PKI de prueba y los certificados reales)
 stamp/        valores de la 1.x para los sellos
 test/         PKI de prueba: se sube al repositorio
   pki/        certificados de prueba (fir, fau, ltv…)
-  golden/     PDFs esperados, firmados por la 1.x, y manifest.json
-  out/        resultado de `make test-sign` (ignorado)
+  out/        referencia: los 17 casos firmados con la PKI de prueba, y manifest.json
 real/         certificados reales: ignorado, salvo README.md y certs/.gitkeep
   certs/      los .pfx de cada colaborador
   out/        resultado de `make test-real`
 ```
 
-`make test-sign` y `make test-real` firman los mismos 17 casos de `test/golden/manifest.json`
-(firma, visto bueno, numerador y membrete) y dejan en `out/` cada PDF junto a su
-`.esperado.pdf` y un `REPORT.md` con la comparación y la validación.
+Los 17 casos de `test/out/manifest.json` (firma, visto bueno, numerador y membrete):
+
+- `make test-sign`: los firma con la PKI de prueba, sin red, y los compara con `test/out/`. El
+  resultado queda en `target/test-sign/` (cada PDF, su `.esperado.pdf` y `REPORT.md`).
+- `make test-sign UPDATE=1`: reescribe la referencia `test/out/` (después, revisar y commitear).
+- `make test-real`: igual con los `.pfx` de `real/certs/`, contra la TSL de INDECOPI; resultado en
+  `real/out/`.
 
 ## `test/pki/`: PKI de prueba
 
@@ -72,25 +74,27 @@ Para revisar los resultados a simple vista, cada página trae:
 
 - **Cuadrícula** cada 50 pt, con etiquetas cada 100 pt en coordenadas del PDF (las mismas de `/Rect`)
   y un marco en el borde de la página.
-- **Zonas esperadas** en líneas punteadas, con el `/Rect` de `test/golden/`: firma por defecto, firma
+- **Zonas esperadas** en líneas punteadas, con el `/Rect` de la referencia: firma por defecto, firma
   con `stamp_x=0.1 stamp_y=0.5`, V°B° 1, 2 y 3, membrete y numerador. Si un sello sale de su
   recuadro, se ve.
 - Texto en **Agency FB** (regular y negrita) incrustada en el PDF; su licencia permite incrustarla
   (`fsType` 0x0008), pero los `.ttf` no se suben al repositorio.
 
-Los sellos no dependen del contenido de la página (solo de su tamaño y rotación), así que estos PDF
-dan las mismas posiciones que los que usó la 1.x para `test/golden/`; los `.esperado.pdf` de los
-reportes muestran todavía la versión anterior, sin guías. `a4-1p` conserva el texto literal
-`Pagina 1`, que la prueba de documento alterado modifica.
+Los sellos no dependen del contenido de la página (solo de su tamaño y rotación). `a4-1p`
+conserva el texto literal `Pagina 1`, que la prueba de documento alterado modifica.
 
-## `test/golden/`: PDFs firmados por la 1.x
+## `test/out/`: referencia de firmas
 
-Firmados por la 1.x junto con los fixtures de `contracts/ws/`. `manifest.json`
-indica qué caso produjo cada archivo. El validador Rust los valida
-(`crates/td-pades/tests/validate_golden.rs`) y sirven para comparar estructura
-(campos `FirmaDigitalN`, `VistoDigitalN`, `NumeracionDigitalN`, `/Rect`,
-revisiones, atributos CMS) y sellos con lo que firma la 2.x. No se comparan
-byte a byte: la fecha de firma cambia en cada ejecución.
+Los 17 casos firmados por la 2.x con la PKI de prueba sobre los PDF de `pdf/`; `manifest.json`
+indica qué caso produjo cada archivo. El validador los valida en la CI
+(`crates/td-pades/tests/validate_reference.rs`), `td-stamp` calcula sobre ellos los sellos de V°B°
+apilados, y los reportes comparan contra ellos la estructura: campos `FirmaDigitalN`,
+`VistoDigitalN`, `NumeracionDigitalN`, marcas de V°B° y `/Rect`. No se comparan byte a byte,
+porque la fecha de firma cambia en cada ejecución.
+
+Las posiciones de los sellos coinciden con las de la 1.x: `stamp/expected.json` (240 cajas de la
+1.x) y los contratos de `contracts/ws/` lo verifican. Los PDF firmados por la 1.x ya no están en el
+repositorio; quedan en el historial de git (`git show e2dc3e5:testdata/test/golden/<archivo>`).
 
 ## Pendiente: casos que no se pueden generar en CI
 

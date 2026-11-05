@@ -1,127 +1,109 @@
 {
-  "generated_at": "2026-11-04T22:37:14+00:00",
-  "generator": "scripts/fase0/capture_ws.py (agente Python + pyHanko)",
-  "trust_anchor": "testdata/test/pki/root-ca.pem (SOLO PRUEBAS)",
+  "description": "Reference: the 17 cases signed by tramitedoc-agent 2.x with the test PKI (regenerate with make test-sign UPDATE=1).",
+  "trust_anchor": "testdata/test/pki/root-ca.pem (test only)",
   "pfx_password": "prueba123",
   "files": [
     {
       "file": "a4-default[F].pdf",
       "case": "sign_document-a4-default",
       "description": "A4 1 página, page_mode por defecto (all)",
-      "pages_stamped": 1,
-      "sha256": "d2baf664ec0a302f8a80d491ecd875f035f85451efea19fd59739b40bc1a138f"
+      "pages_stamped": 1
     },
     {
       "file": "3p-last[F].pdf",
       "case": "sign_document-3p-last",
       "description": "3 páginas, solo la última",
-      "pages_stamped": 1,
-      "sha256": "c45aaf716a67eb6af7390377952a78476196c2bdda0541f06f15cf2439628168"
+      "pages_stamped": 1
     },
     {
       "file": "3p-first[F].pdf",
       "case": "sign_document-3p-first",
       "description": "3 páginas, solo la primera",
-      "pages_stamped": 1,
-      "sha256": "5a334e2b80b841715e9e35be40ad4e66732c2485c181dbf170511ad09a0b33f7"
+      "pages_stamped": 1
     },
     {
       "file": "3p-all[F].pdf",
       "case": "sign_document-3p-all",
       "description": "3 páginas, todas (una firma por página)",
-      "pages_stamped": 3,
-      "sha256": "2bd22222b0be5b1d8274fcfe1ff5ddd8d3d9ef54242376fcb45c1e51c8bb1884"
+      "pages_stamped": 3
     },
     {
       "file": "3p-list[F].pdf",
       "case": "sign_document-3p-list",
       "description": "3 páginas, lista [1, 3]",
-      "pages_stamped": 2,
-      "sha256": "a0d1e5290dc3c3b4cc981f7e78106e1f7af1687d9c28da247593fbfa180404cb"
+      "pages_stamped": 2
     },
     {
       "file": "pos[F].pdf",
       "case": "sign_document-position",
       "description": "Posición explícita stamp_x/stamp_y",
-      "pages_stamped": 1,
-      "sha256": "fe645ec1f672319b0c08c79539c2574794b3e654408ed32f047055fb3378b9b2"
+      "pages_stamped": 1
     },
     {
       "file": "letter[F].pdf",
       "case": "sign_document-letter",
       "description": "Tamaño carta",
-      "pages_stamped": 1,
-      "sha256": "bffb6d512e1102f02c662c9ad7031c9be051123f1022f2c255ee666ff58b05c4"
+      "pages_stamped": 1
     },
     {
       "file": "rotated[F].pdf",
       "case": "sign_document-rotated",
       "description": "Página con /Rotate 90",
-      "pages_stamped": 1,
-      "sha256": "63b1f7f39bca8cd4fdec9d703fc112aa1e42c47911a17a17df3c0b4c41ed21d6"
+      "pages_stamped": 1
     },
     {
       "file": "form[F].pdf",
       "case": "sign_document-form",
       "description": "PDF con AcroForm existente",
-      "pages_stamped": 1,
-      "sha256": "cfe62b195cf4e32d91c51e4cfd8afb557c4ffe7adb2a803211c8779cb5286cb7"
+      "pages_stamped": 1
     },
     {
       "file": "utf8[F].pdf",
       "case": "sign_document-utf8",
       "description": "Texto con tildes y ñ en el sello",
-      "pages_stamped": 1,
-      "sha256": "c2d03cecd3445135b37d5e0a1f33da915dad00ece70887702c7592f13b8a7649"
+      "pages_stamped": 1
     },
     {
       "file": "fau[F].pdf",
       "case": "sign_document-fau",
       "description": "Certificado FAU (DNI en serialNumber)",
-      "pages_stamped": 1,
-      "sha256": "200562d200b700ec052507af38aa92d7db33af7e2ed6b16287a51d4d67148d16"
+      "pages_stamped": 1
     },
     {
       "file": "vb[F].pdf",
       "case": "sign_document-visto-bueno",
       "description": "Visto bueno",
-      "pages_stamped": 1,
-      "sha256": "e29e3058b3ccc6a8ef785a01891b108f5a7969434213f00fada267573798cd9a"
+      "pages_stamped": 1
     },
     {
       "file": "num[F].pdf",
       "case": "sign_document-membrete-solo",
       "description": "Numerador (membrete_solo)",
-      "pages_stamped": 1,
-      "sha256": "cb300775f9ceb8afbd4ca49a135f89d6435850e87f0ee4e048d1dedc321d06aa"
+      "pages_stamped": 1
     },
     {
       "file": "membrete[F].pdf",
       "case": "sign_membrete_document",
       "description": "Firma con membrete",
-      "pages_stamped": 1,
-      "sha256": "8dd1bdfd7ceb0d8b77aaabee9a9dd27af28cfa72f9c4c5627e770ce20b3acfdd"
+      "pages_stamped": 1
     },
     {
       "file": "a4-second[F].pdf",
       "case": "sign_document-second-signature",
       "description": "Segunda firma sobre un PDF ya firmado (local_path)",
-      "pages_stamped": 1,
-      "sha256": "29d3797bc71176d5773a5268bcae033bd2cfc01a25d4f7fd4b547cfa9f6914fc"
+      "pages_stamped": 1
     },
     {
       "file": "vb-stack[F].pdf",
       "case": "sign_document-vb-stack",
       "description": "Segundo visto bueno: se apila sobre el primero",
-      "pages_stamped": 1,
-      "sha256": "1e163cce7e1d846bed9a2709621d73e84d8e3a4bdb6f0b60f4bdf17adefac767"
+      "pages_stamped": 1
     },
     {
       "file": "vb-orden3[F].pdf",
       "case": "sign_document-vb-orden",
       "description": "Visto bueno con vb_orden=3 (slot fijo)",
-      "pages_stamped": 1,
-      "sha256": "9a27c7d0588ba7158951f78a9fede31a3844b6475b63adebdc263198fff981d5"
+      "pages_stamped": 1
     }
   ]
 }

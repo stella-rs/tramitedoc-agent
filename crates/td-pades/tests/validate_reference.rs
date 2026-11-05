@@ -1,4 +1,4 @@
-//! The Rust validator against the golden corpus signed by pyHanko.
+//! The Rust validator against the committed reference (testdata/test/out, signed by 2.x with the test PKI).
 
 use std::path::PathBuf;
 
@@ -30,9 +30,9 @@ fn ctx() -> Context<'static> {
 }
 
 #[tokio::test]
-async fn every_golden_signature_is_valid_and_trusted() {
+async fn every_reference_signature_is_valid_and_trusted() {
     let mut total = 0;
-    for entry in std::fs::read_dir(testdata().join("test/golden"))
+    for entry in std::fs::read_dir(testdata().join("test/out"))
         .unwrap()
         .flatten()
     {
@@ -73,8 +73,8 @@ async fn every_golden_signature_is_valid_and_trusted() {
 }
 
 #[tokio::test]
-async fn detects_tampering_that_python_accepted() {
-    let mut bytes = std::fs::read(testdata().join("test/golden/a4-default[F].pdf")).unwrap();
+async fn detects_tampering_inside_the_signed_range() {
+    let mut bytes = std::fs::read(testdata().join("test/out/a4-default[F].pdf")).unwrap();
     let i = bytes.windows(8).position(|w| w == b"Pagina 1").unwrap();
     bytes[i..i + 8].copy_from_slice(b"PAGINA 9");
     let r = &validate::validate(&bytes, &ctx()).await.unwrap()[0];
@@ -89,7 +89,7 @@ async fn detects_tampering_that_python_accepted() {
 
 #[tokio::test]
 async fn untrusted_without_anchor() {
-    let bytes = std::fs::read(testdata().join("test/golden/fau[F].pdf")).unwrap();
+    let bytes = std::fs::read(testdata().join("test/out/fau[F].pdf")).unwrap();
     let r = &validate::validate(
         &bytes,
         &Context {

@@ -1,4 +1,4 @@
-//! Layout comparison against the golden PDFs and the validation summary for REPORT.md.
+//! Layout comparison against the reference PDFs (testdata/test/out) and the validation summary for REPORT.md.
 
 use std::path::Path;
 
@@ -27,7 +27,7 @@ fn size(r: &[f64]) -> String {
     }
 }
 
-/// Compares the layout with the golden PDF: errors (count, fields, V°B°, anchor corner) and notes (size follows the text).
+/// Compares the layout with the reference PDF: errors (count, fields, V°B°, anchor corner) and notes (size follows the text).
 pub fn compare(
     expected: &[SignatureListing],
     got: &[SignatureListing],

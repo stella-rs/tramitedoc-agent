@@ -40,8 +40,8 @@ test-db: ## Pruebas de PostgreSQL (la base TD_TEST_DATABASE_URL se BORRA)
 	@test -n "$(TD_TEST_DATABASE_URL)" || (echo "Definir TD_TEST_DATABASE_URL (base desechable)"; exit 1)
 	cargo test -p td-postgres --locked
 
-test-sign: ## Firma todos los casos con la PKI de prueba y compara con testdata/test/golden (resultado en testdata/test/out)
-	cargo test -p tramitedoc-agent --test signing_report test_pki -- --ignored --nocapture
+test-sign: ## Firma los 17 casos con la PKI de prueba y compara con testdata/test/out (resultado en target/test-sign; UPDATE=1 reescribe la referencia)
+	TD_UPDATE_REFERENCE=$(UPDATE) cargo test -p tramitedoc-agent --test signing_report test_pki -- --ignored --nocapture
 
 test-real: ## Firma todos los casos con los .pfx de testdata/real/certs (TD_REAL_PFX_PASSWORD; ver testdata/real/README.md)
 	@test -n "$$TD_REAL_PFX_PASSWORD" || (echo "Falta TD_REAL_PFX_PASSWORD" && exit 1)

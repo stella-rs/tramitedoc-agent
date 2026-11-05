@@ -130,13 +130,14 @@ cargo test --workspace
 - **Contratos**: `contracts/ws/cases/*.json` (65 casos del WebSocket) y
   `contracts/rest/session.json` (64 pasos de la API REST), capturados de la 1.x. Las diferencias
   intencionales están en los README de cada carpeta.
-- **Golden**: el validador comprueba el corpus `testdata/test/golden/` y las firmas propias; PKI de
-  prueba con revocación en `testdata/test/pki/`.
+- **Referencia de firmas**: `testdata/test/out/` (los 17 casos firmados con la PKI de prueba de
+  `testdata/test/pki/`); el validador la comprueba en la CI.
 - **Almacenes reales** en la CI: Keychain temporal (macOS) y almacén MY con la PKI de prueba
   (Windows).
 - **PostgreSQL**: `TD_TEST_DATABASE_URL=postgres://... make test-db` (la base se borra).
 - **Reporte de firma** (a pedido, nunca en la CI): `make test-sign` firma los 17 casos con la PKI de
-  prueba y los compara con `testdata/test/golden/`.
+  prueba y los compara con `testdata/test/out/` (resultado en `target/test-sign/`);
+  `make test-sign UPDATE=1` actualiza la referencia.
 - **Certificados reales** (a pedido, nunca en la CI): `TD_REAL_PFX_PASSWORD=… make test-real` firma todos
   los casos con los `.pfx` de `testdata/real/certs/` y deja los PDF, el esperado al lado y un
   `REPORT.md` en `testdata/real/out/` (todo ignorado por git). Ver
