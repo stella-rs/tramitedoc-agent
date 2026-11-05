@@ -28,6 +28,15 @@ pub enum DomainError {
     Unavailable(String),
     #[error("{0}")]
     Internal(String),
+    /// Credencial ausente, inválida, revocada o vencida (modo servidor).
+    #[error("{0}")]
+    Unauthenticated(String),
+    /// Credencial válida sin permiso para la operación (rol, dominio).
+    #[error("{0}")]
+    Forbidden(String),
+    /// El estado actual impide la operación (key revocada, dominio repetido).
+    #[error("{0}")]
+    Conflict(String),
 }
 
 impl DomainError {
@@ -42,6 +51,15 @@ impl DomainError {
     }
     pub fn internal(msg: impl Into<String>) -> Self {
         Self::Internal(msg.into())
+    }
+    pub fn unauthenticated(msg: impl Into<String>) -> Self {
+        Self::Unauthenticated(msg.into())
+    }
+    pub fn forbidden(msg: impl Into<String>) -> Self {
+        Self::Forbidden(msg.into())
+    }
+    pub fn conflict(msg: impl Into<String>) -> Self {
+        Self::Conflict(msg.into())
     }
 }
 

@@ -67,10 +67,27 @@ pub struct SignOptions {
     pub tsa_url: String,
     pub client_name: String,
     pub client_version: String,
+    /// Contenido del PDF (gRPC, servidor): tiene prioridad sobre `url` y `local_path`.
+    pub content: Option<Vec<u8>>,
+    /// Contenido del `.pfx`: tiene prioridad sobre `pfx_url`.
+    pub pfx_content: Option<Vec<u8>>,
+    /// PNG del logo: tiene prioridad sobre `logo_path` y `logo_url`.
+    pub logo_content: Option<Vec<u8>>,
+}
+
+/// Dónde quedan los documentos.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Storage {
+    /// Agente de escritorio: entrada y salida en `documents_path` (o junto a `local_path`).
+    #[default]
+    Disk,
+    /// Servidor: todo en memoria; no se aceptan rutas locales (`local_path`, `logo_path`).
+    Memory,
 }
 
 #[derive(Debug, Clone)]
 pub struct SignedDocument {
+    /// Vacío con [`Storage::Memory`].
     pub path: PathBuf,
     pub filename: String,
     pub bytes: Vec<u8>,
@@ -94,6 +111,7 @@ pub struct SigningConfig {
     pub contact_info: String,
     pub default_logo_url: String,
     pub default_tsa_url: String,
+    pub storage: Storage,
 }
 
 #[derive(Clone)]
@@ -137,12 +155,20 @@ fn next_name(prefix: &str, used: &[String]) -> String {
 
 impl SigningUseCases {
     pub async fn sign(&self, kind: SignKind, opts: &SignOptions) -> Result<SignedDocument> {
-        if (opts.url.is_empty() && opts.local_path.is_empty()) || opts.filename.is_empty() {
+        if (opts.url.is_empty() && opts.local_path.is_empty() && opts.content.is_none())
+            || opts.filename.is_empty()
+        {
             return Err(DomainError::invalid(
                 "url (o local_path) y filename son requeridos",
             ));
         }
-        if opts.certificate_id.is_empty() && opts.pfx_url.is_empty() {
+        let memory = self.config.storage == Storage::Memory;
+        if memory && opts.content.is_none() && !opts.local_path.is_empty() {
+            return Err(DomainError::invalid(
+                "local_path no está disponible en el servidor: usar url o el contenido",
+            ));
+        }
+        if opts.certificate_id.is_empty() && opts.pfx_url.is_empty() && opts.pfx_content.is_none() {
             return Err(DomainError::invalid(
                 "Se requiere certificate_id (DNIe/Windows) o pfx_url (PFX)",
             ));
@@ -169,21 +195,37 @@ impl SigningUseCases {
             .unwrap_or_else(|| ".pdf".into());
         let signed_filename = format!("{stem}[F]{ext}");
 
-        let (original_path, signed_path) = if !opts.local_path.is_empty() {
+        let (original, signed_path) = if memory {
+            let bytes = match &opts.content {
+                Some(c) => c.clone(),
+                None => {
+                    info!("Descargando archivo desde: {}", opts.url);
+                    self.downloader.download(&opts.url).await?
+                }
+            };
+            (bytes, None)
+        } else if opts.content.is_none() && !opts.local_path.is_empty() {
             let local = PathBuf::from(&opts.local_path);
             let dir = local.parent().map(Path::to_path_buf).unwrap_or_default();
-            (local, dir.join(&signed_filename))
+            (
+                self.files.read(&local).await?,
+                Some(dir.join(&signed_filename)),
+            )
         } else {
             let temp = self.config.documents_path.join(TEMP_DIR);
             self.files.create_dir_all(&temp).await?;
             let original = td_domain::paths::join_inside(&temp, &opts.filename)?;
-            info!("Descargando archivo desde: {}", opts.url);
-            let bytes = self.downloader.download(&opts.url).await?;
+            let bytes = match &opts.content {
+                Some(c) => c.clone(),
+                None => {
+                    info!("Descargando archivo desde: {}", opts.url);
+                    self.downloader.download(&opts.url).await?
+                }
+            };
             self.files.write(&original, &bytes).await?;
             info!("Descargados {} bytes → {}", bytes.len(), original.display());
-            (original, temp.join(&signed_filename))
+            (bytes, Some(temp.join(&signed_filename)))
         };
-        let original = self.files.read(&original_path).await?;
 
         let (signer, provider) = self.signer(opts).await?;
         let leaf = ParsedCert::from_der(&signer.certificate_chain()[0].0)?;
@@ -306,10 +348,19 @@ impl SigningUseCases {
                 Err(e) => tracing::warn!("No se pudo agregar LTV; se entrega PAdES-B-T: {e}"),
             }
         }
-        self.files.write(&signed_path, &current).await?;
-        info!("Documento firmado exitosamente: {}", signed_path.display());
+        let path = match signed_path {
+            Some(p) => {
+                self.files.write(&p, &current).await?;
+                info!("Documento firmado exitosamente: {}", p.display());
+                p
+            }
+            None => {
+                info!("Documento firmado exitosamente: {signed_filename} (en memoria)");
+                PathBuf::new()
+            }
+        };
         Ok(SignedDocument {
-            path: signed_path,
+            path,
             filename: signed_filename,
             bytes: current,
             pages_stamped: pages.len(),
@@ -320,6 +371,9 @@ impl SigningUseCases {
     }
 
     async fn signer(&self, opts: &SignOptions) -> Result<(Box<dyn Signer>, &'static str)> {
+        if let Some(pfx) = &opts.pfx_content {
+            return Ok((self.pkcs12.open(pfx, &opts.pfx_password)?, "PKCS12"));
+        }
         if !opts.pfx_url.is_empty() {
             let scheme = opts
                 .pfx_url
@@ -352,7 +406,14 @@ impl SigningUseCases {
 
     /// `logo_path` si existe; si no, `logo_url` (o el del config) descargado.
     async fn logo(&self, opts: &SignOptions) -> Option<Vec<u8>> {
-        if !opts.logo_path.is_empty() && self.files.exists(Path::new(&opts.logo_path)).await {
+        if let Some(logo) = &opts.logo_content {
+            return Some(logo.clone());
+        }
+        // En el servidor no se leen archivos locales a pedido del cliente.
+        if self.config.storage == Storage::Disk
+            && !opts.logo_path.is_empty()
+            && self.files.exists(Path::new(&opts.logo_path)).await
+        {
             return self.files.read(Path::new(&opts.logo_path)).await.ok();
         }
         let url = if opts.logo_url.is_empty() {
