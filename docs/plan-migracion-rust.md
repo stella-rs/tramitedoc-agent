@@ -317,6 +317,58 @@ trae el PDF).
 
 **Salida:** el SGD backend puede firmar por gRPC; los clientes REST siguen funcionando.
 
+**Estado (2026-11-05):** implementada. Falta desplegarla junto a la versión Python contra la base
+de producción (en una copia) y probar gRPC detrás del proxy de producción.
+
+- **`tramitedoc-api`**: REST y gRPC en el **mismo puerto** (8000). gRPC se monta por prefijo de
+  servicio, así que cualquier otra ruta sigue respondiendo el 404 JSON de FastAPI. gRPC necesita
+  HTTP/2: en claro (h2c) directo, o con un proxy que hable HTTP/2 con el backend. Comandos:
+  `serve` (migra al iniciar, como el `entrypoint.sh` actual), `migrate`, `create-key` y
+  `list-keys`. Imagen: `docker/Dockerfile.api`.
+- **`td-postgres`**: el **mismo esquema** que Python (migraciones copiadas tal cual) y las
+  **mismas keys** (`tda_` + 64 hex, SHA-256), así que la versión Rust usa la base actual sin
+  migrar datos: las keys emitidas por Python siguen valiendo. sqlx aplica encima las migraciones
+  (son idempotentes) y desde ahí las registra. No se adoptó el HMAC con pepper de `einvoice-api`
+  para no invalidar las keys existentes; con 256 bits aleatorios, el SHA-256 basta.
+- **`td-http`** (axum) reproduce FastAPI: mismos endpoints, cuerpos, códigos y textos (`detail`),
+  401 con `WWW-Authenticate` sin credencial, 422 al estilo pydantic (incluidos los mensajes de
+  UUID inválido), credencial antes que cuerpo, y `Content-Disposition`/`X-Filename` iguales.
+- **gRPC** (`td-grpc::server`): `SigningService` y `DocumentService` con API key en
+  `authorization`, `AdminService` con el JWT, `SystemService` con `mode = "api"`, health y
+  reflection. En el servidor el documento llega como `content` o `url`; ahora también el PFX y el
+  logo pueden ir **en bytes** (también en el escritorio, donde antes era `unimplemented`).
+- **Zitadel** (`td-net::zitadel`): descubrimiento OIDC, JWKS en caché (1 h, recarga ante un `kid`
+  nuevo como mucho una vez por minuto), RS/ES 256/384, `iss` exacto, `aud` si se configura el
+  client id, rol `admin` en el proyecto, y los mismos textos de error que PyJWT.
+- **Firma en memoria** (`Storage::Memory`): el servidor no escribe documentos en disco ni lee rutas
+  locales a pedido del cliente (`local_path`, `logo_path`).
+
+Verificación:
+
+- **Contrato REST**: `scripts/fase5/capture_rest.py` ejecuta la app FastAPI real contra un
+  PostgreSQL real y congela una sesión de 64 pasos (autenticación, keys, dominios, firmas, errores,
+  auditoría, revocación) en `contracts/rest/session.json`. El servidor Rust la repite completa;
+  las diferencias están declaradas en `contracts/rest/README.md`.
+- **PostgreSQL real** (CI): migraciones encima de una base creada por Python con una key de Python,
+  y todo el repositorio.
+- **gRPC de punta a punta** en el puerto de la API, y **pyHanko** valida los PDFs firmados por el
+  servidor.
+
+Corrige del agente Python:
+
+- **Sin `ZITADEL_PROJECT_ID` no se verificaba el rol: cualquier usuario de la organización era
+  administrador.** Ahora la administración queda cerrada (500) hasta configurarlo.
+- `POST /api/admin/keys` ignoraba `check_domains` y `expires_at`: la key quedaba sin restricciones.
+- El servidor leía `logo_path` de su propio disco a pedido del cliente; ahora se ignora.
+- `LOGO_URL` y `TSA_URL` del entorno no se usaban en la API REST; ahora sí (con `TSA_URL`, las
+  firmas salen PAdES-B-T, o B-LT si `LTV` está activo y hay revocación completa).
+- Los dominios permitidos se comparaban sensibles a mayúsculas contra un host en minúsculas; ahora
+  se guardan en minúsculas.
+
+Pendiente de decidir: los dominios permitidos solo se aplican a `pfx_url` (como en Python). La URL
+del documento y la del logo pueden apuntar a cualquier host, incluida la red interna del servidor
+(SSRF para quien tenga una API key).
+
 ### Fase 6 — Empaquetado y salida a producción (1–2 semanas)
 
 - Instalador Windows (Inno Setup actual), firma de código del `.exe`, notarización en macOS.

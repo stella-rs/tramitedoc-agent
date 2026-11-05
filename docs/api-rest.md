@@ -31,6 +31,24 @@ TRAMITEDOC_API_PORT=8000
 TRAMITEDOC_LOG_LEVEL=info
 ```
 
+### Versión Rust (`tramitedoc-api`)
+
+Misma API, mismas variables y la misma base de datos (las keys existentes siguen valiendo).
+Además expone **gRPC** (`proto/tramitedoc/v1`) en el mismo puerto; requiere HTTP/2, así que
+detrás de un proxy hay que reenviar h2c al backend.
+
+```bash
+docker build -f docker/Dockerfile.api -t tramitedoc-api .
+docker run --env-file .env -p 8000:8000 tramitedoc-api          # migra y sirve
+docker run --env-file .env tramitedoc-api create-key --name "SGD Backend" [--check-domains]
+```
+
+Variables adicionales (opcionales): `TRAMITEDOC_API_HOST` (`0.0.0.0`), `TRAMITEDOC_ASSETS_PATH`,
+`TRUST_ANCHORS` (PEM/DER separados por comas), `LTV` (`true`), `VALIDATION_ONLINE` (`true`) y
+`TRAMITEDOC_AUTO_MIGRATE` (`true`). **`ZITADEL_PROJECT_ID` es obligatoria para administrar**: sin
+ella, los endpoints `/api/admin/*` responden 500 (en Python, cualquier usuario de la organización
+era administrador). Diferencias con la versión Python: `contracts/rest/README.md`.
+
 ---
 
 ## Autenticación
