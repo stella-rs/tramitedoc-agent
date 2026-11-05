@@ -80,116 +80,117 @@ fn page_mode(sel: &Option<PageSelection>) -> (String, Vec<i64>) {
     }
 }
 
+/// Traduce la petición a opciones del caso de uso. El documento lo resuelve
+/// quien llama (en disco en el escritorio, en memoria en el servidor).
+pub(crate) fn sign_options(
+    req: SignDocumentRequest,
+) -> Result<(SignKind, SignOptions, DocumentSource), Status> {
+    let doc = req
+        .document
+        .ok_or_else(|| Status::invalid_argument("falta el documento"))?;
+    if doc.filename.is_empty() {
+        return Err(Status::invalid_argument("filename es requerido"));
+    }
+    let mut opts = SignOptions {
+        filename: doc.filename.clone(),
+        cargo: req.position_title,
+        ruc: req.ruc,
+        motivo: req.reason,
+        lugar: req.place,
+        tsa_url: req.tsa_url,
+        client_name: req.client_name,
+        client_version: req.client_version,
+        page_mode: "all".into(),
+        ..Default::default()
+    };
+    match req.signer.and_then(|s| s.signer) {
+        Some(SignerKind::Certificate(c)) => {
+            opts.certificate_id = c.certificate_id;
+            opts.pin = c.pin;
+        }
+        Some(SignerKind::Pkcs12(p)) => {
+            opts.pfx_password = p.password;
+            match p.source {
+                Some(PfxSource::Url(u)) => opts.pfx_url = u,
+                Some(PfxSource::Content(b)) => opts.pfx_content = Some(b),
+                None => return Err(Status::invalid_argument("pkcs12 sin origen")),
+            }
+        }
+        None => return Err(Status::invalid_argument("falta el firmante")),
+    }
+    if let Some(logo) = req.logo.and_then(|l| l.source) {
+        match logo {
+            td_proto::v1::logo::Source::Url(u) => opts.logo_url = u,
+            td_proto::v1::logo::Source::LocalPath(p) => opts.logo_path = p,
+            td_proto::v1::logo::Source::Content(b) => opts.logo_content = Some(b),
+        }
+    }
+    let kind = match req.appearance {
+        Some(Appearance::Membrete(m)) => {
+            opts.nombre_doc = m.document_name;
+            opts.lugar_y_fecha = m.place_and_date;
+            SignKind::Membrete
+        }
+        Some(Appearance::Numerador(n)) => {
+            opts.membrete_solo = true;
+            opts.nombre_doc = n.document_name;
+            opts.lugar_y_fecha = n.place_and_date;
+            if let Some(p) = n.position {
+                (opts.stamp_x, opts.stamp_y) = (p.x, p.y);
+            }
+            SignKind::Document
+        }
+        Some(Appearance::VistoBueno(v)) => {
+            opts.visto_bueno = true;
+            opts.vb_orden = v.order;
+            if let Some(p) = v.position {
+                (opts.stamp_x, opts.stamp_y) = (p.x, p.y);
+            }
+            (opts.page_mode, opts.pages) = page_mode(&v.pages);
+            SignKind::Document
+        }
+        Some(Appearance::Standard(s)) => {
+            if let Some(p) = s.position {
+                (opts.stamp_x, opts.stamp_y) = (p.x, p.y);
+            }
+            (opts.page_mode, opts.pages) = page_mode(&s.pages);
+            SignKind::Document
+        }
+        None => SignKind::Document,
+    };
+    Ok((kind, opts, doc))
+}
+
+pub(crate) fn sign_response(signed: td_application::SignedDocument) -> SignDocumentResponse {
+    SignDocumentResponse {
+        document: Some(Document {
+            filename: signed.filename,
+            content: signed.bytes,
+            path: signed.path.display().to_string(),
+        }),
+        field_names: signed.field_names,
+        pages_stamped: signed.pages_stamped as u32,
+        level: if signed.ltv {
+            PadesLevel::BLt
+        } else if signed.timestamped {
+            PadesLevel::BT
+        } else {
+            PadesLevel::BB
+        }
+        .into(),
+    }
+}
+
 #[tonic::async_trait]
 impl SigningService for SigningApi {
     async fn sign_document(
         &self,
         req: Request<SignDocumentRequest>,
     ) -> Result<Response<SignDocumentResponse>, Status> {
-        let req = req.into_inner();
-        let doc = req
-            .document
-            .ok_or_else(|| Status::invalid_argument("falta el documento"))?;
-        if doc.filename.is_empty() {
-            return Err(Status::invalid_argument("filename es requerido"));
-        }
-        let (url, local_path) = self.stage(&doc).await?;
-        let mut opts = SignOptions {
-            url,
-            local_path,
-            filename: doc.filename.clone(),
-            cargo: req.position_title,
-            ruc: req.ruc,
-            motivo: req.reason,
-            lugar: req.place,
-            tsa_url: req.tsa_url,
-            client_name: req.client_name,
-            client_version: req.client_version,
-            page_mode: "all".into(),
-            ..Default::default()
-        };
-        match req.signer.and_then(|s| s.signer) {
-            Some(SignerKind::Certificate(c)) => {
-                opts.certificate_id = c.certificate_id;
-                opts.pin = c.pin;
-            }
-            Some(SignerKind::Pkcs12(p)) => {
-                opts.pfx_password = p.password;
-                match p.source {
-                    Some(PfxSource::Url(u)) => opts.pfx_url = u,
-                    // Pendiente: el caso de uso solo recibe el PFX por URL (como el agente Python).
-                    Some(PfxSource::Content(_)) => {
-                        return Err(Status::unimplemented(
-                            "PKCS#12 en bytes: usar pkcs12.url por ahora",
-                        ));
-                    }
-                    None => return Err(Status::invalid_argument("pkcs12 sin origen")),
-                }
-            }
-            None => return Err(Status::invalid_argument("falta el firmante")),
-        }
-        if let Some(logo) = req.logo.and_then(|l| l.source) {
-            match logo {
-                td_proto::v1::logo::Source::Url(u) => opts.logo_url = u,
-                td_proto::v1::logo::Source::LocalPath(p) => opts.logo_path = p,
-                td_proto::v1::logo::Source::Content(_) => {
-                    return Err(Status::unimplemented(
-                        "logo en bytes: usar url o local_path",
-                    ));
-                }
-            }
-        }
-        let kind = match req.appearance {
-            Some(Appearance::Membrete(m)) => {
-                opts.nombre_doc = m.document_name;
-                opts.lugar_y_fecha = m.place_and_date;
-                SignKind::Membrete
-            }
-            Some(Appearance::Numerador(n)) => {
-                opts.membrete_solo = true;
-                opts.nombre_doc = n.document_name;
-                opts.lugar_y_fecha = n.place_and_date;
-                if let Some(p) = n.position {
-                    (opts.stamp_x, opts.stamp_y) = (p.x, p.y);
-                }
-                SignKind::Document
-            }
-            Some(Appearance::VistoBueno(v)) => {
-                opts.visto_bueno = true;
-                opts.vb_orden = v.order;
-                if let Some(p) = v.position {
-                    (opts.stamp_x, opts.stamp_y) = (p.x, p.y);
-                }
-                (opts.page_mode, opts.pages) = page_mode(&v.pages);
-                SignKind::Document
-            }
-            Some(Appearance::Standard(s)) => {
-                if let Some(p) = s.position {
-                    (opts.stamp_x, opts.stamp_y) = (p.x, p.y);
-                }
-                (opts.page_mode, opts.pages) = page_mode(&s.pages);
-                SignKind::Document
-            }
-            None => SignKind::Document,
-        };
+        let (kind, mut opts, doc) = sign_options(req.into_inner())?;
+        (opts.url, opts.local_path) = self.stage(&doc).await?;
         let signed = self.signing.sign(kind, &opts).await.map_err(to_status)?;
-        Ok(Response::new(SignDocumentResponse {
-            document: Some(Document {
-                filename: signed.filename,
-                content: signed.bytes,
-                path: signed.path.display().to_string(),
-            }),
-            field_names: signed.field_names,
-            pages_stamped: signed.pages_stamped as u32,
-            level: if signed.ltv {
-                PadesLevel::BLt
-            } else if signed.timestamped {
-                PadesLevel::BT
-            } else {
-                PadesLevel::BB
-            }
-            .into(),
-        }))
+        Ok(Response::new(sign_response(signed)))
     }
 }
 
@@ -315,12 +316,9 @@ impl DocumentService for DocumentApi {
         req: Request<ListSignaturesRequest>,
     ) -> Result<Response<ListSignaturesResponse>, Status> {
         let bytes = self.bytes(req.into_inner().document).await?;
-        let signatures = signatures::list(&bytes)
-            .map_err(to_status)?
-            .into_iter()
-            .map(to_info)
-            .collect();
-        Ok(Response::new(ListSignaturesResponse { signatures }))
+        Ok(Response::new(listing_response(
+            signatures::list(&bytes).map_err(to_status)?,
+        )))
     }
 
     async fn validate_document(
@@ -333,43 +331,55 @@ impl DocumentService for DocumentApi {
             .validate_bytes(&bytes)
             .await
             .map_err(to_status)?;
-        let signatures: Vec<SignatureValidation> = results
-            .into_iter()
-            .map(|r| {
-                let c = r.check;
-                SignatureValidation {
-                    valid: c.valid(),
-                    intact: c.intact,
-                    signature_valid: c.signature_valid,
-                    trusted: c.trusted,
-                    // Las raíces de confianza son las de la TSL (más las que configure la entidad).
-                    issuer_accredited: c.trusted,
-                    coverage: match c.coverage {
-                        VCoverage::EntireFile => Coverage::EntireFile,
-                        VCoverage::EntireRevision => Coverage::EntireRevision,
-                        VCoverage::Partial => Coverage::Partial,
-                    }
-                    .into(),
-                    revocation: match c.revocation {
-                        VRevocation::Good => RevocationStatus::Good,
-                        VRevocation::Revoked => RevocationStatus::Revoked,
-                        VRevocation::Unknown => RevocationStatus::Unknown,
-                    }
-                    .into(),
-                    timestamp: c.timestamp.map(|s| Timestamp {
-                        seconds: s,
-                        nanos: 0,
-                    }),
-                    has_ltv: c.has_ltv,
-                    problems: c.problems,
-                    signature: Some(to_info(r.listing)),
+        Ok(Response::new(validation_response(results)))
+    }
+}
+
+pub(crate) fn listing_response(list: Vec<SignatureListing>) -> ListSignaturesResponse {
+    ListSignaturesResponse {
+        signatures: list.into_iter().map(to_info).collect(),
+    }
+}
+
+pub(crate) fn validation_response(
+    results: Vec<td_application::ValidatedSignature>,
+) -> ValidateDocumentResponse {
+    let signatures: Vec<SignatureValidation> = results
+        .into_iter()
+        .map(|r| {
+            let c = r.check;
+            SignatureValidation {
+                valid: c.valid(),
+                intact: c.intact,
+                signature_valid: c.signature_valid,
+                trusted: c.trusted,
+                // Las raíces de confianza son las de la TSL (más las que configure la entidad).
+                issuer_accredited: c.trusted,
+                coverage: match c.coverage {
+                    VCoverage::EntireFile => Coverage::EntireFile,
+                    VCoverage::EntireRevision => Coverage::EntireRevision,
+                    VCoverage::Partial => Coverage::Partial,
                 }
-            })
-            .collect();
-        Ok(Response::new(ValidateDocumentResponse {
-            valid: !signatures.is_empty() && signatures.iter().all(|s| s.valid),
-            signatures,
-        }))
+                .into(),
+                revocation: match c.revocation {
+                    VRevocation::Good => RevocationStatus::Good,
+                    VRevocation::Revoked => RevocationStatus::Revoked,
+                    VRevocation::Unknown => RevocationStatus::Unknown,
+                }
+                .into(),
+                timestamp: c.timestamp.map(|s| Timestamp {
+                    seconds: s,
+                    nanos: 0,
+                }),
+                has_ltv: c.has_ltv,
+                problems: c.problems,
+                signature: Some(to_info(r.listing)),
+            }
+        })
+        .collect();
+    ValidateDocumentResponse {
+        valid: !signatures.is_empty() && signatures.iter().all(|s| s.valid),
+        signatures,
     }
 }
 

@@ -11,5 +11,8 @@ pub fn to_status(e: DomainError) -> Status {
         DomainError::UnsupportedDocument(_) => Status::invalid_argument(msg),
         DomainError::Unavailable(_) => Status::unavailable(msg),
         DomainError::Internal(_) => Status::internal(msg),
+        DomainError::Unauthenticated(_) => Status::unauthenticated(msg),
+        DomainError::Forbidden(_) => Status::permission_denied(msg),
+        DomainError::Conflict(_) => Status::failed_precondition(msg),
     }
 }

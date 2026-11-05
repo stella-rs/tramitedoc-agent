@@ -1,4 +1,4 @@
-//! Adaptador gRPC del agente de escritorio.
+//! Adaptador gRPC: agente de escritorio (`serve`) y servidor (`server::api_routes`).
 //!
 //! Escucha solo en loopback y exige `authorization: Bearer <token>` en cada
 //! llamada (salvo `grpc.health.v1` y reflection). El token se genera al
@@ -8,6 +8,7 @@
 mod certificates;
 mod desktop;
 mod error;
+pub mod server;
 mod signing;
 mod system;
 
