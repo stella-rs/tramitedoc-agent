@@ -15,10 +15,11 @@ async fn start() -> (String, common::TestAgent) {
     let agent = common::test_agent();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = format!("http://{}", listener.local_addr().unwrap());
-    let app = agent.app.clone();
+    let (app, certs) = (agent.app.clone(), agent.certs.clone());
     tokio::spawn(td_grpc::serve(
         listener,
         app,
+        certs,
         TOKEN.into(),
         std::future::pending(),
     ));
@@ -99,6 +100,85 @@ async fn save_then_read_document() {
     };
     let err = client
         .read_document(authed(ReadDocumentRequest { file: Some(escape) }))
+        .await
+        .unwrap_err();
+    assert_eq!(err.code(), tonic::Code::InvalidArgument);
+}
+
+#[tokio::test]
+async fn certificate_service_with_simulated_dnie() {
+    use rsa::pkcs8::DecodePrivateKey;
+    use std::sync::Arc;
+    use td_proto::v1::certificate_service_client::CertificateServiceClient;
+    use td_proto::v1::{CertificateSource, GetCertificateRequest, ListCertificatesRequest};
+
+    let pki = common::repo_root().join("testdata/pki");
+    let key = rsa::RsaPrivateKey::from_pkcs8_pem(
+        &std::fs::read_to_string(pki.join("fir.key.pem")).unwrap(),
+    )
+    .unwrap();
+    let pem = std::fs::read_to_string(pki.join("fir.pem")).unwrap();
+    let der = {
+        use base64::Engine;
+        let b64: String = pem.lines().filter(|l| !l.starts_with("-----")).collect();
+        base64::engine::general_purpose::STANDARD
+            .decode(b64)
+            .unwrap()
+    };
+    let card_der = der.clone();
+    let opener = Arc::new(
+        move || -> td_domain::Result<Box<dyn td_dnie::CardTransport + Send>> {
+            Ok(Box::new(td_dnie::sim::SimulatedCard::v2(
+                card_der.clone(),
+                key.clone(),
+            )))
+        },
+    );
+    let store = td_dnie::DnieStore::with_opener(opener, Arc::new(td_os::SystemClock));
+    let agent = common::test_agent_with_stores(vec![Arc::new(store)]);
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(td_grpc::serve(
+        listener,
+        agent.app.clone(),
+        agent.certs.clone(),
+        TOKEN.into(),
+        std::future::pending(),
+    ));
+
+    let mut client = CertificateServiceClient::connect(addr).await.unwrap();
+    let list = client
+        .list_certificates(authed(ListCertificatesRequest { can: String::new() }))
+        .await
+        .unwrap()
+        .into_inner();
+    let cert = &list.certificates[0];
+    assert_eq!(
+        (
+            cert.id.as_str(),
+            cert.serial_number.as_str(),
+            cert.dni.as_str()
+        ),
+        ("12345678-1001", "4097", "12345678")
+    );
+    assert_eq!(cert.source(), CertificateSource::Dnie);
+    assert_eq!(cert.signature_algorithm, "sha256");
+    assert_eq!(cert.der, der);
+    assert!(!cert.issuer_accredited, "sin TSL no se declara acreditado");
+
+    let got = client
+        .get_certificate(authed(GetCertificateRequest {
+            certificate_id: "12345678-1001".into(),
+        }))
+        .await
+        .unwrap()
+        .into_inner();
+    assert_eq!(got.certificate.unwrap().der, der);
+    let err = client
+        .get_certificate(authed(GetCertificateRequest {
+            certificate_id: String::new(),
+        }))
         .await
         .unwrap_err();
     assert_eq!(err.code(), tonic::Code::InvalidArgument);

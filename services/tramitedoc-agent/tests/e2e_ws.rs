@@ -27,9 +27,12 @@ async fn start(
     let server = WsServer::bind(&cfg).await.unwrap();
     let addr = server.local_addrs()[0];
     let (tx, rx) = tokio::sync::oneshot::channel();
-    tokio::spawn(server.serve(Dispatcher::new(agent.app.clone()), async {
-        let _ = rx.await;
-    }));
+    tokio::spawn(server.serve(
+        Dispatcher::new(agent.app.clone(), agent.certs.clone()),
+        async {
+            let _ = rx.await;
+        },
+    ));
     (addr, tx, agent)
 }
 

@@ -5,6 +5,7 @@
 //! iniciar y se guarda en un archivo que solo puede leer el usuario; los
 //! clientes locales (p. ej. `tramitedoc-gui`) lo leen de ahí.
 
+mod certificates;
 mod desktop;
 mod error;
 mod system;
@@ -12,7 +13,8 @@ mod system;
 use std::future::Future;
 use std::time::Duration;
 
-use td_application::DesktopUseCases;
+use td_application::{CertificateUseCases, DesktopUseCases};
+use td_proto::v1::certificate_service_server::CertificateServiceServer;
 use td_proto::v1::desktop_service_server::DesktopServiceServer;
 use td_proto::v1::system_service_server::SystemServiceServer;
 use tokio::net::TcpListener;
@@ -21,6 +23,7 @@ use tonic::service::Interceptor;
 use tonic::{Request, Status};
 use tracing::info;
 
+pub use certificates::CertificateApi;
 pub use desktop::DesktopApi;
 pub use system::SystemApi;
 
@@ -66,6 +69,7 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
 pub async fn serve(
     listener: TcpListener,
     app: DesktopUseCases,
+    certs: CertificateUseCases,
     token: String,
     shutdown: impl Future<Output = ()>,
 ) -> Result<(), tonic::transport::Error> {
@@ -88,6 +92,9 @@ pub async fn serve(
     let desktop = DesktopServiceServer::new(DesktopApi::new(app))
         .max_decoding_message_size(MAX_MESSAGE_BYTES)
         .max_encoding_message_size(MAX_MESSAGE_BYTES);
+    let certificates = CertificateServiceServer::new(CertificateApi::new(certs))
+        .max_decoding_message_size(MAX_MESSAGE_BYTES)
+        .max_encoding_message_size(MAX_MESSAGE_BYTES);
 
     if let Ok(addr) = listener.local_addr() {
         info!("Servidor gRPC escuchando en {addr}");
@@ -101,7 +108,12 @@ pub async fn serve(
             auth.clone(),
         ))
         .add_service(tonic::service::interceptor::InterceptedService::new(
-            desktop, auth,
+            desktop,
+            auth.clone(),
+        ))
+        .add_service(tonic::service::interceptor::InterceptedService::new(
+            certificates,
+            auth,
         ))
         .serve_with_incoming_shutdown(TcpListenerStream::new(listener), shutdown)
         .await

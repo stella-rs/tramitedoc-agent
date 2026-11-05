@@ -5,7 +5,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use td_application::{DesktopDeps, DesktopUseCases};
+use td_application::{CertificateUseCases, DesktopDeps, DesktopUseCases};
+use td_domain::ports::{CertificateStore, Clock, TrustList};
 use td_os::platform::python_platform;
 use td_os::{
     LocalFileStore, OfficeConverter, SignAppScanner, SystemClock, SystemLauncher, SystemMachineInfo,
@@ -22,12 +23,43 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Puertos reemplazables en pruebas.
 pub struct AgentDeps {
     pub deps: DesktopDeps,
+    pub certificates: CertificateUseCases,
+}
+
+/// Orígenes de certificados de cada plataforma, en el orden del agente Python.
+fn certificate_stores(
+    trust: &Arc<dyn TrustList>,
+    clock: &Arc<dyn Clock>,
+) -> Vec<Arc<dyn CertificateStore>> {
+    #[cfg(windows)]
+    {
+        vec![Arc::new(td_certstore_windows::WindowsStore::new(
+            trust.clone(),
+            clock.clone(),
+        ))]
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = trust;
+        vec![
+            Arc::new(td_dnie::DnieStore::pcsc(clock.clone())) as Arc<dyn CertificateStore>,
+            Arc::new(td_certstore_macos::KeychainStore::user(clock.clone())),
+        ]
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        let _ = trust;
+        vec![Arc::new(td_dnie::DnieStore::pcsc(clock.clone()))]
+    }
 }
 
 impl AgentDeps {
     /// Implementaciones reales del sistema.
     pub fn system(cfg: &AgentConfig) -> Result<Self, td_domain::DomainError> {
+        let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+        let trust: Arc<dyn TrustList> = Arc::new(td_net::tsl::TslClient::new(cfg.tsl_url.clone())?);
         Ok(Self {
+            certificates: CertificateUseCases::new(certificate_stores(&trust, &clock), trust),
             deps: DesktopDeps {
                 files: Arc::new(LocalFileStore),
                 downloader: Arc::new(td_net::HttpDownloader::new()?),
@@ -38,19 +70,23 @@ impl AgentDeps {
                     websocket_port: cfg.websocket_port,
                 }),
                 converter: Arc::new(OfficeConverter),
-                clock: Arc::new(SystemClock),
+                clock,
             },
         })
     }
 }
 
-pub fn build_use_cases(cfg: &AgentConfig, deps: AgentDeps) -> DesktopUseCases {
-    DesktopUseCases::new(
+pub fn build_use_cases(
+    cfg: &AgentConfig,
+    deps: AgentDeps,
+) -> (DesktopUseCases, CertificateUseCases) {
+    let app = DesktopUseCases::new(
         deps.deps,
         PathBuf::from(&cfg.documents_path),
         VERSION,
         python_platform(),
-    )
+    );
+    (app, deps.certificates)
 }
 
 #[derive(Debug)]
@@ -63,7 +99,11 @@ pub enum RunError {
 
 /// Ejecuta el agente hasta Ctrl+C o hasta que la sesión de Windows deje de
 /// ser la consola activa.
-pub async fn run(cfg: AgentConfig, app: DesktopUseCases) -> Result<(), RunError> {
+pub async fn run(
+    cfg: AgentConfig,
+    app: DesktopUseCases,
+    certs: CertificateUseCases,
+) -> Result<(), RunError> {
     if let Err(e) = app.initialize_folders().await {
         error!("Error inicializando carpetas: {e}");
         return Err(RunError::Folders(e));
@@ -78,8 +118,11 @@ pub async fn run(cfg: AgentConfig, app: DesktopUseCases) -> Result<(), RunError>
         let _ = rx.wait_for(|v| *v).await;
     };
 
-    let ws_task = tokio::spawn(ws.serve(Dispatcher::new(app.clone()), stopped(stop_rx.clone())));
-    let grpc_task = spawn_grpc(&cfg, app.clone(), stopped(stop_rx.clone())).await;
+    let ws_task = tokio::spawn(ws.serve(
+        Dispatcher::new(app.clone(), certs.clone()),
+        stopped(stop_rx.clone()),
+    ));
+    let grpc_task = spawn_grpc(&cfg, app.clone(), certs, stopped(stop_rx.clone())).await;
     let cleanup_task = tokio::spawn(scheduler::run_cleanup(app.clone(), cfg.cleanup_time()));
 
     tokio::select! {
@@ -100,6 +143,7 @@ pub async fn run(cfg: AgentConfig, app: DesktopUseCases) -> Result<(), RunError>
 async fn spawn_grpc(
     cfg: &AgentConfig,
     app: DesktopUseCases,
+    certs: CertificateUseCases,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> Option<tokio::task::JoinHandle<()>> {
     if cfg.grpc_port == 0 {
@@ -123,7 +167,7 @@ async fn spawn_grpc(
         return None;
     }
     Some(tokio::spawn(async move {
-        if let Err(e) = td_grpc::serve(listener, app, tok, shutdown).await {
+        if let Err(e) = td_grpc::serve(listener, app, certs, tok, shutdown).await {
             error!("Servidor gRPC detenido con error: {e}");
         }
     }))

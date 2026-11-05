@@ -4,7 +4,8 @@
 mod common;
 
 use base64::Engine;
-use serde_json::{Map, Value};
+use common::Norm;
+use serde_json::Value;
 use td_ws::Dispatcher;
 use td_ws::contract::{Case, cases_dir, load_cases};
 
@@ -31,63 +32,6 @@ const PHASE1: &[&str] = &[
     "convert_to_pdf-fallback",
     "convert_to_pdf-no-fallback",
 ];
-
-const VOLATILE: &[&str] = &[
-    "hostname",
-    "username",
-    "ip_address",
-    "mac_address",
-    "platform_release",
-    "platform_version",
-    "architecture",
-];
-
-struct Norm {
-    docs: String,
-    http: String,
-    year: String,
-}
-
-impl Norm {
-    /// Puerto de `_normalize()` de `scripts/fase0/capture_ws.py`.
-    fn value(&self, v: &Value, key: &str) -> Value {
-        match v {
-            Value::Object(m) => Value::Object(
-                m.iter()
-                    .map(|(k, v)| (k.clone(), self.value(v, k)))
-                    .collect::<Map<_, _>>(),
-            ),
-            Value::Array(a) => Value::Array(a.iter().map(|v| self.value(v, key)).collect()),
-            Value::String(s) => Value::String(self.text(s, key)),
-            other => other.clone(),
-        }
-    }
-
-    fn text(&self, s: &str, key: &str) -> String {
-        if VOLATILE.contains(&key) {
-            return format!("<{}>", key.to_uppercase());
-        }
-        match key {
-            "version" | "agent_version" => return "<VERSION>".into(),
-            "platform" => return "<PLATFORM>".into(),
-            "data" if s.len() > 64 => {
-                let n = base64::engine::general_purpose::STANDARD
-                    .decode(s)
-                    .unwrap()
-                    .len();
-                return format!("<base64:{n}>");
-            }
-            _ => {}
-        }
-        let mut out = s
-            .replace(&self.docs, "<DOCS>")
-            .replace(&self.http, "<HTTP>");
-        if out.contains("<DOCS>") {
-            out = out.replace('\\', "/");
-        }
-        out.replace(&format!("<DOCS>/{}", self.year), "<DOCS>/<YEAR>")
-    }
-}
 
 /// Request listo para enviar: sustituye `<HTTP>` y `<base64:N>`.
 fn materialize(case: &Case, http: &str) -> String {
@@ -122,7 +66,7 @@ fn setup(name: &str, docs: &std::path::Path) {
 async fn phase1_fixtures_match_python_agent() {
     let agent = common::test_agent();
     let http = common::serve_testdata().await;
-    let dispatcher = Dispatcher::new(agent.app.clone());
+    let dispatcher = Dispatcher::new(agent.app.clone(), agent.certs.clone());
     let norm = Norm {
         docs: agent.docs.display().to_string(),
         http: http.clone(),

@@ -22,14 +22,27 @@ serde_json.workspace = true
 chrono.workspace = true
 getrandom.workspace = true
 
+# DNIe por PC/SC en macOS y Linux (en Windows llega por el almacén MY).
+[target.'cfg(not(windows))'.dependencies]
+td-dnie.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+td-certstore-macos.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+td-certstore-windows.workspace = true
+
 [dev-dependencies]
+td-os.workspace = true
 tempfile.workspace = true
 base64.workspace = true
 futures-util.workspace = true
 tokio-tungstenite.workspace = true
 td-proto.workspace = true
+td-x509.workspace = true
+td-dnie = { workspace = true, features = ["test-util"] }
 tonic.workspace = true
-chrono.workspace = true
+rsa.workspace = true
 
 [lints]
 workspace = true

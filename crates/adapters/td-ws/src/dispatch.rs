@@ -3,16 +3,31 @@
 use base64::Engine;
 use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
 use serde_json::{Map, Value, json};
-use td_application::{DesktopUseCases, Folder};
+use td_application::{CertificateUseCases, DesktopUseCases, Folder};
 use td_domain::{DomainError, Result};
 use tracing::{error, info, warn};
 
-use crate::protocol::{action_text, error as error_msg, ok};
+use crate::protocol::{
+    action_text, error as error_msg, ok, py_datetime_str, py_isoformat, to_python_json_ascii,
+};
+
+/// Error con tipo propio (casi todos son `handler_error`).
+struct Failure {
+    kind: &'static str,
+    message: String,
+}
+
+impl From<DomainError> for Failure {
+    fn from(e: DomainError) -> Self {
+        Self {
+            kind: "handler_error",
+            message: e.to_string(),
+        }
+    }
+}
 
 /// Comandos del agente Python que llegan en fases posteriores.
 const LATER_PHASES: &[&str] = &[
-    "list_certificates",
-    "certificate_details",
     "sign_document",
     "sign_membrete_document",
     "list_document_signatures",
@@ -22,11 +37,12 @@ const LATER_PHASES: &[&str] = &[
 #[derive(Clone)]
 pub struct Dispatcher {
     app: DesktopUseCases,
+    certs: CertificateUseCases,
 }
 
 impl Dispatcher {
-    pub fn new(app: DesktopUseCases) -> Self {
-        Self { app }
+    pub fn new(app: DesktopUseCases, certs: CertificateUseCases) -> Self {
+        Self { app, certs }
     }
 
     /// Procesa un mensaje de texto y devuelve la respuesta serializada.
@@ -43,9 +59,9 @@ impl Dispatcher {
 
         match self.route(&action, &Payload(&cmd)).await {
             Some(Ok(fields)) => ok(&action, fields),
-            Some(Err(e)) => {
-                error!("Error en handler '{action}': {e}");
-                error_msg("handler_error", &e.to_string())
+            Some(Err(f)) => {
+                error!("Error en handler '{action}': {}", f.message);
+                error_msg(f.kind, &f.message)
             }
             None => {
                 warn!("Comando no reconocido: {action}");
@@ -57,9 +73,13 @@ impl Dispatcher {
         }
     }
 
-    async fn route(&self, action: &str, p: &Payload<'_>) -> Option<Result<Map<String, Value>>> {
+    async fn route(
+        &self,
+        action: &str,
+        p: &Payload<'_>,
+    ) -> Option<std::result::Result<Map<String, Value>, Failure>> {
         let app = &self.app;
-        let result = match action {
+        let result: Result<Map<String, Value>> = match action {
             "health_check" => {
                 let info = app.agent_info();
                 Ok(obj(json!({
@@ -103,12 +123,51 @@ impl Dispatcher {
             "download_to_temp" => self.download_to_temp(p).await,
             "open_folder" => self.open_folder(p).await,
             "convert_to_pdf" => self.convert_to_pdf(p).await,
+            "list_certificates" => self.list_certificates(p).await,
+            "certificate_details" => return Some(self.certificate_details(p).await),
             a if LATER_PHASES.contains(&a) => Err(DomainError::unavailable(format!(
                 "El comando '{a}' todavía no está disponible en el agente Rust (llega en una fase posterior)"
             ))),
             _ => return None,
         };
-        Some(result)
+        Some(result.map_err(Failure::from))
+    }
+
+    async fn list_certificates(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let certs = self.certs.list(&p.text("can")).await?;
+        let list: Vec<Value> = certs
+            .iter()
+            .map(|c| {
+                json!({
+                    "id": c.id, "subject": c.subject, "issuer": c.issuer, "serial_number": c.serial_number,
+                    "not_before": py_datetime_str(c.not_before), "not_after": py_datetime_str(c.not_after),
+                    "common_name": c.common_name, "is_valid": c.is_valid, "source": c.source, "dni": c.dni,
+                })
+            })
+            .collect();
+        Ok(obj(json!({"certificates": list, "count": certs.len()})))
+    }
+
+    async fn certificate_details(
+        &self,
+        p: &Payload<'_>,
+    ) -> std::result::Result<Map<String, Value>, Failure> {
+        let id = p.text("certificate_id");
+        if id.is_empty() {
+            return Err(Failure {
+                kind: "invalid_params",
+                message: "Certificate ID is required".into(),
+            });
+        }
+        let d = self.certs.details(&id).await?;
+        let details = json!({
+            "subject": d.subject, "issuer": d.issuer, "serial_number": d.serial_number,
+            "not_before": py_isoformat(d.not_before), "not_after": py_isoformat(d.not_after),
+            "signature_algo": d.signature_hash,
+        });
+        Ok(obj(
+            json!({"message": "Certificate details", "data": to_python_json_ascii(&details)}),
+        ))
     }
 
     async fn download_and_open(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {

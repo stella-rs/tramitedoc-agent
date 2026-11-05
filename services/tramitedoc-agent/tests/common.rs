@@ -4,9 +4,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use td_application::{DesktopDeps, DesktopUseCases};
+use td_application::{CertificateUseCases, DesktopDeps, DesktopUseCases};
 use td_domain::model::SignApp;
+use td_domain::model::TrustedIssuers;
 use td_domain::ports::{BoxFuture, Launcher, PdfConverter};
+use td_domain::ports::{CertificateStore, TrustList};
 use td_domain::{DomainError, Result};
 use td_os::{LocalFileStore, SignAppScanner, SystemClock, SystemMachineInfo};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -46,8 +48,18 @@ impl PdfConverter for NoConverter {
     }
 }
 
+/// TSL no disponible (fail-open).
+pub struct NoTsl;
+
+impl TrustList for NoTsl {
+    fn trusted_issuers(&self) -> BoxFuture<'_, Arc<TrustedIssuers>> {
+        Box::pin(async { Arc::new(TrustedIssuers::default()) })
+    }
+}
+
 pub struct TestAgent {
     pub app: DesktopUseCases,
+    pub certs: CertificateUseCases,
     pub docs: PathBuf,
     pub opened: Arc<Mutex<Vec<PathBuf>>>,
     _dir: tempfile::TempDir,
@@ -56,6 +68,10 @@ pub struct TestAgent {
 /// Agente con puertos reales (archivos, HTTP, reloj, equipo) salvo lo que
 /// abriría ventanas o depende del software instalado.
 pub fn test_agent() -> TestAgent {
+    test_agent_with_stores(Vec::new())
+}
+
+pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAgent {
     let dir = tempfile::tempdir().unwrap();
     let docs = dir.path().join("docs");
     std::fs::create_dir_all(docs.join("2020")).unwrap();
@@ -86,8 +102,10 @@ pub fn test_agent() -> TestAgent {
         "0.1.0",
         td_os::platform::python_platform(),
     );
+    let certs = CertificateUseCases::new(stores, Arc::new(NoTsl));
     TestAgent {
         app,
+        certs,
         docs,
         opened,
         _dir: dir,
@@ -132,4 +150,67 @@ pub async fn serve_testdata() -> String {
         }
     });
     base
+}
+
+// ---------------------------------------------------------------------------
+// Normalización de respuestas (puerto de `_normalize()` de capture_ws.py)
+// ---------------------------------------------------------------------------
+
+use base64::Engine as _;
+use serde_json::{Map, Value};
+
+const VOLATILE: &[&str] = &[
+    "hostname",
+    "username",
+    "ip_address",
+    "mac_address",
+    "platform_release",
+    "platform_version",
+    "architecture",
+];
+
+pub struct Norm {
+    pub docs: String,
+    pub http: String,
+    pub year: String,
+}
+
+impl Norm {
+    /// Puerto de `_normalize()` de `scripts/fase0/capture_ws.py`.
+    pub fn value(&self, v: &Value, key: &str) -> Value {
+        match v {
+            Value::Object(m) => Value::Object(
+                m.iter()
+                    .map(|(k, v)| (k.clone(), self.value(v, k)))
+                    .collect::<Map<_, _>>(),
+            ),
+            Value::Array(a) => Value::Array(a.iter().map(|v| self.value(v, key)).collect()),
+            Value::String(s) => Value::String(self.text(s, key)),
+            other => other.clone(),
+        }
+    }
+
+    pub fn text(&self, s: &str, key: &str) -> String {
+        if VOLATILE.contains(&key) {
+            return format!("<{}>", key.to_uppercase());
+        }
+        match key {
+            "version" | "agent_version" => return "<VERSION>".into(),
+            "platform" => return "<PLATFORM>".into(),
+            // Estricto: `certificate_details` usa `data` para un JSON en texto.
+            "data" if s.len() > 64 => {
+                if let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(s) {
+                    return format!("<base64:{}>", bytes.len());
+                }
+            }
+            _ => {}
+        }
+        let mut out = s
+            .replace(&self.docs, "<DOCS>")
+            .replace(&self.http, "<HTTP>");
+        if out.contains("<DOCS>") {
+            out = out.replace('\\', "/");
+        }
+        out.replace(&format!("<DOCS>/{}", self.year), "<DOCS>/<YEAR>")
+    }
 }
