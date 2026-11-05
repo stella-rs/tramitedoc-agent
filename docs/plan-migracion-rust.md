@@ -220,6 +220,43 @@ La fase más larga y la más crítica.
 **Salida:** las firmas del corpus golden validan en Adobe Acrobat, en el validador de FirmaPerú y
 en pyHanko, y los sellos coinciden visualmente con la versión Python.
 
+**Estado (2026-11-05):** implementada y validada con pyHanko. Falta validar en Adobe Acrobat y en
+FirmaPerú, y probar con un DNIe físico.
+
+- `td-pades` (sin I/O): lectura con `lopdf` (solo lectura), revisión incremental escrita a mano
+  (xref clásica con `/Prev`, como forzaba Python por Firma ONPE), `ByteRange`, CMS CAdES-BES
+  (`content-type`, `message-digest`, `signing-certificate-v2`; sin `signing-time`, como exige
+  PAdES) y token RFC 3161 como atributo no firmado. Una revisión por página firmada.
+- `td-stamp` (sin I/O): cajas de los sellos estándar, V°B° (apilado y slots `vb_orden`),
+  numerador y membrete; puerto fiel de `textwrap.wrap`; apariencias con Helvetica estándar (como
+  Python) y logo reescalado a 6 px/pt.
+- `td-net`: cliente TSA RFC 3161 (verifica digest y nonce del token).
+- Comandos `sign_document`, `sign_membrete_document`, `list_document_signatures`; gRPC
+  `SigningService.SignDocument` y `DocumentService.ListSignatures`.
+
+Verificación:
+
+- **pyHanko valida todo lo que firma Rust**: el corpus completo (RSA y ECDSA, firmas
+  encadenadas, formularios, página rotada, texto con tildes) y PAdES-B-T con una TSA real. El CI
+  repite la validación sobre los 17 PDFs que firma la prueba de contrato.
+- **Paridad con Python**: textwrap, líneas y las 240 cajas de `scripts/fase0/stamp_expected.py`
+  coinciden **exactamente** (incluido el ancho del V°B°, que Python mide con FreeType; la
+  aproximación con métricas TTF tiene un error máximo teórico de 1,25 pt, en la práctica 0).
+- **Contrato**: los 28 casos de firma y listado coinciden, incluidos los `/Rect`, la "Ubicación"
+  de auditoría y los V°B° apilados (excepto las diferencias intencionales de abajo).
+- **Visual**: los sellos estándar, V°B° apilados, membrete y numerador renderizados se ven
+  iguales a los de Python.
+
+Diferencias intencionales:
+
+- **PAdES-B-T sin LTV**: con TSA, Python intentaba incrustar LTV y, si no podía validar la
+  cadena, no firmaba. Rust firma B-T; LTV llega en la fase 4.
+- **PDF con xref dañada**: se rechaza con un mensaje propio, en vez de firmar un archivo que
+  otros lectores no pueden abrir.
+- **Sin sello PNG de respaldo**: Python dibujaba un PNG si fallaba el sello vectorial; en Rust el
+  sello vectorial no depende de nada externo (la fuente para medir va incrustada).
+- gRPC: el PFX y el logo en bytes todavía no se aceptan (solo por URL o ruta).
+
 ### Fase 4 — LTV (B-LT) y validación (3–4 semanas)
 
 - Construcción de cadena (AIA), OCSP, CRL y diccionario DSS.

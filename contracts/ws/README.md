@@ -97,6 +97,18 @@ código**:
 - `page_mode` por defecto es `"all"`, y **cada página firmada es una firma distinta**
   (`FirmaDigital1..N`), no un sello por página dentro de una misma firma.
 
+## Firma (fase 3): qué se compara
+
+Los PDFs firmados por Rust no son idénticos byte a byte a los de pyHanko, así que en las
+respuestas de firma no se comparan `data` ni `size` (solo que sean coherentes). Sí se compara
+todo lo demás, y `list_document_signatures` sobre los PDFs firmados por Rust debe coincidir con lo
+que Python listó de los suyos: firmante, motivo, "Ubicación", V°B°, `/Rect` y tamaños. Diferencias
+declaradas en `services/tramitedoc-agent/tests/contract_phase3.rs`:
+
+- `sign_document-tsa`: Rust firma PAdES-B-T; Python fallaba (intentaba LTV sin poder validar la cadena).
+- `sign_document-broken-xref`: mensaje propio ("No se pudo leer el PDF: tabla xref dañada …").
+- `sign_document-bad-pfx-password`: se compara el prefijo; el detalle viene de la biblioteca PKCS#12.
+
 ## Hallazgos que la versión Rust no debe copiar
 
 Se documentan aquí para decidir si se corrigen también en Python. Los fixtures reflejan el
