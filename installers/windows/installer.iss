@@ -1,4 +1,11 @@
 ; Inno Setup Script para Tramitedoc Agent
+;
+; AgentFlavor: "python" (por defecto, release.yml) o "rust" (release-rust.yml:
+; iscc /DAgentFlavor=rust). Mismo AppId: la version Rust se instala encima de
+; la Python, y la Python encima de la Rust (rollback).
+#ifndef AgentFlavor
+  #define AgentFlavor "python"
+#endif
 #define MyAppName "Tramitedoc Agent"
 #define MyAppVersion "PLACEHOLDER_VERSION"
 #define MyAppPublisher "Gobierno Regional de Ayacucho - OTIC"
@@ -215,6 +222,15 @@ begin
     RegWriteDWordValue(HKLM64, CfaAllowedAppsKey, ExePath, 0);
 end;
 
+// La exclusion de antivirus solo hace falta para el .exe onefile de
+// PyInstaller (heuristicas de "malware empaquetado"). El binario Rust no es
+// un empaquetado: no se excluye la carpeta y se quita la exclusion que pudo
+// dejar la version Python.
+procedure RemoveDefenderExclusion();
+begin
+  RegDeleteValue(HKLM64, DefenderExclusionPathsKey, ExpandConstant('{app}'));
+end;
+
 procedure ApplyDefenderSettings();
 begin
   // Agente
@@ -234,12 +250,16 @@ begin
   AllowThroughCFAIfExists('C:\Program Files (x86)\Microsoft Office\Office16\WINWORD.EXE');
   AllowThroughCFAIfExists('C:\Program Files\Microsoft Office\Office15\WINWORD.EXE');
   AllowThroughCFAIfExists('C:\Program Files (x86)\Microsoft Office\Office15\WINWORD.EXE');
+#if AgentFlavor == "python"
   // Aparte de CFA (que protege carpetas), Defender tambien puede poner el exe
   // mismo en cuarentena: los binarios de un solo archivo (PyInstaller/Nuitka)
   // disparan heuristicas de "posible malware empaquetado" con frecuencia,
   // firma digital incluida. La exclusion evita tanto la cuarentena como el
   // escaneo continuo de la carpeta de instalacion en cada arranque del agente.
   RegWriteDWordValue(HKLM64, DefenderExclusionPathsKey, ExpandConstant('{app}'), 0);
+#else
+  RemoveDefenderExclusion();
+#endif
 end;
 
 procedure RemoveDefenderSettings();
@@ -285,7 +305,13 @@ begin
     else
       RemoveAutoStartTask();
     ApplyDefenderSettings();
+#if AgentFlavor == "python"
     AllowThroughFirewall();
+#else
+    // La version Rust escucha solo en 127.0.0.1 (el firewall no filtra
+    // loopback): se quita la regla de entrada que creaba la version Python.
+    RemoveFromFirewall();
+#endif
   end;
 end;
 
