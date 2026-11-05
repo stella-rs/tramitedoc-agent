@@ -150,7 +150,7 @@ pub struct CertificateDetails {
 }
 
 /// Emisores acreditados por INDECOPI (TSL), en los tres niveles de
-/// comparación del agente Python. Vacío = TSL no disponible (fail-open).
+/// comparación de la versión 1.x. Vacío = TSL no disponible (fail-open).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TrustedIssuers {
     /// DER del `Name` del sujeto de cada CA.

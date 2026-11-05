@@ -52,7 +52,7 @@ impl IntoResponse for ApiError {
     }
 }
 
-/// Cómo traduce cada grupo de endpoints los errores de dominio (Python no
+/// Cómo traduce cada grupo de endpoints los errores de dominio (la 1.x no
 /// era uniforme: en firma todo lo que no es autenticación era 500).
 #[derive(Debug, Clone, Copy)]
 pub enum Mapping {

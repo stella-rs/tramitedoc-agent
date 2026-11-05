@@ -18,7 +18,7 @@ const LIBREOFFICE: &[&str] = &[
     "/Applications/LibreOffice.app/Contents/MacOS/soffice",
 ];
 
-/// Diferencia con Python: allí la salida de LibreOffice quedaba como
+/// Diferencia con la 1.x: allí la salida de LibreOffice quedaba como
 /// `conv_temp_<nombre>.pdf` (se convertía la copia temporal). Aquí el PDF
 /// siempre se llama `<nombre>.pdf`, igual que con Word.
 #[derive(Debug, Default, Clone, Copy)]

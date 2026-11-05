@@ -1,7 +1,7 @@
 //! Validación de firmas PAdES: integridad, firma, cobertura, cadena de
 //! confianza, revocación y sello de tiempo.
 //!
-//! Corrige dos errores del agente Python: aceptaba PDFs alterados (ignoraba
+//! Corrige dos errores de la versión 1.x: aceptaba PDFs alterados (ignoraba
 //! `intact`) y declaraba la cadena verificada aunque no se pudiera construir.
 
 use lopdf::Object;
@@ -31,7 +31,7 @@ pub enum Revocation {
 #[derive(Debug, Clone)]
 pub struct SignatureValidation {
     pub field_name: String,
-    /// El `ByteRange` está dentro del archivo (el criterio de Python).
+    /// El `ByteRange` está dentro del archivo (el criterio de la 1.x).
     pub structural_valid: bool,
     /// El digest de lo firmado coincide con `messageDigest`.
     pub intact: bool,

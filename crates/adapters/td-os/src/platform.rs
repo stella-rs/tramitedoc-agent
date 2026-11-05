@@ -1,4 +1,4 @@
-//! Nombres de plataforma compatibles con el agente Python.
+//! Nombres de plataforma compatibles con la versión 1.x.
 
 /// Valor de `platform.system().lower()` en Python: "windows" | "darwin" | "linux".
 ///

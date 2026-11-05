@@ -74,7 +74,7 @@ async fn lists_and_signs_with_the_my_store() {
         }
     }
 
-    // Búsqueda por número de serie y por CN, como el agente Python.
+    // Búsqueda por número de serie y por CN, como la versión 1.x.
     assert!(store.find("1001").await.unwrap().is_some());
     assert!(
         store

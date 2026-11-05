@@ -1,4 +1,4 @@
-//! td-stamp contra los valores del agente Python (`scripts/fase0/stamp_expected.py`).
+//! td-stamp contra los valores de la versión 1.x (congelados en `testdata/stamp/expected.json`).
 
 use std::path::PathBuf;
 
@@ -6,7 +6,7 @@ use serde_json::Value;
 use td_pades::{PdfDocument, SigningTime};
 use td_stamp::{StampData, calculate, membrete, textwrap};
 
-/// Tolerancia del ancho del V°B°: Python mide con FreeType hinted (PIL) y
+/// Tolerancia del ancho del V°B°: la 1.x mide con FreeType hinted (PIL) y
 /// aquí con métricas del TTF (ver `metrics.rs`).
 const VB_WIDTH_TOLERANCE_PT: f64 = 1.25;
 

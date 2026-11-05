@@ -34,7 +34,7 @@ const PHASE2: &[&str] = &[
     "certificate_details-missing-id",
 ];
 
-/// Mismo contenido que el Keychain simulado en `capture_ws.py`.
+/// Mismo contenido que el Keychain simulado al capturar los fixtures.
 const KEYCHAIN_CERTS: &[&str] = &["fau", "apple-dev", "root-ca", "noku", "expired"];
 
 fn pki(name: &str) -> String {
@@ -177,7 +177,7 @@ async fn phase2_fixtures_match_python_agent() {
     }
     assert!(
         failures.is_empty(),
-        "{} diferencias con el agente Python:\n\n{}",
+        "{} diferencias con la versión 1.x:\n\n{}",
         failures.len(),
         failures.join("\n\n")
     );

@@ -1,6 +1,6 @@
 //! Utilidades X.509 puras (sin red, disco ni APIs del SO).
 //!
-//! Reproducen el comportamiento del agente Python (`cryptography` +
+//! Reproducen el comportamiento de la versión 1.x (`cryptography` +
 //! `signature/derutil.py`, `certificates/*.py`, `tsl.py`), porque el SGD
 //! muestra y compara esos valores tal cual.
 

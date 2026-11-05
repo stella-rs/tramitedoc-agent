@@ -1,8 +1,8 @@
-//! Formato JSON del agente Python para firmas y validación.
+//! Formato JSON de la versión 1.x para firmas y validación.
 //!
 //! Lo comparten el WebSocket (`list_document_signatures`, `validate_document`)
 //! y la API REST del servidor (`/api/signatures`, `/api/validate`), que en
-//! Python devolvían el mismo diccionario.
+//! la 1.x devolvían el mismo diccionario.
 
 use serde_json::{Map, Value, json};
 use td_application::{SignatureListing, ValidatedSignature};
@@ -45,7 +45,7 @@ pub fn signatures(list: &[SignatureListing]) -> Map<String, Value> {
     obj(json!({"signatures": items, "count": list.len()}))
 }
 
-/// Mismo formato que el agente Python, pero `crypto_valid` exige que el
+/// Mismo formato que la versión 1.x, pero `crypto_valid` exige que el
 /// documento no haya sido alterado y `trust_chain_verified` es real.
 pub fn validation(results: &[ValidatedSignature]) -> Map<String, Value> {
     let mut overall = true;

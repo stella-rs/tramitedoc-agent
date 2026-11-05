@@ -1,4 +1,4 @@
-//! Administradores del modo servidor: JWT de Zitadel (`auth.py` del agente Python).
+//! Administradores del modo servidor: JWT de Zitadel (`auth.py` de la versión 1.x).
 //!
 //! - Descubrimiento OIDC (`{issuer}/.well-known/openid-configuration`) una
 //!   sola vez; JWKS en caché por una hora y recargado si llega un `kid` nuevo.
@@ -6,7 +6,7 @@
 //!   configura el client id, y rol `admin` en
 //!   `urn:zitadel:iam:org:project:{project_id}:roles`.
 //!
-//! Corrección respecto a Python: sin `ZITADEL_PROJECT_ID` no se verificaba el
+//! Corrección respecto a la 1.x: sin `ZITADEL_PROJECT_ID` no se verificaba el
 //! rol, así que **cualquier** usuario de la organización era administrador.
 //! Aquí la administración queda cerrada hasta que se configure.
 
@@ -37,7 +37,7 @@ const ALGORITHMS: [Algorithm; 4] = [
 #[derive(Debug, Clone, Default)]
 pub struct ZitadelConfig {
     pub issuer: String,
-    /// `aud` esperado; vacío = no se verifica (como Python).
+    /// `aud` esperado; vacío = no se verifica (como la 1.x).
     pub client_id: String,
     pub project_id: String,
 }
@@ -54,7 +54,7 @@ pub struct ZitadelVerifier {
     cache: Mutex<Cache>,
 }
 
-/// Mismos textos que PyJWT, que el agente Python devolvía en `detail`.
+/// Mismos textos que PyJWT, que la versión 1.x devolvía en `detail`.
 fn pyjwt_message(kind: &ErrorKind) -> String {
     match kind {
         ErrorKind::InvalidSignature => "Signature verification failed".into(),

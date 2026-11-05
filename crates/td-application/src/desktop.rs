@@ -1,6 +1,6 @@
 //! Operaciones locales del agente de escritorio (fase 1).
 //!
-//! Semántica de carpetas heredada del agente Python:
+//! Semántica de carpetas heredada de la versión 1.x:
 //! - `TEMP`: `documents_path/TEMP` (descargas y archivos firmados).
 //! - Año: `documents_path/<año>`; si no se indica, el año actual.
 
@@ -31,7 +31,7 @@ pub enum Folder {
 }
 
 impl Folder {
-    /// Interpreta un valor libre como lo hacía `get_file_path` en Python:
+    /// Interpreta un valor libre como lo hacía la 1.x (`get_file_path`):
     /// `""` o `"TEMP"` → TEMP; cualquier otro → subcarpeta con ese nombre.
     pub fn from_legacy(value: Option<&str>) -> Self {
         match value {

@@ -1,4 +1,4 @@
-//! Configuración por variables de entorno (las mismas del agente Python en
+//! Configuración por variables de entorno (las mismas de la versión 1.x en
 //! modo API, `Config.from_env()`), más un `.env` opcional.
 
 use std::net::SocketAddr;

@@ -1,6 +1,6 @@
 //! Apariencia de cada sello como Form XObject (`vector_stamp.py`,
 //! `membrete_stamp.py`). Texto en Helvetica estándar (WinAnsiEncoding, sin
-//! incrustar, como el agente Python) y el logo como imagen.
+//! incrustar, como la versión 1.x) y el logo como imagen.
 //!
 //! La maquetación imita la de pyHanko (`TextStamp`); la caja (`/Rect`) es
 //! la que define la paridad y sale de `bounds.rs`.
@@ -276,7 +276,7 @@ fn leading(size: f64) -> f64 {
 pub fn render(data: &StampData, bounds: &StampBounds, logo: Option<&Logo>) -> Appearance {
     let mut b = Builder::new();
     if data.membrete_solo {
-        // Igual que en Python, el numerador no se contrarrota.
+        // Igual que en la 1.x, el numerador no se contrarrota.
         let (w, h) = (bounds.width(), bounds.height());
         let (size, lead) = (11.0, 14.0);
         let lines = data.text_lines_membrete();

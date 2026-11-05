@@ -5,8 +5,8 @@ pub type Result<T, E = DomainError> = std::result::Result<T, E>;
 /// Errores de dominio.
 ///
 /// El texto de cada variante es el mensaje final que ve el usuario (el
-/// adaptador WebSocket lo devuelve tal cual en `message`, como el agente
-/// Python). Cada adaptador decide el código: `handler_error`, `tonic::Code`,
+/// adaptador WebSocket lo devuelve tal cual en `message`, como el versión
+/// 1.x). Cada adaptador decide el código: `handler_error`, `tonic::Code`,
 /// status HTTP.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum DomainError {

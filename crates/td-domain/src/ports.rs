@@ -110,7 +110,7 @@ pub trait CertificateStore: Send + Sync {
     }
 
     /// Certificados de firma, ya filtrados según las reglas de este origen.
-    /// `can` filtra por DNI donde el agente Python lo hacía.
+    /// `can` filtra por DNI donde la versión 1.x lo hacía.
     fn list<'a>(&'a self, can: &'a str) -> BoxFuture<'a, Result<Vec<CertificateInfo>>>;
 
     /// Certificado por id. `Ok(None)` = este origen no reconoce el id.

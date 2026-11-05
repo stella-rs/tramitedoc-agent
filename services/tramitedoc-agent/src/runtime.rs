@@ -65,7 +65,7 @@ pub fn os_name() -> &'static str {
     }
 }
 
-/// Orígenes de certificados de cada plataforma, en el orden del agente Python.
+/// Orígenes de certificados de cada plataforma, en el orden de la versión 1.x.
 fn certificate_stores(
     trust: &Arc<dyn TrustList>,
     clock: &Arc<dyn Clock>,
@@ -169,7 +169,7 @@ pub fn build_use_cases(cfg: &AgentConfig, deps: AgentDeps) -> UseCases {
 
 #[derive(Debug)]
 pub enum RunError {
-    /// No se pudo crear `documents_path` (el agente Python salía con código 1).
+    /// No se pudo crear `documents_path` (la versión 1.x salía con código 1).
     Folders(td_domain::DomainError),
     /// El puerto WebSocket siguió ocupado tras los reintentos.
     Bind(std::io::Error),

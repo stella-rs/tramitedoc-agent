@@ -1,6 +1,6 @@
 //! Validación de rutas que llegan de los clientes.
 //!
-//! El agente Python concatenaba `filename`, `subfolder` y `year` a
+//! La versión 1.x concatenaba `filename`, `subfolder` y `year` a
 //! `documents_path` sin validar, lo que permitía salir de la carpeta con `..`.
 //! Aquí solo se aceptan rutas relativas formadas por componentes normales.
 

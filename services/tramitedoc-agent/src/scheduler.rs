@@ -1,5 +1,5 @@
 //! Limpieza de TEMP: una vez 5 s después de arrancar y luego todos los días a
-//! la hora configurada (hora local), como el APScheduler del agente Python.
+//! la hora configurada (hora local), como el APScheduler de la versión 1.x.
 
 use std::time::Duration;
 

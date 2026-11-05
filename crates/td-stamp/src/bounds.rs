@@ -133,7 +133,7 @@ fn highest_vb_top(
 }
 
 /// `calculate_bounds`: siempre con las dimensiones y rotación de la página 1
-/// (como el agente Python), aunque se firme otra página.
+/// (como la versión 1.x), aunque se firme otra página.
 pub fn calculate(doc: &PdfDocument, data: &StampData) -> StampBounds {
     let geo = doc.geometry(0);
     let (raw_w, raw_h, rotate) = (geo.width, geo.height, geo.rotate);

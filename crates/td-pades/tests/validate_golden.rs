@@ -104,7 +104,7 @@ async fn untrusted_without_anchor() {
         r.valid() && !r.trusted,
         "válida pero sin cadena de confianza"
     );
-    // Python solo incluía el certificado del firmante: sin raíz, falta el emisor.
+    // La 1.x solo incluía el certificado del firmante: sin raíz, falta el emisor.
     assert!(
         r.problems
             .iter()

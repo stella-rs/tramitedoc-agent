@@ -1,5 +1,5 @@
 //! Windows: icono y metadatos de versión del ejecutable (lo que hacía
-//! `installers/windows/version_info.txt` con PyInstaller).
+//! el `version_info.txt` de las versiones 1.x).
 
 fn main() {
     println!("cargo:rerun-if-changed=../../installers/windows/icon.ico");

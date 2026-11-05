@@ -1,7 +1,7 @@
 //! `tramitedoc-api [serve | migrate | create-key --name N [--check-domains]
 //! [--expires-at ISO] | list-keys | --version]`
 //!
-//! Mismos comandos que el agente Python (`tramitedoc-agent api`, `migrate`,
+//! Mismos comandos que la versión 1.x (`tramitedoc-agent api`, `migrate`,
 //! `create-key`, `list-keys`).
 
 use std::process::ExitCode;

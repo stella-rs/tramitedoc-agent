@@ -1,5 +1,5 @@
 //! Invariantes del protocolo WebSocket, verificadas sobre los fixtures
-//! capturados del agente Python. Cuando exista el adaptador (fase 1), estos
+//! capturados de la versión 1.x. Cuando exista el adaptador (fase 1), estos
 //! mismos casos se reproducirán contra él.
 
 use serde_json::Value;

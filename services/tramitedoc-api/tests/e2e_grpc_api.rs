@@ -235,7 +235,7 @@ async fn grpc_on_the_api_port() {
     assert!(got.last_used_at.is_some());
 
     // Auditoría paginada: dos firmas exitosas y una rechazada por la regla de dominio
-    // (esta última no se registra, como en Python).
+    // (esta última no se registra, como en la 1.x).
     let page = admin
         .list_audit_entries(with(
             ADMIN,

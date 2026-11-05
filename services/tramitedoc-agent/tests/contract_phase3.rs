@@ -3,11 +3,11 @@
 //! Los PDFs firmados son distintos de los de pyHanko, así que en las
 //! respuestas de firma no se comparan `data` ni `size`. Sí se compara todo lo
 //! demás, y `list_document_signatures` sobre los PDFs firmados por Rust debe
-//! devolver lo mismo que devolvió Python sobre los suyos (campos, firmante,
+//! devolver lo mismo que devolvió la 1.x sobre los suyos (campos, firmante,
 //! motivo, ubicación, V°B°, `/Rect`, tamaños).
 //!
 //! Los PDFs firmados quedan en `target/tmp/td-signed/` para validarlos con
-//! pyHanko (`scripts/fase0/verify_pdf.py`, paso del CI).
+//! un validador externo (Adobe Acrobat, FirmaPerú).
 
 mod common;
 
@@ -56,15 +56,15 @@ const PHASE3: &[&str] = &[
     "validate_document-tampered",
 ];
 
-/// Diferencias intencionales con el agente Python (ver `contracts/ws/README.md`).
+/// Diferencias intencionales con la versión 1.x (ver `contracts/ws/README.md`).
 const DEVIATIONS: &[(&str, &str)] = &[
     (
         "sign_document-tsa",
-        "Rust firma PAdES-B-T sin LTV; Python fallaba al no poder validar la cadena",
+        "Rust firma PAdES-B-T sin LTV; la 1.x fallaba al no poder validar la cadena",
     ),
     (
         "sign_document-broken-xref",
-        "mensaje propio: Python no podía contar páginas; Rust detecta la xref dañada",
+        "mensaje propio: la 1.x no podía contar páginas; Rust detecta la xref dañada",
     ),
     (
         "sign_document-bad-pfx-password",
@@ -181,7 +181,7 @@ async fn phase3_fixtures_match_python_agent() {
         }
     }
 
-    // Salidas para validar con pyHanko.
+    // Salidas para validar a mano (Adobe Acrobat, FirmaPerú).
     let out = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("td-signed");
     let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).unwrap();
@@ -198,7 +198,7 @@ async fn phase3_fixtures_match_python_agent() {
     eprintln!("Diferencias intencionales: {DEVIATIONS:?}");
     assert!(
         failures.is_empty(),
-        "{} diferencias con el agente Python:\n\n{}",
+        "{} diferencias con la versión 1.x:\n\n{}",
         failures.len(),
         failures.join("\n\n")
     );

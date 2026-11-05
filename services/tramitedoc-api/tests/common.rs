@@ -140,7 +140,7 @@ pub fn test_config() -> ApiConfig {
     cfg
 }
 
-/// Casos de uso como los de la captura (agente Python 1.1.8 en macOS).
+/// Casos de uso como los de la captura (versión 1.x 1.1.8 en macOS).
 pub fn test_server(keys: Arc<MemoryKeys>) -> ServerUseCases {
     let pem = std::fs::read(repo_root().join("testdata/pki/root-ca.pem")).unwrap();
     let deps = ApiDeps {

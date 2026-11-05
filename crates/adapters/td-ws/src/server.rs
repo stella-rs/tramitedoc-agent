@@ -1,6 +1,6 @@
 //! Servidor WebSocket.
 //!
-//! Diferencias de seguridad respecto al agente Python (que escuchaba en
+//! Diferencias de seguridad respecto a la versión 1.x (que escuchaba en
 //! `0.0.0.0` y no validaba `Origin`):
 //! - escucha solo en loopback (`127.0.0.1` y `::1`) salvo configuración explícita;
 //! - si `allowed_origins` no está vacío, rechaza (HTTP 403) los navegadores
@@ -23,7 +23,7 @@ use tracing::{info, warn};
 
 use crate::Dispatcher;
 
-/// Igual que `max_size=20 * 1024 * 1024` del agente Python.
+/// Igual que `max_size=20 * 1024 * 1024` de la versión 1.x.
 pub const MAX_MESSAGE_BYTES: usize = 20 * 1024 * 1024;
 
 #[derive(Debug, Clone)]
@@ -171,7 +171,7 @@ async fn handle_connection(
         };
     info!("Nueva conexión WebSocket: {peer}");
     let (mut tx, mut rx) = ws.split();
-    // Secuencial por conexión, como el agente Python: las respuestas salen en orden.
+    // Secuencial por conexión, como la versión 1.x: las respuestas salen en orden.
     while let Some(msg) = rx.next().await {
         let text = match msg {
             Ok(Message::Text(t)) => t,

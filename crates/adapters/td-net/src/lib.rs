@@ -1,7 +1,7 @@
 //! Adaptadores de red.
 //!
-//! TLS: raíces del sistema **y** las de Mozilla (webpki), como hacía el agente
-//! Python con `certifi` + `load_default_certs()`. En redes del Estado con la
+//! TLS: raíces del sistema **y** las de Mozilla (webpki), como hacía el versión
+//! 1.x con `certifi` + `load_default_certs()`. En redes del Estado con la
 //! actualización de raíces de Windows deshabilitada, el almacén del SO puede
 //! estar desactualizado. Proxy: el del sistema (registro en Windows, System
 //! Configuration en macOS) o las variables `HTTPS_PROXY`/`HTTP_PROXY`.
@@ -37,7 +37,7 @@ impl HttpDownloader {
     }
 }
 
-/// Valida el esquema con el mismo mensaje que el agente Python.
+/// Valida el esquema con el mismo mensaje que la versión 1.x.
 pub fn check_scheme(raw: &str) -> Result<url::Url> {
     let scheme = raw
         .split_once(':')

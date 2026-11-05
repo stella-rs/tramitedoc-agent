@@ -1,6 +1,6 @@
 //! Adaptador WebSocket.
 //!
-//! Responde **exactamente** como el agente Python: el SGD web
+//! Responde **exactamente** como la versión 1.x: el SGD web
 //! (`useAgentWebSocket`) depende de ese formato. El contrato está congelado en
 //! `contracts/ws/cases/*.json`; ver `contracts/ws/README.md`.
 

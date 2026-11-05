@@ -29,7 +29,7 @@ impl WindowsStore {
     }
 }
 
-/// Como el agente Python: se acepta el id, el número de serie (hex) o el CN.
+/// Como la versión 1.x: se acepta el id, el número de serie (hex) o el CN.
 fn matches_id(cert: &ParsedCert, id: &str) -> bool {
     let model = models::windows(cert, 0);
     model.id == id || model.serial_number == id || model.common_name == id

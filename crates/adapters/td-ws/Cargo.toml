@@ -1,6 +1,6 @@
 [package]
 name = "td-ws"
-description = "Inbound: WebSocket JSON compatible con el protocolo del agente Python"
+description = "Inbound: WebSocket JSON compatible con el protocolo de la versión 1.x"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

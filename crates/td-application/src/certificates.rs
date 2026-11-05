@@ -40,7 +40,7 @@ impl CertificateUseCases {
 
     /// Orden de búsqueda por id: primero los orígenes que reconocen ids
     /// propios (Keychain, Windows) y al final los que responden a cualquier
-    /// id (DNIe), igual que el despacho del agente Python.
+    /// id (DNIe), igual que el despacho de la versión 1.x.
     fn lookup_order(&self) -> impl Iterator<Item = &Arc<dyn CertificateStore>> {
         self.stores
             .iter()

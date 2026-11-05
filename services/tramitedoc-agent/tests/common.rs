@@ -133,7 +133,7 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
         timestampers: Arc::new(td_net::tsa::HttpTimestampers),
         machine: Arc::new(CaptureMachine),
         clock: Arc::new(SystemClock),
-        // Igual que la captura (agente Python 1.1.8 en macOS), para comparar
+        // Igual que la captura (versión 1.x 1.1.8 en macOS), para comparar
         // la "Ubicación" PAdES tal cual.
         config: SigningConfig {
             documents_path: docs.clone(),
@@ -207,7 +207,7 @@ pub async fn serve_testdata() -> String {
 }
 
 // ---------------------------------------------------------------------------
-// Normalización de respuestas (puerto de `_normalize()` de capture_ws.py)
+// Normalización de respuestas (la misma que se aplicó al capturar los fixtures)
 // ---------------------------------------------------------------------------
 
 use base64::Engine as _;
@@ -230,7 +230,7 @@ pub struct Norm {
 }
 
 impl Norm {
-    /// Puerto de `_normalize()` de `scripts/fase0/capture_ws.py`.
+    /// Misma normalización que la de los fixtures de `contracts/ws/cases/`.
     pub fn value(&self, v: &Value, key: &str) -> Value {
         match v {
             Value::Object(m) => Value::Object(

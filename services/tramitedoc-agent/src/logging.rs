@@ -1,5 +1,5 @@
-//! Logs en JSON, una línea por evento, con el mismo formato que el agente
-//! Python: `{"level": "info", "msg": "...", "time": "2026-11-04 17:35:56"}`.
+//! Logs en JSON, una línea por evento, con el mismo formato que el versión
+//! 1.x: `{"level": "info", "msg": "...", "time": "2026-11-04 17:35:56"}`.
 
 use std::fmt::Write as _;
 use std::path::Path;

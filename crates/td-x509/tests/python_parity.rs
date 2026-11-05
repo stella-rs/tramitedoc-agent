@@ -1,5 +1,5 @@
-//! td-x509 contra los valores que produce el agente Python
-//! (`scripts/fase0/x509_expected.py` → `testdata/pki/expected.json`).
+//! td-x509 contra los valores de la versión 1.x (congelados en
+//! `testdata/pki/expected.json`).
 
 use std::path::PathBuf;
 

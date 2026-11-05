@@ -1,6 +1,6 @@
 //! Firma de documentos (fase 3): `sign_document` y `sign_membrete_document`.
 //!
-//! Mismo flujo que el agente Python (`handlers/signing*.py`, `pdf_signer.py`):
+//! Mismo flujo que la versión 1.x (`handlers/signing*.py`, `pdf_signer.py`):
 //! una revisión PAdES por cada página firmada, todas con la misma caja,
 //! calculada sobre el documento original.
 
@@ -20,7 +20,7 @@ use tracing::info;
 use crate::CertificateUseCases;
 use crate::desktop::TEMP_DIR;
 
-/// Perú no tiene horario de verano: UTC-5 fijo (como el agente Python).
+/// Perú no tiene horario de verano: UTC-5 fijo (como la versión 1.x).
 const PERU_OFFSET_MINUTES: i32 = -300;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

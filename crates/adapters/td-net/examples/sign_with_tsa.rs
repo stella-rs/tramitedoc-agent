@@ -1,4 +1,4 @@
-//! Firma un PDF con PAdES-B-T (sello de tiempo real) para validarlo con pyHanko.
+//! Firma un PDF con PAdES-B-T (sello de tiempo real) para validarlo con un validador externo.
 //! Uso: cargo run -p td-net --example sign_with_tsa -- <tsa_url> <entrada.pdf> <salida.pdf>
 
 use td_net::tsa::HttpTimestamper;

@@ -1,5 +1,5 @@
 //! Reproduce los fixtures de la fase 1 (`contracts/ws/cases/`) contra el
-//! agente Rust y compara con lo que respondió el agente Python.
+//! agente Rust y compara con lo que respondió la versión 1.x.
 
 mod common;
 
@@ -118,7 +118,7 @@ async fn phase1_fixtures_match_python_agent() {
     }
     assert!(
         failures.is_empty(),
-        "{} diferencias con el agente Python:\n\n{}",
+        "{} diferencias con la versión 1.x:\n\n{}",
         failures.len(),
         failures.join("\n\n")
     );

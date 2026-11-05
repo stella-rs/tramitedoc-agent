@@ -288,7 +288,7 @@ fn sign_capi(
     let mut hash: usize = 0;
     // SAFETY: `hash` es una variable local.
     if unsafe { wc::CryptCreateHash(prov, alg_id, 0, 0, &mut hash) } == 0 {
-        // Python caía a SHA-1/MD5 con un digest SHA-256, lo que nunca funcionó.
+        // La 1.x caía a SHA-1/MD5 con un digest SHA-256, lo que nunca funcionó.
         return Err(DomainError::unavailable(format!(
             "El proveedor CAPI de este certificado no soporta {algorithm:?}"
         )));

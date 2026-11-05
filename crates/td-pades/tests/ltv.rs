@@ -1,5 +1,5 @@
 //! Validación en línea (AIA, OCSP, CRL) y PAdES-B-LT con una red en memoria
-//! que sirve la PKI de `scripts/fase0/make_ltv_pki.py`.
+//! que sirve la PKI de `testdata/pki/ltv/`.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -152,7 +152,7 @@ async fn ltv_embeds_dss_and_validates_offline() {
     let r = &validate::validate(&with_dss, &offline).await.unwrap()[0];
     assert!(r.valid() && r.trusted && r.has_ltv, "{:?}", r.problems);
     assert_eq!(r.revocation, Revocation::Good);
-    // Para la validación cruzada con pyHanko en el CI (revocación estricta, solo DSS).
+    // Para validarlo a mano con un validador externo (debe validar sin red, solo con el DSS).
     std::fs::create_dir_all(concat!(env!("CARGO_TARGET_TMPDIR"), "/td-signed-ltv")).unwrap();
     std::fs::write(
         concat!(

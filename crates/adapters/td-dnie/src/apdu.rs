@@ -167,7 +167,7 @@ fn verify_pin(card: &mut dyn CardTransport, pin: &str, p2: u8) -> Result<()> {
     match sw {
         0x9000 => Ok(()),
         0x6983 => Err(DomainError::InvalidPin("Tarjeta bloqueada".into())),
-        // Python usaba `sw >= 0x63C0`, que también capturaba errores ajenos al PIN.
+        // La 1.x usaba `sw >= 0x63C0`, que también capturaba errores ajenos al PIN.
         sw if sw & 0xfff0 == 0x63c0 => Err(DomainError::InvalidPin(format!(
             "PIN incorrecto, intentos restantes: {}",
             sw & 0x000f
@@ -204,7 +204,7 @@ fn compute_signature(
     digest: &[u8],
 ) -> Result<Vec<u8>> {
     let info = algorithm.digest_info(digest);
-    // Sin Le, igual que el agente Python (el transporte resuelve 61xx con GET RESPONSE).
+    // Sin Le, igual que la versión 1.x (el transporte resuelve 61xx con GET RESPONSE).
     let apdu = [&[0x00, 0x2a, 0x9e, 0x9a, info.len() as u8][..], &info[..]].concat();
     let (sig, sw) = card
         .transmit(&apdu)

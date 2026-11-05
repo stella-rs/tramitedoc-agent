@@ -1,6 +1,6 @@
 [package]
 name = "td-http"
-description = "Inbound: API REST del modo servidor (axum), compatible con la de FastAPI del agente Python"
+description = "Inbound: API REST del modo servidor (axum), compatible con la de FastAPI de la versión 1.x"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

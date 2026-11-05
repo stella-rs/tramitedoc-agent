@@ -1,5 +1,5 @@
-//! Repite la sesión REST congelada del agente Python (`contracts/rest/session.json`,
-//! `scripts/fase5/capture_rest.py`) contra el servidor Rust y compara cada
+//! Repite la sesión REST congelada de la versión 1.x (`contracts/rest/session.json`,
+//! capturada de la versión 1.x) contra el servidor y compara cada
 //! respuesta: estado, cabeceras relevantes y cuerpo normalizado.
 //!
 //! Los PDFs firmados son distintos de los de pyHanko, así que de las firmas
@@ -14,7 +14,7 @@ use std::sync::Arc;
 use serde_json::{Map, Value, json};
 use td_application::server::memory::MemoryKeys;
 
-/// Diferencias intencionales con el agente Python.
+/// Diferencias intencionales con la versión 1.x.
 const DEVIATIONS: &[(&str, &str)] = &[
     ("health", "`version` es la del binario Rust"),
     (
@@ -35,7 +35,7 @@ const DEVIATIONS: &[(&str, &str)] = &[
     ),
     (
         "create-key-with-options",
-        "Rust respeta check_domains y expires_at al crear (Python los ignoraba)",
+        "Rust respeta check_domains y expires_at al crear (la 1.x los ignoraba)",
     ),
     (
         "list-keys-options",
@@ -48,7 +48,7 @@ fn deviation(name: &str) -> bool {
     DEVIATIONS.iter().any(|(n, _)| *n == name)
 }
 
-// --- normalización (puerto de `_normalize` de capture_rest.py) ---------------
+// --- normalización (la misma que se aplicó al capturar la sesión) -------------
 
 fn is_ts(s: &str) -> bool {
     let b = s.as_bytes();
@@ -300,7 +300,7 @@ async fn rest_session_matches_python_api() {
         }
     }
 
-    // Salidas para validar con pyHanko (paso del CI).
+    // Salidas para validar a mano (Adobe Acrobat, FirmaPerú).
     let out = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("td-signed-api");
     let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).unwrap();
@@ -310,7 +310,7 @@ async fn rest_session_matches_python_api() {
     eprintln!("Diferencias intencionales: {DEVIATIONS:?}");
     assert!(
         failures.is_empty(),
-        "{} diferencias con la API Python:\n\n{}",
+        "{} diferencias con la API de la 1.x:\n\n{}",
         failures.len(),
         failures.join("\n\n")
     );

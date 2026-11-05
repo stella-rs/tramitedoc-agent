@@ -74,7 +74,7 @@ pub fn quote(s: &str) -> String {
 }
 
 /// `Content-Disposition` RFC 6266 con respaldo ASCII (`_content_disposition`).
-/// A diferencia de Python, también se quitan comillas y caracteres de control
+/// A diferencia de la 1.x, también se quitan comillas y caracteres de control
 /// del respaldo (romperían la cabecera).
 pub fn content_disposition(filename: &str) -> String {
     let ascii: String = filename

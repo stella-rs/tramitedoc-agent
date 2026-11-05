@@ -17,7 +17,7 @@ const ERR_ITEM_NOT_FOUND: i32 = -25300;
 
 #[derive(Clone)]
 pub struct KeychainStore {
-    /// Keychains donde buscar; vacío = los del usuario (como el agente Python).
+    /// Keychains donde buscar; vacío = los del usuario (como la versión 1.x).
     keychains: Vec<PathBuf>,
     clock: Arc<dyn Clock>,
 }
@@ -80,7 +80,7 @@ impl KeychainStore {
         Self::identities(keychains)?
             .into_iter()
             .find(|(_, cert)| format!("{KEYCHAIN_PREFIX}{}", cert.sha1_hex()) == id)
-            // Python: `str(KeyError(...))` lleva comillas simples.
+            // La 1.x: `str(KeyError(...))` lleva comillas simples.
             .ok_or_else(|| {
                 DomainError::not_found(format!("'Identidad de Keychain no encontrada: {id}'"))
             })

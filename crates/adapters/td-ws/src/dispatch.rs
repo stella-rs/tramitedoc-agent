@@ -30,7 +30,7 @@ impl From<DomainError> for Failure {
     }
 }
 
-/// Comandos del agente Python que llegan en fases posteriores.
+/// Comandos de la versión 1.x que llegan en fases posteriores.
 const LATER_PHASES: &[&str] = &[];
 
 #[derive(Clone)]
@@ -241,7 +241,7 @@ impl Dispatcher {
         Ok(crate::legacy::signatures(&signatures::list(&bytes)?))
     }
 
-    /// Mismo formato que el agente Python, pero `crypto_valid` exige que el
+    /// Mismo formato que la versión 1.x, pero `crypto_valid` exige que el
     /// documento no haya sido alterado y `trust_chain_verified` es real.
     async fn validate(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
         let doc = DocumentRef {

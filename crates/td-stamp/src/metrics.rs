@@ -1,14 +1,14 @@
 //! Medición de texto del V°B° (`injector._get_text_bounds_vb`).
 //!
-//! Python mide con PIL + FreeType (métricas *hinted* a 20 px). Aquí se usan
+//! La 1.x mide con PIL + FreeType (métricas *hinted* a 20 px). Aquí se usan
 //! las métricas del TTF: avances redondeados a 20 px y el *bearing* izquierdo
 //! del primer glifo. Diferencia medida contra PIL en 3.000 cadenas: mediana
 //! 0 pt, máximo 1,25 pt (ver `docs/plan-migracion-rust.md`).
 
 use std::sync::OnceLock;
 
-/// La misma fuente que usaba el agente Python, incrustada en el binario
-/// (en Python, si faltaba el archivo, el V°B° se medía mal).
+/// La misma fuente que usaba la versión 1.x, incrustada en el binario
+/// (en la 1.x, si faltaba el archivo, el V°B° se medía mal).
 static FONT_DATA: &[u8] = include_bytes!("../../../configs/assets/LiberationSans-Regular.ttf");
 
 const RENDER_SCALE: f64 = 4.0;
@@ -34,7 +34,7 @@ fn font() -> &'static Font {
     })
 }
 
-/// Ancho en pt de `line` a `font_size_pt`, como lo calcula el agente Python.
+/// Ancho en pt de `line` a `font_size_pt`, como lo calcula la versión 1.x.
 pub fn line_width_pt(line: &str, font_size_pt: f64) -> f64 {
     use skrifa::MetadataProvider;
     use skrifa::instance::{LocationRef, Size};

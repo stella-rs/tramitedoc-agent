@@ -1,9 +1,9 @@
 //! API keys, dominios permitidos y auditoría en PostgreSQL.
 //!
-//! Mismo esquema que el agente Python (`db/migrations/*.sql`, copiados tal
+//! Mismo esquema que la versión 1.x (`db/migrations/*.sql`, copiados tal
 //! cual en `migrations/`), así que la versión Rust puede usar la base de datos
 //! de producción actual. Las migraciones son idempotentes (`IF NOT EXISTS`):
-//! en una base creada por Python, sqlx las vuelve a aplicar sin cambios y
+//! en una base creada por la 1.x, sqlx las vuelve a aplicar sin cambios y
 //! empieza a registrarlas en `_sqlx_migrations`.
 //!
 //! Consultas en tiempo de ejecución (no `query!`): compilar no necesita una base.
@@ -57,7 +57,7 @@ fn key_row(r: &PgRow) -> std::result::Result<ApiKey, sqlx::Error> {
 }
 
 impl Postgres {
-    /// Pool como el de Python (2–10 conexiones). Falla si la base no responde.
+    /// Pool como el de la 1.x (2–10 conexiones). Falla si la base no responde.
     pub async fn connect(url: &str) -> Result<Self> {
         let pool = PgPoolOptions::new()
             .min_connections(2)

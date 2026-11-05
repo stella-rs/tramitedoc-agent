@@ -1,4 +1,4 @@
-//! Servidor de firma (`tramitedoc-api`): REST compatible con el agente Python
+//! Servidor de firma (`tramitedoc-api`): REST compatible con la versión 1.x
 //! y gRPC (`tramitedoc.v1`) en el **mismo puerto**. gRPC requiere HTTP/2: en
 //! claro (h2c) directo, o detrás de un proxy que hable HTTP/2 con el backend.
 

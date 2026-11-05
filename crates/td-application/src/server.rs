@@ -1,9 +1,9 @@
 //! Modo servidor (fase 5): firma con API key, dominios permitidos, auditoría
 //! y administración de keys.
 //!
-//! Mismas reglas que la API REST del agente Python (`api/routes/*.py`,
+//! Mismas reglas que la API REST de la versión 1.x (`api/routes/*.py`,
 //! `db/api_keys.py`, `auth.py`), con dos correcciones:
-//! - al crear una key se respetan `check_domains` y `expires_at` (Python los
+//! - al crear una key se respetan `check_domains` y `expires_at` (la 1.x los
 //!   ignoraba y la key quedaba sin restricciones);
 //! - todo ocurre en memoria: no se leen rutas locales a pedido del cliente.
 
@@ -26,11 +26,11 @@ use crate::{Storage, ValidationUseCases};
 pub const KEY_PREFIX: &str = "tda_";
 pub const INVALID_KEY: &str = "API key inválida o inactiva";
 
-/// SHA-256 hex de la key en claro: lo que se guarda (compatible con Python).
+/// SHA-256 hex de la key en claro: lo que se guarda (compatible con la 1.x).
 ///
 /// Sin sal ni pepper a propósito: las keys son 256 bits aleatorios, así que el
 /// hash no se puede invertir por fuerza bruta, y las keys ya emitidas por el
-/// agente Python siguen funcionando.
+/// versión 1.x siguen funcionando.
 pub fn hash_key(raw: &str) -> String {
     hex(&Sha256::digest(raw.as_bytes()))
 }
@@ -192,7 +192,7 @@ impl ServerUseCases {
                 AuditAction::SignDocument,
                 result.as_ref().map_or(0, |s| s.pages_stamped as i32),
             ),
-            // Python registra siempre 1 para el membrete.
+            // La 1.x registra siempre 1 para el membrete.
             SignKind::Membrete => (AuditAction::SignMembreteDocument, 1),
         };
         let entry = NewAuditEntry {
@@ -245,7 +245,7 @@ impl ServerUseCases {
         }
         info!("Descargando PFX desde: {url}");
         let bytes = self.downloader.download(url).await?;
-        // Como Python: un PFX ilegible es un error del recurso (500), no de parámetros.
+        // Como la 1.x: un PFX ilegible es un error del recurso (500), no de parámetros.
         let signer = self
             .pkcs12
             .open(&bytes, password)

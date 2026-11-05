@@ -1,4 +1,4 @@
-//! API REST del modo servidor, compatible con la de FastAPI del agente Python
+//! API REST del modo servidor, compatible con la de FastAPI de la versión 1.x
 //! (`tramitedoc-agent api`). Contrato congelado en `contracts/rest/session.json`
 //! (ver `contracts/rest/README.md`).
 //!
@@ -426,7 +426,7 @@ async fn update_key(
     admin(&api, &token).await?;
     let id = key_id(&raw_id)?;
     let body: UpdateKeyBody = raw.parse()?;
-    // Python valida la key (404/409) antes que la fecha: mismo orden.
+    // La 1.x valida la key (404/409) antes que la fecha: mismo orden.
     let expires_at = match &body.expires_at {
         None => None,
         Some(None) => Some(None),

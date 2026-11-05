@@ -1,5 +1,5 @@
 //! Firma cada PDF de testdata/pdf/source/ dos veces (fir y luego ec256) para
-//! validarlos con pyHanko (`scripts/fase0/verify_pdf.py`).
+//! validarlos con un validador externo (Adobe Acrobat, FirmaPerú).
 //!
 //! Uso: cargo run -p td-pades --example sign_corpus -- <carpeta de salida>
 

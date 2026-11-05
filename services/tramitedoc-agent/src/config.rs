@@ -1,4 +1,4 @@
-//! `config.json` del agente. Mismas rutas y campos que el agente Python, más
+//! `config.json` del agente. Mismas rutas y campos que la versión 1.x, más
 //! los campos nuevos de la versión Rust (`grpc_port`, `allowed_origins`).
 
 use std::path::{Path, PathBuf};
@@ -64,7 +64,7 @@ pub enum LoadOutcome {
 }
 
 impl AgentConfig {
-    /// Como `Config.load()` en Python: si no existe se crea; si está dañado se
+    /// Como la 1.x (`Config.load()`): si no existe se crea; si está dañado se
     /// usan los valores por defecto sin tocar el archivo.
     pub fn load_or_create(path: &Path) -> (Self, LoadOutcome) {
         match std::fs::read_to_string(path) {
@@ -141,7 +141,7 @@ pub fn grpc_token_path() -> PathBuf {
     state_dir().join("grpc-token")
 }
 
-/// Logos instalados (`logo.png`, `logo-vb.png`), en las mismas rutas que el agente Python.
+/// Logos instalados (`logo.png`, `logo-vb.png`), en las mismas rutas que la versión 1.x.
 pub fn assets_path() -> PathBuf {
     if cfg!(windows) {
         PathBuf::from(r"C:\Tramitedoc\assets")

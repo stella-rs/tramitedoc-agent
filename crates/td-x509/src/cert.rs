@@ -93,7 +93,7 @@ impl ParsedCert {
         name::all_attrs(&self.cert.tbs_certificate.issuer, oid)
     }
 
-    /// CN, o el sujeto RFC 4514 si no hay CN (como el agente Python).
+    /// CN, o el sujeto RFC 4514 si no hay CN (como la versión 1.x).
     pub fn common_name(&self) -> String {
         self.subject_attr(OID_CN)
             .unwrap_or_else(|| self.subject_rfc4514())

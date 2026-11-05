@@ -2,7 +2,7 @@
 //!
 //! Nunca se reescribe el PDF original: se agrega al final una revisión con
 //! los objetos nuevos o modificados y una tabla xref **clásica** con `/Prev`
-//! (el agente Python forzaba tabla clásica porque Firma ONPE fallaba con
+//! (la versión 1.x forzaba tabla clásica porque Firma ONPE fallaba con
 //! revisiones xref-stream encadenadas).
 
 use std::io::Write;

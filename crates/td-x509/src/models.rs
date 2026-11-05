@@ -1,5 +1,5 @@
 //! Construcción de `CertificateInfo` / `CertificateDetails` con las reglas de
-//! cada almacén del agente Python.
+//! cada almacén de la versión 1.x.
 
 use td_domain::model::{CertificateDer, CertificateDetails, CertificateInfo};
 
@@ -80,7 +80,7 @@ pub fn keychain(cert: &ParsedCert, now: i64) -> CertificateInfo {
     )
 }
 
-/// Filtro por CAN del agente Python: solo descarta si el certificado tiene
+/// Filtro por CAN de la versión 1.x: solo descarta si el certificado tiene
 /// DNI y no coincide.
 pub fn matches_can(info: &CertificateInfo, can: &str) -> bool {
     can.is_empty() || info.dni.is_empty() || info.dni.eq_ignore_ascii_case(can)

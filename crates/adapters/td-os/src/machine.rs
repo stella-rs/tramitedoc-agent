@@ -48,7 +48,7 @@ pub fn local_ip() -> String {
         .unwrap_or_else(|_| "127.0.0.1".to_string())
 }
 
-/// Primera MAC "real" (universal, no multicast, no nula). Python usaba
+/// Primera MAC "real" (universal, no multicast, no nula). La 1.x usaba
 /// `uuid.getnode()`, que en algunos equipos devuelve un valor aleatorio; aquí
 /// se descartan las interfaces virtuales (bit de administración local).
 fn mac() -> String {

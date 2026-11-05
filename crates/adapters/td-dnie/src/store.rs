@@ -45,7 +45,7 @@ impl DnieStore {
             DnieVersion::Unknown => {}
         }
         let raw = apdu::read_certificate(card.as_mut(), version)?;
-        // Python construía un certificado "sintético" con una clave falsa si el
+        // La 1.x construía un certificado "sintético" con una clave falsa si el
         // DER no se podía parsear; eso produce firmas inválidas. Aquí es un error.
         let cert = ParsedCert::from_der(&raw)
             .map_err(|_| DomainError::internal("No se pudo leer el certificado de la tarjeta"))?;
@@ -82,13 +82,13 @@ impl td_domain::ports::CertificateStore for DnieStore {
             } else {
                 "dnie-v2-native"
             };
-            // El agente Python no filtra el DNIe por CAN.
+            // La versión 1.x no filtra el DNIe por CAN.
             Ok(vec![models::dnie(&cert, source, now)])
         })
     }
 
     /// El DNIe tiene un solo certificado de firma: responde a cualquier id
-    /// (igual que el agente Python, que no compara el id).
+    /// (igual que la versión 1.x, que no compara el id).
     fn find<'a>(&'a self, _id: &'a str) -> BoxFuture<'a, Result<Option<CertificateDer>>> {
         Box::pin(async move {
             let (_, cert) = self.blocking(|open| Self::read(&open)).await?;
@@ -112,7 +112,7 @@ impl td_domain::ports::CertificateStore for DnieStore {
     }
 }
 
-/// Abre la tarjeta en cada firma, como el agente Python (la tarjeta puede
+/// Abre la tarjeta en cada firma, como la versión 1.x (la tarjeta puede
 /// retirarse entre el listado y la firma).
 pub struct DnieSigner {
     open: CardOpener,

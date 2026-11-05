@@ -12,7 +12,7 @@ use td_x509::name::{OID_CN, OID_SERIAL_NUMBER};
 
 use crate::desktop::TEMP_DIR;
 
-/// De dónde leer el PDF (mismas reglas que el agente Python).
+/// De dónde leer el PDF (mismas reglas que la versión 1.x).
 #[derive(Debug, Clone, Default)]
 pub struct DocumentRef {
     pub url: String,
