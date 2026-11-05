@@ -181,6 +181,45 @@ pub fn children(mut content: &[u8]) -> Option<Vec<Tlv<'_>>> {
     Some(out)
 }
 
+/// Segundos Unix de una fecha civil UTC.
+pub fn unix(y: i64, mo: i64, d: i64, h: i64, mi: i64, s: i64) -> Option<i64> {
+    if !(1..=12).contains(&mo) || !(1..=31).contains(&d) {
+        return None;
+    }
+    let (y2, m2) = if mo <= 2 {
+        (y - 1, mo + 9)
+    } else {
+        (y, mo - 3)
+    };
+    let era = y2.div_euclid(400);
+    let yoe = y2 - era * 400;
+    let doy = (153 * m2 + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some((era * 146_097 + doe - 719_468) * 86_400 + h * 3600 + mi * 60 + s)
+}
+
+/// `UTCTime` (0x17) o `GeneralizedTime` (0x18) → segundos Unix.
+pub fn time_value(t: &Tlv<'_>) -> Option<i64> {
+    let s = std::str::from_utf8(t.content).ok()?;
+    let n = |a: usize, c: usize| s.get(a..c)?.parse::<i64>().ok();
+    let (y, off) = match t.tag {
+        0x18 => (n(0, 4)?, 4),
+        0x17 => {
+            let yy = n(0, 2)?;
+            (if yy >= 50 { 1900 + yy } else { 2000 + yy }, 2)
+        }
+        _ => return None,
+    };
+    unix(
+        y,
+        n(off, off + 2)?,
+        n(off + 2, off + 4)?,
+        n(off + 4, off + 6)?,
+        n(off + 6, off + 8)?,
+        n(off + 8, off + 10)?,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -197,6 +236,15 @@ mod tests {
         assert_eq!(small_int(1), [0x02, 0x01, 0x01]);
         assert_eq!(tlv(0x04, &[0u8; 200])[..3], [0x04, 0x81, 200]);
         assert_eq!(civil(1_767_225_600), (2026, 1, 1, 0, 0, 0));
+        assert_eq!(unix(2026, 1, 1, 0, 0, 0), Some(1_767_225_600));
+        assert_eq!(
+            time_value(&Tlv {
+                tag: 0x17,
+                content: b"260101000000Z",
+                raw: &[]
+            }),
+            Some(1_767_225_600)
+        );
         assert_eq!(
             set_of(vec![vec![0x02, 0x01, 0x05], vec![0x02, 0x01, 0x01]]),
             [0x31, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x05]

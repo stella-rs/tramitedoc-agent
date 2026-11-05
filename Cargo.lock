@@ -2887,6 +2887,7 @@ dependencies = [
  "prost-types",
  "td-application",
  "td-domain",
+ "td-pades",
  "td-proto",
  "td-x509",
  "tokio",
@@ -2937,6 +2938,7 @@ dependencies = [
 name = "td-pades"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "flate2",
  "lopdf",
  "sha2 0.10.9",
@@ -2944,6 +2946,7 @@ dependencies = [
  "td-pkcs12",
  "td-x509",
  "tokio",
+ "tracing",
  "x509-cert 0.2.5",
 ]
 
@@ -3002,6 +3005,7 @@ dependencies = [
  "serde_json",
  "td-application",
  "td-domain",
+ "td-pades",
  "tempfile",
  "tokio",
  "tokio-tungstenite",
@@ -3013,8 +3017,12 @@ name = "td-x509"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "p256",
+ "p384",
+ "rsa",
  "serde_json",
  "sha1 0.10.7",
+ "sha2 0.10.9",
  "td-domain",
  "x509-cert 0.2.5",
 ]

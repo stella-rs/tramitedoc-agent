@@ -159,6 +159,8 @@ pub struct TrustedIssuers {
     pub subject_strings: std::collections::HashSet<String>,
     /// Valores de `O=` en minúsculas (CAs antiguas de un mismo prestador).
     pub organizations: std::collections::HashSet<String>,
+    /// Certificados (DER) de las CAs de la TSL: raíces de confianza para validar.
+    pub certificates: Vec<Vec<u8>>,
 }
 
 impl TrustedIssuers {

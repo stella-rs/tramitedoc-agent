@@ -18,6 +18,7 @@ pub fn parse(xml: &str) -> TrustedIssuers {
             continue;
         };
         out.subject_ders.insert(cert.subject_der());
+        out.certificates.push(cert.der.clone());
         out.subject_strings
             .insert(cert.subject_rfc4514().to_lowercase());
         if let Some(org) = cert

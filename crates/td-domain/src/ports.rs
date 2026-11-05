@@ -152,3 +152,15 @@ pub trait Pkcs12Opener: Send + Sync {
 pub trait TimestamperFactory: Send + Sync {
     fn for_url(&self, url: &str) -> Result<Box<dyn Timestamper>>;
 }
+
+// ---------------------------------------------------------------------------
+// Fase 4: revocación y validación
+// ---------------------------------------------------------------------------
+
+/// Acceso de red para cadenas y revocación (AIA, CRL, OCSP).
+pub trait RevocationSource: Send + Sync {
+    /// GET de un certificado (AIA `caIssuers`) o de una CRL.
+    fn fetch<'a>(&'a self, url: &'a str) -> BoxFuture<'a, Result<Vec<u8>>>;
+    /// POST de una solicitud OCSP (`application/ocsp-request`).
+    fn ocsp<'a>(&'a self, url: &'a str, request: &'a [u8]) -> BoxFuture<'a, Result<Vec<u8>>>;
+}
