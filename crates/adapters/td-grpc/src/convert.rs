@@ -1,4 +1,4 @@
-//! Conversions between protobuf signing/document messages and use-case types.
+//! Conversions between protobuf signing/document messages and use-case types (public: tramitedoc-api reuses them).
 
 use prost_types::Timestamp;
 use td_application::signatures::SignatureListing;
@@ -26,7 +26,7 @@ fn page_mode(sel: &Option<PageSelection>) -> (String, Vec<i64>) {
 }
 
 /// Maps the request to use-case options; the caller resolves the document (on disk on desktop, in memory on server).
-pub(crate) fn sign_options(
+pub fn sign_options(
     req: SignDocumentRequest,
 ) -> Result<(SignKind, SignOptions, DocumentSource), Status> {
     let doc = req
@@ -105,7 +105,7 @@ pub(crate) fn sign_options(
     Ok((kind, opts, doc))
 }
 
-pub(crate) fn sign_response(signed: td_application::SignedDocument) -> SignDocumentResponse {
+pub fn sign_response(signed: td_application::SignedDocument) -> SignDocumentResponse {
     SignDocumentResponse {
         document: Some(Document {
             filename: signed.filename,
@@ -193,13 +193,13 @@ fn to_info(s: SignatureListing) -> SignatureInfo {
     }
 }
 
-pub(crate) fn listing_response(list: Vec<SignatureListing>) -> ListSignaturesResponse {
+pub fn listing_response(list: Vec<SignatureListing>) -> ListSignaturesResponse {
     ListSignaturesResponse {
         signatures: list.into_iter().map(to_info).collect(),
     }
 }
 
-pub(crate) fn validation_response(
+pub fn validation_response(
     results: Vec<td_application::ValidatedSignature>,
 ) -> ValidateDocumentResponse {
     let signatures: Vec<SignatureValidation> = results

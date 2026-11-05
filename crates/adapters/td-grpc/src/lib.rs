@@ -2,9 +2,9 @@
 
 mod auth;
 mod certificates;
-mod convert;
+pub mod convert;
 mod desktop;
-mod error;
+pub mod error;
 pub mod server;
 mod signing;
 mod system;

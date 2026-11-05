@@ -1,3 +1,5 @@
+//! DomainError → gRPC Status mapping, shared with tramitedoc-api.
+
 use td_domain::DomainError;
 use tonic::Status;
 
