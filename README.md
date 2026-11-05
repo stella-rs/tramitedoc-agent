@@ -24,7 +24,6 @@ protocolo WebSocket y la API REST son los mismos de la 1.x (contratos verificado
 | [`docs/integracion-sgd.md`](docs/integracion-sgd.md) | Cómo integra el SGD los dos modos. |
 | [`docs/release.md`](docs/release.md) | Publicación, canales beta/latest, rollback, firma de código y checklist de la beta. |
 | [`docs/exclusiones-tramitedoc.html`](docs/exclusiones-tramitedoc.html) | Guía de soporte para antivirus de terceros. |
-| [`docs/plan-migracion-rust.md`](docs/plan-migracion-rust.md) | Registro de la migración desde la 1.x. |
 | [`proto/tramitedoc/v1`](proto/tramitedoc/v1) | Contratos gRPC. |
 | [`contracts/`](contracts) | Contratos WebSocket y REST congelados, y diferencias con la 1.x. |
 | [`docs/bruno`](docs/bruno) | Colecciones de requests (servidor y agente). |

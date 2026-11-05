@@ -3653,7 +3653,6 @@ dependencies = [
  "serde_json",
  "td-domain",
  "td-pades",
- "td-pkcs12",
  "td-x509",
  "tokio",
  "tracing",
