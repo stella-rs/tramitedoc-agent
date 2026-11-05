@@ -6,10 +6,15 @@
 
 pub mod appearance;
 pub mod cms;
-pub mod der;
+/// Codificador/lector DER (vive en `td-x509`).
+pub use td_x509::der;
 pub mod document;
+pub mod ltv;
 pub mod objects;
+pub mod parse;
+pub mod revision;
 pub mod sign;
+pub mod validate;
 
 pub use appearance::{Appearance, Image, StandardFont};
 pub use document::{PageGeometry, PdfDocument, SignatureField};

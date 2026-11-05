@@ -5,7 +5,6 @@
 //! (el agente Python forzaba tabla clásica porque Firma ONPE fallaba con
 //! revisiones xref-stream encadenadas).
 
-use std::collections::BTreeMap;
 use std::io::Write;
 
 use lopdf::{Dictionary, Object, ObjectId, Stream, StringFormat};
@@ -19,6 +18,7 @@ use crate::cms::PreparedCms;
 use crate::der::civil;
 use crate::document::PdfDocument;
 use crate::objects::{self, text_string};
+use crate::revision::{self, Revision};
 
 /// Hora de la firma con su desfase (Perú: -300 minutos).
 #[derive(Debug, Clone, Copy)]
@@ -63,24 +63,6 @@ const BYTE_RANGE_PLACEHOLDER: &str = "[0 0000000000 0000000000 0000000000]";
 /// Bytes reservados para el CMS: cadena + firma + sello de tiempo, con holgura.
 fn reserved_bytes(chain_len: usize, with_timestamp: bool) -> usize {
     8192 + chain_len + if with_timestamp { 12_288 } else { 0 }
-}
-
-struct Revision {
-    objects: BTreeMap<ObjectId, Vec<u8>>,
-    next_id: u32,
-}
-
-impl Revision {
-    fn alloc(&mut self) -> ObjectId {
-        let id = (self.next_id, 0);
-        self.next_id += 1;
-        id
-    }
-    fn put(&mut self, id: ObjectId, obj: &Object) {
-        let mut body = Vec::new();
-        objects::write(obj, &mut body);
-        self.objects.insert(id, body);
-    }
 }
 
 fn name(n: &str) -> Object {
@@ -209,10 +191,7 @@ pub async fn sign_pdf(
     let chain_len: usize = chain.iter().map(|c| c.0.len()).sum();
     let reserved = reserved_bytes(chain_len, timestamper.is_some());
 
-    let mut rev = Revision {
-        objects: BTreeMap::new(),
-        next_id: pdf.doc.max_id + 1,
-    };
+    let mut rev = Revision::new(&pdf);
 
     // Apariencia, firma y campo.
     let ap_id = appearance_object(&mut rev, &spec.appearance);
@@ -240,7 +219,7 @@ pub async fn sign_pdf(
     let mut rest = Vec::new();
     objects::dict(&sig_dict, &mut rest);
     sig_body.extend_from_slice(&rest[2..]); // sin el `<<` inicial
-    rev.objects.insert(sig_id, sig_body);
+    rev.put_raw(sig_id, sig_body);
 
     let [llx, lly, urx, ury] = spec.rect;
     let mut ap = Dictionary::new();
@@ -312,77 +291,12 @@ pub async fn sign_pdf(
     }
 
     // --- Escritura de la revisión ---
-    let mut out = pdf_bytes.to_vec();
-    if !out.ends_with(b"\n") {
-        out.push(b'\n');
-    }
-    let mut offsets: BTreeMap<u32, (usize, u16)> = BTreeMap::new();
-    let mut contents_at = 0usize;
-    let mut byte_range_at = 0usize;
-    for (&(id, generation), body) in &rev.objects {
-        offsets.insert(id, (out.len(), generation));
-        let header = format!("{id} {generation} obj\n");
-        out.extend_from_slice(header.as_bytes());
-        if (id, generation) == sig_id {
-            contents_at = out.len() + contents_rel;
-            byte_range_at = out.len() + b"<</ByteRange ".len();
-        }
-        out.extend_from_slice(body);
-        out.extend_from_slice(b"\nendobj\n");
-    }
-
-    let xref_at = out.len();
-    out.extend_from_slice(b"xref\n");
-    let ids: Vec<u32> = offsets.keys().copied().collect();
-    let mut i = 0;
-    while i < ids.len() {
-        let start = ids[i];
-        let mut j = i;
-        while j + 1 < ids.len() && ids[j + 1] == ids[j] + 1 {
-            j += 1;
-        }
-        out.extend_from_slice(format!("{start} {}\n", j - i + 1).as_bytes());
-        for id in &ids[i..=j] {
-            let (off, generation) = offsets[id];
-            out.extend_from_slice(format!("{off:010} {generation:05} n \n").as_bytes());
-        }
-        i = j + 1;
-    }
-
-    let mut trailer = Dictionary::new();
-    trailer.set("Size", Object::Integer(rev.next_id as i64));
-    trailer.set("Root", Object::Reference(catalog_id));
-    if let Ok(info) = pdf.doc.trailer.get(b"Info") {
-        trailer.set("Info", info.clone());
-    }
-    let new_id = Sha256::digest(
-        [
-            pdf_bytes,
-            spec.field_name.as_bytes(),
-            &spec.time.unix.to_be_bytes(),
-        ]
-        .concat(),
-    )[..16]
-        .to_vec();
-    let first_id = pdf
-        .doc
-        .trailer
-        .get(b"ID")
-        .ok()
-        .and_then(|o| o.as_array().ok())
-        .and_then(|a| a.first().cloned())
-        .unwrap_or_else(|| Object::String(new_id.clone(), StringFormat::Hexadecimal));
-    trailer.set(
-        "ID",
-        Object::Array(vec![
-            first_id,
-            Object::String(new_id, StringFormat::Hexadecimal),
-        ]),
-    );
-    trailer.set("Prev", Object::Integer(pdf.doc.xref_start as i64));
-    out.extend_from_slice(b"trailer\n");
-    objects::dict(&trailer, &mut out);
-    out.extend_from_slice(format!("\nstartxref\n{xref_at}\n%%EOF\n").as_bytes());
+    let seed = [spec.field_name.as_bytes(), &spec.time.unix.to_be_bytes()].concat();
+    let written = revision::write(&pdf, &rev, &seed);
+    let mut out = written.bytes;
+    let body = written.body_offsets[&sig_id];
+    let contents_at = body + contents_rel;
+    let byte_range_at = body + b"<</ByteRange ".len();
 
     // --- ByteRange y digest ---
     let contents_end = contents_at + reserved * 2 + 2; // `<` + hex + `>`
