@@ -106,7 +106,10 @@ async fn phase3_fixtures_match_python_agent() {
             .await;
         let got_raw: Value = serde_json::from_str(&raw).unwrap();
         let mut got = norm.value(&got_raw, "");
-        let mut want = case.response.clone();
+        // Captured from 1.x as "Firma GRA"; 2.x renamed the product in the "Ubicación" field.
+        let mut want: Value =
+            serde_json::from_str(&case.response.to_string().replace("Firma GRA ", "Firma "))
+                .unwrap();
 
         if want["status"] == "success"
             && want["action"]

@@ -97,7 +97,7 @@ impl SigningUseCases {
     /// PAdES "Ubicación" (FirmaONPE format): `<product> <version>, <provider>, <OS>, <user>, <ip>, <host> | <client>`.
     pub(super) fn audit_location(&self, opts: &SignOptions, provider: &str) -> String {
         let m = self.machine.machine_info();
-        let product = format!("Firma GRA {}", self.config.agent_version);
+        let product = format!("Firma {}", self.config.agent_version);
         let base = [
             product.as_str(),
             provider,

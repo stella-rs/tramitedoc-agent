@@ -98,6 +98,7 @@ todo lo demás, y `list_document_signatures` sobre los PDFs firmados por Rust de
 que la 1.x listó de los suyos: firmante, motivo, "Ubicación", V°B°, `/Rect` y tamaños. Diferencias
 declaradas en `services/tramitedoc-agent/tests/contract_phase3.rs`:
 
+- "Ubicación": la 2.x escribe `Firma <versión>`; los fixtures conservan el `Firma GRA <versión>` que capturó la 1.x.
 - `sign_document-tsa`: la 2.x firma PAdES-B-T; la 1.x fallaba (intentaba LTV sin poder validar la cadena).
 - `sign_document-broken-xref`: mensaje propio ("No se pudo leer el PDF: tabla xref dañada …").
 - `sign_document-bad-pfx-password`: se compara el prefijo; el detalle viene de la biblioteca PKCS#12.
