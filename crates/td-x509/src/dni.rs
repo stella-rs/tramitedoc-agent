@@ -70,6 +70,12 @@ pub fn signer_name_and_dni(cn: &str, serial_number: &str) -> (String, String) {
     (name, dni)
 }
 
+/// DNI of a certificate: from the CN, else from the subject serialNumber (2.5.4.5).
+pub fn of_cert(cert: &crate::ParsedCert) -> String {
+    let serial = cert.subject_attr("2.5.4.5").unwrap_or_default();
+    signer_name_and_dni(&cert.common_name(), &serial).1
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

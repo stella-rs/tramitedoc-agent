@@ -65,6 +65,8 @@ pub struct SignOptions {
     pub pfx_content: Option<Vec<u8>>,
     /// Logo PNG: takes precedence over `logo_path` and `logo_url`.
     pub logo_content: Option<Vec<u8>>,
+    /// When set, the signer certificate must carry this DNI (checked before signing).
+    pub expected_dni: String,
 }
 
 /// Where documents live.

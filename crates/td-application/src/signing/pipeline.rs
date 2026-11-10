@@ -12,6 +12,26 @@ use super::{PERU_OFFSET_MINUTES, SignKind, SignOptions, SignedDocument, SigningU
 use super::{next_name, resolve_pages};
 use crate::desktop::TEMP_DIR;
 
+/// Refuses a certificate whose DNI differs from the one the caller requires.
+fn check_expected_dni(leaf: &ParsedCert, expected: &str) -> Result<()> {
+    let expected = expected.trim();
+    if expected.is_empty() {
+        return Ok(());
+    }
+    let found = td_x509::dni::of_cert(leaf);
+    if found == expected {
+        Ok(())
+    } else if found.is_empty() {
+        Err(DomainError::forbidden(
+            "El certificado no tiene DNI: se requiere el DNIe del usuario",
+        ))
+    } else {
+        Err(DomainError::forbidden(format!(
+            "El certificado pertenece al DNI {found}, no al usuario ({expected})"
+        )))
+    }
+}
+
 impl SigningUseCases {
     pub async fn sign(&self, kind: SignKind, opts: &SignOptions) -> Result<SignedDocument> {
         if (opts.url.is_empty() && opts.local_path.is_empty() && opts.content.is_none())
@@ -88,6 +108,7 @@ impl SigningUseCases {
 
         let (signer, provider) = self.signer(opts).await?;
         let leaf = ParsedCert::from_der(&signer.certificate_chain()[0].0)?;
+        check_expected_dni(&leaf, &opts.expected_dni)?;
         let cn = leaf.common_name();
         let logo = self.logo(opts).await;
 
@@ -232,5 +253,29 @@ impl SigningUseCases {
             timestamped: timestamper.is_some(),
             ltv,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cert(name: &str) -> ParsedCert {
+        let path = format!(
+            "{}/../../testdata/test/pki/{name}.pem",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let der = td_pades::validate::certificates_from(&std::fs::read(path).unwrap()).remove(0);
+        ParsedCert::from_der(&der).unwrap()
+    }
+
+    #[test]
+    fn expected_dni_matches_cn_or_serial() {
+        assert!(check_expected_dni(&cert("fir"), "").is_ok());
+        assert!(check_expected_dni(&cert("fir"), "12345678").is_ok());
+        assert!(check_expected_dni(&cert("fau"), "87654321").is_ok());
+        let other = check_expected_dni(&cert("fir"), "87654321").unwrap_err();
+        assert!(matches!(other, DomainError::Forbidden(_)), "{other}");
+        assert!(check_expected_dni(&cert("noku"), "12345678").is_err());
     }
 }
