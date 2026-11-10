@@ -1,5 +1,5 @@
 #!/bin/bash
-# installers/linux/uninstall.sh (make uninstall-linux).
+# installers/linux/uninstall.sh (make uninstall/linux).
 
 SERVICE_PATH="$HOME/.config/systemd/user/tramitedoc.service"
 BINARY_DEST="/usr/local/bin/tramitedoc-agent"

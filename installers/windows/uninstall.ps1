@@ -1,4 +1,4 @@
-# installers/windows/uninstall.ps1 (make uninstall-windows).
+# installers/windows/uninstall.ps1 (make uninstall/windows).
 $BaseDir = "C:\Tramitedoc"
 $TaskName = "TramitedocAgent"
 

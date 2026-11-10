@@ -1,5 +1,5 @@
 #!/bin/bash
-# installers/macos/install.sh: installs the local build (make install-macos, from the repo root).
+# installers/macos/install.sh: installs the local build (make install/macos, from the repo root).
 
 BASE_DIR="$HOME/Library/Application Support/tramitedoc"
 ASSETS_DIR="$BASE_DIR/assets"

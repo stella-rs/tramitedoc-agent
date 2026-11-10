@@ -1,4 +1,4 @@
-# Self-signed code-signing certificate for internal use (make cert-windows); the .pfx password is prompted hidden, never passed as a parameter or env var.
+# Self-signed code-signing certificate for internal use (make cert/windows); the .pfx password is prompted hidden, never passed as a parameter or env var.
 param(
     [string]$Subject = "CN=Gobierno Regional de Ayacucho - OTIC, O=Gobierno Regional de Ayacucho, C=PE",
     [string]$OutDir = "certs",

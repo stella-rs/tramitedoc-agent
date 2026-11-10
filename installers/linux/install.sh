@@ -1,5 +1,5 @@
 #!/bin/bash
-# installers/linux/install.sh: installs the local build (make install-linux, from the repo root).
+# installers/linux/install.sh: installs the local build (make install/linux, from the repo root).
 
 BASE_DIR="$HOME/.config/tramitedoc"
 ASSETS_DIR="$BASE_DIR/assets"

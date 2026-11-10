@@ -1,4 +1,4 @@
-# installers/windows/install.ps1: installs the local build (make install-windows, from the repo root).
+# installers/windows/install.ps1: installs the local build (make install/windows, from the repo root).
 $BaseDir = "C:\Tramitedoc"
 $AssetsDir = "$BaseDir\assets"
 $LogsDir = "$BaseDir\logs"

@@ -1,7 +1,7 @@
 # Rust
 /target/
 
-# Local builds (make build, make installer-windows)
+# Local builds (make build, make installer/windows)
 dist/
 installers/windows/installer.iss.tmp
 
