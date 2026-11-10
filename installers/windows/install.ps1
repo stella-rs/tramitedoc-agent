@@ -27,6 +27,23 @@ if (Test-Path $BinarySource) {
     exit 1
 }
 
+# Machine policy from ORIGINS="https://a,https://b", APIS="https://api", CONFIRM=0|1 (make install/windows ORIGINS=...)
+function JsonList($csv) {
+    $items = $csv.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+    return "[" + (($items | ForEach-Object { '"' + $_.Replace('\', '\\').Replace('"', '\"') + '"' }) -join ", ") + "]"
+}
+if ($env:ORIGINS -or $env:APIS -or $env:CONFIRM) {
+    $fields = @()
+    if ($env:ORIGINS) { $fields += '"allowed_origins": ' + (JsonList $env:ORIGINS) }
+    if ($env:APIS) { $fields += '"trusted_apis": ' + (JsonList $env:APIS) }
+    if ($env:CONFIRM -eq "0") { $fields += '"confirm_signing": false' } elseif ($env:CONFIRM) { $fields += '"confirm_signing": true' }
+    $PolicyPath = "$BaseDir\policy.json"
+    Set-Content -Path $PolicyPath -Value ("{" + ($fields -join ", ") + "}") -Encoding ASCII
+    # Users inherit Modify under C:\: only Administrators and SYSTEM write the policy.
+    icacls $PolicyPath /inheritance:r /grant:r "*S-1-5-32-544:F" "*S-1-5-18:F" "*S-1-5-32-545:R" | Out-Null
+    Write-Host "Politica del equipo en $PolicyPath"
+}
+
 # 3. Copy assets
 Write-Host "Copiando assets iniciales..."
 Copy-Item -Path "configs\assets\*" -Destination $AssetsDir -Recurse -Force

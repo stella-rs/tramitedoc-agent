@@ -1,0 +1,80 @@
+//! Machine policy written by the installer (admin): its fields override the user's config.json, so GPO/MDM deployments control which pages and APIs the agent serves.
+
+use std::path::{Path, PathBuf};
+
+use serde::Deserialize;
+
+use crate::config::AgentConfig;
+
+/// Only what an organization must control; absent fields leave the user's value.
+#[derive(Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct MachinePolicy {
+    pub allowed_origins: Option<Vec<String>>,
+    pub trusted_apis: Option<Vec<String>>,
+    pub confirm_signing: Option<bool>,
+}
+
+/// `C:\Tramitedoc\policy.json` | `/Library/Application Support/tramitedoc/policy.json` | `/etc/tramitedoc/policy.json`.
+pub fn policy_path() -> PathBuf {
+    if cfg!(windows) {
+        PathBuf::from(r"C:\Tramitedoc\policy.json")
+    } else if cfg!(target_os = "macos") {
+        PathBuf::from("/Library/Application Support/tramitedoc/policy.json")
+    } else {
+        PathBuf::from("/etc/tramitedoc/policy.json")
+    }
+}
+
+/// `Ok(None)` when there is no policy; an unreadable policy is an error (never silently ignored).
+pub fn load(path: &Path) -> Result<Option<MachinePolicy>, String> {
+    match std::fs::read_to_string(path) {
+        Ok(text) => serde_json::from_str(&text)
+            .map(Some)
+            .map_err(|e| format!("{}: {e}", path.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+impl MachinePolicy {
+    pub fn apply(self, cfg: &mut AgentConfig) {
+        if let Some(v) = self.allowed_origins {
+            cfg.allowed_origins = v;
+        }
+        if let Some(v) = self.trusted_apis {
+            cfg.trusted_apis = v;
+        }
+        if let Some(v) = self.confirm_signing {
+            cfg.confirm_signing = v;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn policy_overrides_only_its_fields() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("policy.json");
+        assert_eq!(load(&path), Ok(None));
+        std::fs::write(
+            &path,
+            r#"{"allowed_origins": ["https://sgd.gob.pe"], "confirm_signing": false}"#,
+        )
+        .unwrap();
+        let mut cfg = AgentConfig {
+            allowed_origins: vec!["https://evil.example".into()],
+            trusted_apis: vec!["https://api.gob.pe".into()],
+            ..Default::default()
+        };
+        load(&path).unwrap().unwrap().apply(&mut cfg);
+        assert_eq!(cfg.allowed_origins, ["https://sgd.gob.pe"]);
+        assert_eq!(cfg.trusted_apis, ["https://api.gob.pe"]);
+        assert!(!cfg.confirm_signing);
+        std::fs::write(&path, "{no es json").unwrap();
+        assert!(load(&path).is_err());
+    }
+}

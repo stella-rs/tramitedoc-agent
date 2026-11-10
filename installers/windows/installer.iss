@@ -192,6 +192,69 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
+// Machine policy (policy.json, overrides each user's config.json): /ORIGINS="https://a,https://b" /APIS="https://api" /CONFIRM=0|1; without them an existing policy is kept.
+function JsonString(S: String): String;
+begin
+  StringChangeEx(S, '\', '\\', True);
+  StringChangeEx(S, '"', '\"', True);
+  Result := '"' + S + '"';
+end;
+
+function JsonList(Csv: String): String;
+var
+  Item: String;
+  P: Integer;
+begin
+  Result := '';
+  Csv := Csv + ',';
+  while Csv <> '' do
+  begin
+    P := Pos(',', Csv);
+    Item := Trim(Copy(Csv, 1, P - 1));
+    Delete(Csv, 1, P);
+    if Item <> '' then
+    begin
+      if Result <> '' then
+        Result := Result + ', ';
+      Result := Result + JsonString(Item);
+    end;
+  end;
+  Result := '[' + Result + ']';
+end;
+
+procedure AddField(var Json: String; Field: String);
+begin
+  if Json <> '' then
+    Json := Json + ', ';
+  Json := Json + Field;
+end;
+
+procedure WritePolicy();
+var
+  Origins, Apis, Confirm, Json, PolicyPath: String;
+  ResultCode: Integer;
+begin
+  Origins := ExpandConstant('{param:ORIGINS|}');
+  Apis := ExpandConstant('{param:APIS|}');
+  Confirm := ExpandConstant('{param:CONFIRM|}');
+  if (Origins = '') and (Apis = '') and (Confirm = '') then
+    Exit;
+  Json := '';
+  if Origins <> '' then
+    AddField(Json, '"allowed_origins": ' + JsonList(Origins));
+  if Apis <> '' then
+    AddField(Json, '"trusted_apis": ' + JsonList(Apis));
+  if Confirm = '0' then
+    AddField(Json, '"confirm_signing": false')
+  else if Confirm <> '' then
+    AddField(Json, '"confirm_signing": true');
+  PolicyPath := ExpandConstant('{app}\policy.json');
+  SaveStringToFile(PolicyPath, '{' + Json + '}' + #13#10, False);
+  // Users can modify files under C:\ by inheritance: only Administrators and SYSTEM write the policy, Users read it.
+  Exec('icacls.exe', '"' + PolicyPath + '" /inheritance:r /grant:r *S-1-5-32-544:F *S-1-5-18:F *S-1-5-32-545:R',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
@@ -202,6 +265,7 @@ begin
       RemoveAutoStartTask();
     ApplyDefenderSettings();
     RemoveFromFirewall();
+    WritePolicy();
   end;
 end;
 
@@ -219,5 +283,6 @@ begin
   begin
     RemoveDefenderSettings();
     RemoveFromFirewall();
+    DeleteFile(ExpandConstant('{app}\policy.json'));
   end;
 end;

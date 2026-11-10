@@ -23,6 +23,10 @@ else
     exit 1
 fi
 
+# Machine policy: ORIGINS="https://a,https://b" APIS="https://api" CONFIRM=0|1 (make install/linux ORIGINS=...)
+source "$(dirname "$0")/../policy.sh"
+write_policy "/etc/tramitedoc/policy.json"
+
 echo "Copiando assets..."
 cp -R configs/assets/* "$ASSETS_DIR/"
 

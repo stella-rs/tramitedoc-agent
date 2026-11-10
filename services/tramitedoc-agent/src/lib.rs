@@ -2,6 +2,7 @@
 
 pub mod config;
 pub mod logging;
+pub mod policy;
 pub mod runtime;
 pub mod scheduler;
 pub mod token;

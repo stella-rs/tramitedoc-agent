@@ -791,6 +791,31 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
 | `confirm_signing`   | Pedir confirmación en un diálogo del sistema antes de que una página web firme. Por defecto `true`.                  |
 | `trusted_apis`      | URLs base de `tramitedoc-api` cuyas sesiones de firma (`sign_session`) acepta el agente. Vacío = ninguna.              |
 
+### Política del equipo
+
+El administrador puede fijar `allowed_origins`, `trusted_apis` y `confirm_signing` para todos los
+usuarios del equipo en un `policy.json` que **reemplaza** esos campos del `config.json` de cada
+usuario (los que no trae se dejan como estén). Si existe pero no se puede leer, el agente solo
+atiende apps locales.
+
+- **Windows:** `C:\Tramitedoc\policy.json` (solo Administradores y SYSTEM pueden escribirlo)
+- **macOS:** `/Library/Application Support/tramitedoc/policy.json`
+- **Linux:** `/etc/tramitedoc/policy.json`
+
+```json
+{"allowed_origins": ["https://sgd.regionayacucho.gob.pe"], "trusted_apis": ["https://firma-api.regionayacucho.gob.pe"], "confirm_signing": true}
+```
+
+Los instaladores lo escriben con estos parámetros (sin ellos se conserva la política existente):
+
+```bat
+tramitedoc-agent-setup-windows.exe /VERYSILENT /ORIGINS="https://sgd.regionayacucho.gob.pe,https://consola.regionayacucho.gob.pe" /APIS="https://firma-api.regionayacucho.gob.pe" /CONFIRM=1
+```
+
+```bash
+make install/macos ORIGINS="https://sgd.regionayacucho.gob.pe" APIS="https://firma-api.regionayacucho.gob.pe" CONFIRM=1
+```
+
 Logs: `%LOCALAPPDATA%\Tramitedoc\logs\agent.log` (Windows), `~/Library/Logs/tramitedoc/agent.log`
 (macOS), `~/.config/tramitedoc/logs/agent.log` (Linux).
 

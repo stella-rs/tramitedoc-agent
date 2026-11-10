@@ -5,7 +5,7 @@
 
 use tramitedoc_agent::config::{self, AgentConfig, LoadOutcome};
 use tramitedoc_agent::runtime::{self, AgentDeps, VERSION};
-use tramitedoc_agent::{build_use_cases, logging};
+use tramitedoc_agent::{build_use_cases, logging, policy};
 
 fn main() {
     let arg = std::env::args().nth(1);
@@ -27,10 +27,28 @@ fn main() {
         return;
     };
 
-    let (cfg, outcome) = AgentConfig::load_or_create(&config::config_path());
+    let (mut cfg, outcome) = AgentConfig::load_or_create(&config::config_path());
+    let machine_policy = policy::load(&policy::policy_path());
     logging::init(&config::log_path(), &cfg.log_level);
     if let LoadOutcome::Invalid(e) = &outcome {
         tracing::warn!("Error leyendo config ({e}). Usando valores por defecto.");
+    }
+    match machine_policy {
+        Ok(Some(p)) => {
+            p.apply(&mut cfg);
+            tracing::info!(
+                "Política del equipo aplicada: {}",
+                policy::policy_path().display()
+            );
+        }
+        Ok(None) => {}
+        // A broken policy must not open the agent to every page: serve only local apps.
+        Err(e) => {
+            tracing::error!("Política del equipo ilegible ({e}): solo se atienden apps locales");
+            cfg.allowed_origins.clear();
+            cfg.trusted_apis.clear();
+            cfg.confirm_signing = true;
+        }
     }
     tracing::info!("Iniciando Tramitedoc Agent v{VERSION} (Rust)");
     tracing::info!("Ruta de documentos: {}", cfg.documents_path);
