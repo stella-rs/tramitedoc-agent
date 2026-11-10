@@ -187,3 +187,32 @@ pub struct SessionDocument {
     pub tsa_url: String,
     pub logo_url: String,
 }
+
+/// What the user is asked to approve before a web page signs with their certificate.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SignApproval {
+    /// Web page asking (`Origin`).
+    pub origin: String,
+    pub filename: String,
+    /// Certificate as the user knows it (name or subject).
+    pub certificate: String,
+}
+
+/// One line of the agent's local signature log.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JournalEntry {
+    /// Unix seconds.
+    pub time: i64,
+    /// `Origin` of the page (empty for local apps without one).
+    pub origin: String,
+    pub action: String,
+    pub filename: String,
+    pub success: bool,
+    pub error: String,
+    pub cert_subject: String,
+    pub cert_serial: String,
+    pub dni: String,
+    pub pages: usize,
+    /// Hex SHA-256 of the signed PDF.
+    pub sha256: String,
+}

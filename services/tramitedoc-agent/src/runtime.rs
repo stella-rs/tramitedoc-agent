@@ -203,12 +203,23 @@ pub async fn run(cfg: AgentConfig, uc: UseCases) -> Result<(), RunError> {
         signing.clone(),
         validation.clone(),
     );
+    let confirmer: Option<std::sync::Arc<dyn td_domain::ports::SignConfirmer>> = cfg
+        .confirm_signing
+        .then(|| std::sync::Arc::new(td_os::OsConfirmer) as _);
+    if let Some(c) = &confirmer {
+        dispatcher = dispatcher.with_confirmer(c.clone());
+    }
+    let journal = config::log_path().with_file_name("signatures.jsonl");
+    info!("Registro local de firmas: {}", journal.display());
+    dispatcher =
+        dispatcher.with_journal(std::sync::Arc::new(td_os::JsonlJournal { path: journal }));
     match td_net::sessions::HttpSessionClient::new() {
         Ok(client) => {
             dispatcher = dispatcher.with_sessions(td_application::SessionSigning {
                 signing: signing.clone(),
                 client: std::sync::Arc::new(client),
                 trusted_apis: cfg.trusted_apis.clone(),
+                confirmer,
             })
         }
         Err(e) => error!("Firma por sesión deshabilitada: {e}"),

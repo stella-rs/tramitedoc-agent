@@ -32,6 +32,8 @@ pub struct AgentConfig {
     pub validation_online: bool,
     /// tramitedoc-api base URLs whose DNIe sign sessions this agent accepts; empty = none.
     pub trusted_apis: Vec<String>,
+    /// Ask the user in a native dialog before a web page (not a local app) signs.
+    pub confirm_signing: bool,
 }
 
 impl Default for AgentConfig {
@@ -52,6 +54,7 @@ impl Default for AgentConfig {
             ltv: true,
             validation_online: true,
             trusted_apis: Vec::new(),
+            confirm_signing: true,
         }
     }
 }

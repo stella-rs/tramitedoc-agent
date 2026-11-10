@@ -3010,6 +3010,7 @@ dependencies = [
  "futures-util",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "td-application",
  "td-domain",
  "td-legacy-json",

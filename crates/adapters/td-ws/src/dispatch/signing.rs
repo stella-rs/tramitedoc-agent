@@ -26,7 +26,12 @@ impl Dispatcher {
         Ok(obj(json!({"certificates": list, "count": certs.len()})))
     }
 
-    pub(super) async fn sign(&self, kind: SignKind, p: &Payload<'_>) -> Result<Map<String, Value>> {
+    pub(super) async fn sign(
+        &self,
+        kind: SignKind,
+        p: &Payload<'_>,
+        origin: Option<&str>,
+    ) -> Result<Map<String, Value>> {
         let opts = SignOptions {
             url: p.text("url"),
             local_path: p.text("local_path"),
@@ -60,7 +65,23 @@ impl Dispatcher {
             client_version: p.text("client_version"),
             ..Default::default()
         };
-        let signed = self.signing.sign(kind, &opts).await?;
+        let action = match kind {
+            SignKind::Document => "sign_document",
+            SignKind::Membrete => "sign_membrete_document",
+        };
+        let label = self
+            .certificate_label(&opts.certificate_id, &opts.pfx_url)
+            .await;
+        let approved = self.approve(origin, &opts.filename, label).await;
+        let result = match approved {
+            Ok(()) => self.signing.sign(kind, &opts).await,
+            Err(e) => Err(e),
+        };
+        let outcome = result
+            .as_ref()
+            .map(|s| (s.bytes.as_slice(), s.pages_stamped));
+        self.journal(origin, action, &opts.filename, outcome).await;
+        let signed = result?;
         let message = match kind {
             SignKind::Document => "Documento firmado correctamente",
             SignKind::Membrete => "Documento firmado con membrete correctamente",
@@ -76,7 +97,11 @@ impl Dispatcher {
     }
 
     /// 2.x: signs a tramitedoc-api session with the user's certificate; the API verifies the DNI and the result.
-    pub(super) async fn sign_session(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
+    pub(super) async fn sign_session(
+        &self,
+        p: &Payload<'_>,
+        origin: Option<&str>,
+    ) -> Result<Map<String, Value>> {
         let sessions = self.sessions.as_ref().ok_or_else(|| {
             DomainError::unavailable("La firma por sesión no está habilitada en este agente")
         })?;
@@ -86,8 +111,17 @@ impl Dispatcher {
             ticket: p.text("ticket"),
             certificate_id: p.text("certificate_id"),
             pin: p.text("pin"),
+            origin: origin
+                .filter(|o| !crate::server::is_local_origin(o))
+                .map(str::to_string),
         };
-        let out = sessions.sign(&req).await?;
+        let result = sessions.sign(&req).await;
+        let outcome = result
+            .as_ref()
+            .map(|o| (o.signed.as_slice(), o.pages_stamped));
+        let name = result.as_ref().map(|o| o.filename.as_str()).unwrap_or("");
+        self.journal(origin, "sign_session", name, outcome).await;
+        let out = result?;
         Ok(obj(json!({
             "session_id": out.session_id,
             "session_status": out.status,

@@ -100,6 +100,7 @@ fn dispatcher(dni: &str, trusted: &[&str]) -> (Dispatcher, Arc<FakeApi>, common:
         signing: agent.signing.clone(),
         client: api.clone(),
         trusted_apis: trusted.iter().map(|s| s.to_string()).collect(),
+        confirmer: None,
     });
     (d, api, agent)
 }

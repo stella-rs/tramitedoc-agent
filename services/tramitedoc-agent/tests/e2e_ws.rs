@@ -62,10 +62,8 @@ async fn connect(
 
 #[tokio::test]
 async fn health_check_over_socket_uses_python_json_format() {
-    let (addr, _stop, agent) = start(&[]).await;
-    let mut ws = connect(addr, Some("https://cualquiera.example"))
-        .await
-        .unwrap();
+    let (addr, _stop, agent) = start(&["https://sgd.example"]).await;
+    let mut ws = connect(addr, Some("https://sgd.example")).await.unwrap();
     let _ = ws
         .send(Message::text(r#"{"action": "health_check"}"#))
         .await;
@@ -115,6 +113,16 @@ async fn origin_allowlist() {
         connect(addr, None).await.is_ok(),
         "clientes sin Origin (no navegadores) se aceptan"
     );
+}
+
+#[tokio::test]
+async fn empty_allowlist_admits_only_local_apps() {
+    let (addr, _stop, _agent) = start(&[]).await;
+    let denied = connect(addr, Some("https://evil.example")).await.err();
+    assert!(denied.expect("debe rechazarse").contains("403"));
+    assert!(connect(addr, Some("http://localhost:1420")).await.is_ok());
+    assert!(connect(addr, Some("tauri://localhost")).await.is_ok());
+    assert!(connect(addr, None).await.is_ok());
 }
 
 #[tokio::test]

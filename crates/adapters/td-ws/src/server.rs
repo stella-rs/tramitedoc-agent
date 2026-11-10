@@ -1,4 +1,4 @@
-//! WebSocket server; unlike 1.x (`0.0.0.0`, no `Origin` check) it binds loopback only and 403s browsers not in `allowed_origins`.
+//! WebSocket server; unlike 1.x (`0.0.0.0`, no `Origin` check) it binds loopback only and 403s web pages not in `allowed_origins` (local apps always pass).
 
 use std::future::Future;
 use std::net::SocketAddr;
@@ -22,7 +22,7 @@ pub const MAX_MESSAGE_BYTES: usize = 20 * 1024 * 1024;
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
     pub addresses: Vec<SocketAddr>,
-    /// Allowed origins (e.g. `https://sgd.regionayacucho.gob.pe`); empty accepts any origin (compat) with a warning.
+    /// Web origins allowed (e.g. `https://sgd.regionayacucho.gob.pe`); local apps (localhost, Tauri) always pass, empty = only those.
     pub allowed_origins: Vec<String>,
     pub bind_attempts: u32,
     pub bind_retry_delay: Duration,
@@ -76,7 +76,7 @@ impl WsServer {
         }
         if cfg.allowed_origins.is_empty() {
             warn!(
-                "allowed_origins está vacío: se acepta cualquier origen (configurar para producción)"
+                "allowed_origins está vacío: solo se aceptan apps locales; agregar los sistemas web que firman con este agente"
             );
         }
         let origins = cfg
@@ -136,11 +136,13 @@ async fn handle_connection(
     let config = WebSocketConfig::default()
         .max_message_size(Some(MAX_MESSAGE_BYTES))
         .max_frame_size(Some(MAX_MESSAGE_BYTES));
+    let seen: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
     // The callback signature is fixed by tungstenite.
     #[allow(clippy::result_large_err)]
     let check_origin = |req: &Request, resp: Response| -> Result<Response, ErrorResponse> {
         let origin = req.headers().get("origin").and_then(|v| v.to_str().ok());
         if origin_allowed(&origins, origin) {
+            *seen.lock().unwrap() = origin.map(str::to_string);
             Ok(resp)
         } else {
             warn!("Conexión rechazada de {peer}: origen no permitido {origin:?}");
@@ -159,7 +161,8 @@ async fn handle_connection(
                 return;
             }
         };
-    info!("Nueva conexión WebSocket: {peer}");
+    let origin = seen.into_inner().unwrap_or(None);
+    info!("Nueva conexión WebSocket: {peer} (origen {origin:?})");
     let (mut tx, mut rx) = ws.split();
     // Sequential per connection, like 1.x: responses go out in order.
     while let Some(msg) = rx.next().await {
@@ -168,7 +171,9 @@ async fn handle_connection(
             Ok(Message::Close(_)) | Err(_) => break,
             Ok(_) => continue, // binary, ping, pong: ignored
         };
-        let response = dispatcher.handle(text.as_str()).await;
+        let response = dispatcher
+            .handle_from(origin.as_deref(), text.as_str())
+            .await;
         if tx.send(Message::text(response)).await.is_err() {
             break;
         }
@@ -176,11 +181,37 @@ async fn handle_connection(
     info!("Conexión cerrada: {peer}");
 }
 
-/// Empty list or no `Origin` header: allowed; otherwise `Origin` must match (case- and trailing-`/`-insensitive).
+/// Local app origins: the Tauri console and pages served from this PC (localhost, 127.0.0.1, ::1, any port).
+pub fn is_local_origin(origin: &str) -> bool {
+    let o = origin.trim_end_matches('/').to_ascii_lowercase();
+    if o == "tauri://localhost" {
+        return true;
+    }
+    let Some(rest) = o
+        .strip_prefix("http://")
+        .or_else(|| o.strip_prefix("https://"))
+    else {
+        return false;
+    };
+    let host = if rest.starts_with('[') {
+        rest.split(']')
+            .next()
+            .map(|h| format!("{h}]"))
+            .unwrap_or_default()
+    } else {
+        rest.split(':').next().unwrap_or_default().to_string()
+    };
+    matches!(
+        host.as_str(),
+        "localhost" | "127.0.0.1" | "[::1]" | "tauri.localhost"
+    ) && !rest.contains('/')
+}
+
+/// No `Origin` (not a browser) or a local app: allowed; a web page only if listed (case- and trailing-`/`-insensitive).
 pub fn origin_allowed(allowed: &[String], origin: Option<&str>) -> bool {
     match origin {
-        _ if allowed.is_empty() => true,
         None => true,
+        Some(o) if is_local_origin(o) => true,
         Some(o) => {
             let o = o.trim_end_matches('/').to_ascii_lowercase();
             allowed.contains(&o)
@@ -195,7 +226,16 @@ mod tests {
     #[test]
     fn origins() {
         let list = vec!["https://sgd.gob.pe".to_string()];
-        assert!(origin_allowed(&[], Some("https://evil.example")));
+        assert!(!origin_allowed(&[], Some("https://evil.example")));
+        assert!(origin_allowed(&[], Some("http://localhost:1420")));
+        assert!(origin_allowed(&[], Some("tauri://localhost")));
+        assert!(origin_allowed(&[], Some("http://127.0.0.1:5173/")));
+        assert!(origin_allowed(&[], Some("http://[::1]:8080")));
+        assert!(!origin_allowed(&[], Some("http://localhost.evil.example")));
+        assert!(!origin_allowed(
+            &[],
+            Some("https://evil.example:443@localhost")
+        ));
         assert!(origin_allowed(&list, Some("https://SGD.gob.pe/")));
         assert!(origin_allowed(&list, None));
         assert!(!origin_allowed(&list, Some("https://evil.example")));

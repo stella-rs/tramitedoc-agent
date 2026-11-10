@@ -2,15 +2,19 @@
 
 mod codec;
 mod documents;
+mod guard;
 mod params;
 mod signing;
 mod system;
 
 use serde_json::{Map, Value};
+use std::sync::Arc;
 use td_application::{
     CertificateUseCases, DesktopUseCases, SessionSigning, SignKind, SigningUseCases,
     ValidationUseCases,
 };
+
+use td_domain::ports::{SignConfirmer, SignatureJournal};
 use td_domain::{DomainError, Result};
 use tracing::{error, info, warn};
 
@@ -45,12 +49,28 @@ pub struct Dispatcher {
     validation: ValidationUseCases,
     /// DNIe sign sessions from tramitedoc-api (`sign_session`).
     sessions: Option<SessionSigning>,
+    /// Native approval before a web page signs (`confirm_signing`).
+    confirmer: Option<Arc<dyn SignConfirmer>>,
+    /// Local signature log.
+    journal: Option<Arc<dyn SignatureJournal>>,
 }
 
 impl Dispatcher {
     /// Enables `sign_session` for the configured trusted APIs.
     pub fn with_sessions(mut self, sessions: SessionSigning) -> Self {
         self.sessions = Some(sessions);
+        self
+    }
+
+    /// Asks the user before remote web pages sign.
+    pub fn with_confirmer(mut self, confirmer: Arc<dyn SignConfirmer>) -> Self {
+        self.confirmer = Some(confirmer);
+        self
+    }
+
+    /// Records every signature attempt.
+    pub fn with_journal(mut self, journal: Arc<dyn SignatureJournal>) -> Self {
+        self.journal = Some(journal);
         self
     }
 
@@ -66,11 +86,18 @@ impl Dispatcher {
             signing,
             validation,
             sessions: None,
+            confirmer: None,
+            journal: None,
         }
     }
 
     /// Handles one text message and returns the serialized response.
     pub async fn handle(&self, raw: &str) -> String {
+        self.handle_from(None, raw).await
+    }
+
+    /// Like [`handle`](Self::handle), knowing the page's `Origin` (confirmation and local audit).
+    pub async fn handle_from(&self, origin: Option<&str>, raw: &str) -> String {
         let cmd: Value = match serde_json::from_str(raw) {
             Ok(v) => v,
             Err(_) => return error_msg("invalid_json", "Failed to parse command"),
@@ -81,7 +108,7 @@ impl Dispatcher {
         let action = action_text(cmd.get("action"));
         info!("Comando recibido: {action}");
 
-        match self.route(&action, &Payload(&cmd)).await {
+        match self.route(&action, &Payload(&cmd), origin).await {
             Some(Ok(fields)) => ok(&action, fields),
             Some(Err(f)) => {
                 error!("Error en handler '{action}': {}", f.message);
@@ -101,6 +128,7 @@ impl Dispatcher {
         &self,
         action: &str,
         p: &Payload<'_>,
+        origin: Option<&str>,
     ) -> Option<std::result::Result<Map<String, Value>, Failure>> {
         let result: Result<Map<String, Value>> = match action {
             "health_check" => Ok(self.health_check()),
@@ -115,9 +143,9 @@ impl Dispatcher {
             "open_folder" => self.open_folder(p).await,
             "convert_to_pdf" => self.convert_to_pdf(p).await,
             "list_certificates" => self.list_certificates(p).await,
-            "sign_document" => self.sign(SignKind::Document, p).await,
-            "sign_membrete_document" => self.sign(SignKind::Membrete, p).await,
-            "sign_session" => self.sign_session(p).await,
+            "sign_document" => self.sign(SignKind::Document, p, origin).await,
+            "sign_membrete_document" => self.sign(SignKind::Membrete, p, origin).await,
+            "sign_session" => self.sign_session(p, origin).await,
             "list_document_signatures" => self.list_signatures(p).await,
             "validate_document" => self.validate(p).await,
             "certificate_details" => return Some(self.certificate_details(p).await),

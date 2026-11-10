@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use td_domain::ports::SignSessionClient;
+use td_domain::model::SignApproval;
+use td_domain::ports::{SignConfirmer, SignSessionClient};
 use td_domain::{DomainError, Result};
 use tracing::info;
 
@@ -16,6 +17,8 @@ pub struct SessionRequest {
     pub ticket: String,
     pub certificate_id: String,
     pub pin: String,
+    /// Page asking (`Origin`); remote ones need the user's approval when a confirmer is set.
+    pub origin: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -25,6 +28,8 @@ pub struct SessionOutcome {
     /// Status decided by the API (`signed`).
     pub status: String,
     pub pages_stamped: usize,
+    /// The PDF handed to the API (for the local log).
+    pub signed: Vec<u8>,
 }
 
 #[derive(Clone)]
@@ -33,6 +38,8 @@ pub struct SessionSigning {
     pub client: Arc<dyn SignSessionClient>,
     /// tramitedoc-api base URLs this agent signs for (`trusted_apis` in config.json).
     pub trusted_apis: Vec<String>,
+    /// Native approval naming the document and the user, after fetching the session.
+    pub confirmer: Option<Arc<dyn SignConfirmer>>,
 }
 
 fn normalized(url: &str) -> String {
@@ -74,6 +81,20 @@ impl SessionSigning {
             "Sesión de firma {}: {} para {}",
             req.session_id, doc.filename, doc.signer_name
         );
+        if let (Some(confirmer), Some(origin)) = (&self.confirmer, req.origin.as_deref()) {
+            let certificate = match self.signing.certificates.details(&req.certificate_id).await {
+                Ok(d) => d.subject,
+                Err(_) => req.certificate_id.clone(),
+            };
+            let approval = SignApproval {
+                origin: origin.to_string(),
+                filename: format!("{} (para {})", doc.filename, doc.signer_name),
+                certificate,
+            };
+            if !confirmer.confirm(&approval).await? {
+                return Err(DomainError::forbidden("El usuario no autorizó la firma"));
+            }
+        }
         let opts = SignOptions {
             filename: doc.filename.clone(),
             content: Some(doc.content),
@@ -103,6 +124,7 @@ impl SessionSigning {
             filename: signed.filename,
             status,
             pages_stamped: signed.pages_stamped,
+            signed: signed.bytes,
         })
     }
 }

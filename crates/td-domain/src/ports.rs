@@ -7,8 +7,8 @@ use std::time::Duration;
 
 use crate::Result;
 use crate::model::{
-    CertificateDer, CertificateInfo, CleanupReport, DigestAlgorithm, MachineInfo, SessionDocument,
-    SignApp, TrustedIssuers,
+    CertificateDer, CertificateInfo, CleanupReport, DigestAlgorithm, JournalEntry, MachineInfo,
+    SessionDocument, SignApp, SignApproval, TrustedIssuers,
 };
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -164,4 +164,14 @@ pub trait SignSessionClient: Send + Sync {
         ticket: &'a str,
         signed: &'a [u8],
     ) -> BoxFuture<'a, Result<String>>;
+}
+
+/// Asks the user, outside the browser, to approve a web page's signature; false = rejected or no answer.
+pub trait SignConfirmer: Send + Sync {
+    fn confirm<'a>(&'a self, approval: &'a SignApproval) -> BoxFuture<'a, Result<bool>>;
+}
+
+/// Append-only local record of every signature attempt.
+pub trait SignatureJournal: Send + Sync {
+    fn record(&self, entry: JournalEntry) -> BoxFuture<'_, Result<()>>;
 }

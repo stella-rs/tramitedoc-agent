@@ -6,9 +6,18 @@ Versión del agente: `2.x`. El protocolo es el mismo de las versiones 1.x: el SG
 El agente expone un servidor WebSocket en `ws://localhost:8765` (puerto configurable).
 
 - Escucha **solo en loopback** (`127.0.0.1` y `::1`): no es accesible desde otros equipos.
-- Si `allowed_origins` (ver [Configuración](#configuración)) no está vacío, los navegadores
-  cuyo `Origin` no esté en la lista reciben HTTP 403. Los clientes sin `Origin` (programas
-  locales) se aceptan. Vacío = cualquier origen.
+- **Solo atiende a las páginas web de `allowed_origins`** (ver [Configuración](#configuración));
+  las demás reciben HTTP 403. Siempre se aceptan las apps locales (`tauri://localhost`,
+  `http://localhost:*`, `127.0.0.1`, `[::1]`) y los clientes sin `Origin` (programas locales).
+  **2.x:** la lista vacía ya no acepta cualquier página: hay que agregar los sistemas que firman.
+- **Confirmación (2.x):** con `confirm_signing` (activo por defecto), cuando una página web pide
+  `sign_document`, `sign_membrete_document` o `sign_session`, el agente muestra un diálogo del
+  sistema operativo con la página, el documento y el certificado; si el usuario no acepta en 60 s
+  la firma se rechaza (`El usuario no autorizó la firma`). Las apps locales no lo piden.
+  En Linux necesita `zenity` o `kdialog`.
+- **Registro local (2.x):** cada intento de firma queda en `signatures.jsonl`, junto a
+  `agent.log` (una línea JSON: hora, origen, acción, archivo, resultado, certificado, DNI,
+  páginas y SHA-256 del PDF firmado).
 - Mensajes de hasta 20 MB.
 
 Para programas locales hay además una API **gRPC** (`proto/tramitedoc/v1`) en `127.0.0.1:8766`,
@@ -766,18 +775,20 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
   "trust_anchors": [],
   "ltv": true,
   "validation_online": true,
-  "trusted_apis": []
+  "trusted_apis": [],
+  "confirm_signing": true
 }
 ```
 
 | Campo               | Descripción                                                                                                           |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `grpc_port`         | gRPC local en `127.0.0.1`. `0` lo desactiva.                                                                          |
-| `allowed_origins`   | Orígenes del navegador aceptados por el WebSocket (p. ej. `"https://sgd.regionayacucho.gob.pe"`). Vacío = cualquiera. |
+| `allowed_origins`   | Páginas web que pueden usar el agente (p. ej. `"https://sgd.regionayacucho.gob.pe"`). Vacío = solo apps locales. |
 | `tsa_url`           | TSA RFC 3161 por defecto (vacío = PAdES-B-B).                                                                         |
 | `trust_anchors`     | Certificados raíz adicionales a la TSL (rutas PEM o DER).                                                             |
 | `ltv`               | Con TSA, incrustar cadenas y revocación (PAdES-B-LT).                                                                 |
 | `validation_online` | Al validar, consultar AIA, OCSP y CRL en línea. En `false` solo se usa lo que trae el PDF.                            |
+| `confirm_signing`   | Pedir confirmación en un diálogo del sistema antes de que una página web firme. Por defecto `true`.                  |
 | `trusted_apis`      | URLs base de `tramitedoc-api` cuyas sesiones de firma (`sign_session`) acepta el agente. Vacío = ninguna.              |
 
 Logs: `%LOCALAPPDATA%\Tramitedoc\logs\agent.log` (Windows), `~/Library/Logs/tramitedoc/agent.log`
