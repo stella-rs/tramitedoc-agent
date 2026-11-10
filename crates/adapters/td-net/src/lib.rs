@@ -3,6 +3,7 @@
 use std::time::Duration;
 
 pub mod revocation;
+pub mod sessions;
 pub mod tsa;
 pub mod tsl;
 
@@ -85,7 +86,7 @@ fn reason(status: StatusCode) -> &'static str {
     status.canonical_reason().unwrap_or("")
 }
 
-fn root_cause(e: &(dyn std::error::Error + 'static)) -> String {
+pub(crate) fn root_cause(e: &(dyn std::error::Error + 'static)) -> String {
     let mut cur = e;
     while let Some(next) = cur.source() {
         cur = next;

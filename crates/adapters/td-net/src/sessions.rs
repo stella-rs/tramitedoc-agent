@@ -1,0 +1,152 @@
+//! tramitedoc-api sign sessions over HTTPS: `GET …/document` and `POST …/complete` with `Authorization: Bearer <ticket>`.
+
+use std::time::Duration;
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use serde_json::{Value, json};
+use td_domain::model::SessionDocument;
+use td_domain::ports::{BoxFuture, SignSessionClient};
+use td_domain::{DomainError, Result};
+
+use crate::{USER_AGENT, check_scheme, root_cause};
+
+const TIMEOUT: Duration = Duration::from_secs(120);
+
+#[derive(Debug, Clone)]
+pub struct HttpSessionClient {
+    client: reqwest::Client,
+}
+
+impl HttpSessionClient {
+    pub fn new() -> Result<Self> {
+        let client = reqwest::Client::builder()
+            .user_agent(USER_AGENT)
+            .timeout(TIMEOUT)
+            .build()
+            .map_err(|e| DomainError::internal(format!("cliente HTTP: {e}")))?;
+        Ok(Self { client })
+    }
+}
+
+fn endpoint(api_url: &str, session_id: &str, tail: &str) -> Result<url::Url> {
+    if session_id.is_empty()
+        || !session_id
+            .chars()
+            .all(|c| c.is_ascii_hexdigit() || c == '-')
+    {
+        return Err(DomainError::invalid("session_id inválido"));
+    }
+    let base = api_url.trim_end_matches('/');
+    check_scheme(&format!("{base}/api/sign-sessions/{session_id}/{tail}"))
+}
+
+/// Body as JSON; an API error becomes the matching domain error with its `detail`.
+async fn json_of(resp: reqwest::Response) -> Result<Value> {
+    let status = resp.status();
+    let bytes = resp
+        .bytes()
+        .await
+        .map_err(|e| DomainError::unavailable(format!("respuesta inválida de la API: {e}")))?;
+    let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    if status.is_success() {
+        return if body.is_object() {
+            Ok(body)
+        } else {
+            Err(DomainError::unavailable("La API de firma no devolvió JSON"))
+        };
+    }
+    let detail = body["detail"]
+        .as_str()
+        .unwrap_or("error de la API")
+        .to_string();
+    Err(match status.as_u16() {
+        401 => DomainError::unauthenticated(detail),
+        403 => DomainError::forbidden(detail),
+        404 => DomainError::not_found(detail),
+        409 => DomainError::conflict(detail),
+        422 => DomainError::invalid(detail),
+        _ => DomainError::unavailable(format!("HTTP {}: {detail}", status.as_u16())),
+    })
+}
+
+fn send_err(e: reqwest::Error) -> DomainError {
+    DomainError::unavailable(format!(
+        "No se pudo contactar la API de firma: {}",
+        root_cause(&e)
+    ))
+}
+
+fn document(v: &Value) -> Result<SessionDocument> {
+    let text = |k: &str| v[k].as_str().unwrap_or_default().to_string();
+    let o = &v["options"];
+    let opt = |k: &str| o[k].as_str().unwrap_or_default().to_string();
+    let content = STANDARD
+        .decode(v["content"].as_str().unwrap_or_default())
+        .map_err(|_| DomainError::invalid("La API devolvió un documento que no es base64"))?;
+    Ok(SessionDocument {
+        session_id: text("session_id"),
+        filename: text("filename"),
+        expected_dni: text("expected_dni"),
+        signer_name: text("signer_name"),
+        content,
+        visto_bueno: o["visto_bueno"].as_bool().unwrap_or(false),
+        motivo: opt("motivo"),
+        cargo: opt("cargo"),
+        lugar: opt("lugar"),
+        page_mode: opt("page_mode"),
+        pages: o["pages"]
+            .as_array()
+            .map(|a| a.iter().filter_map(Value::as_i64).collect())
+            .unwrap_or_default(),
+        stamp_x: o["stamp_x"].as_f64().unwrap_or(0.0),
+        stamp_y: o["stamp_y"].as_f64().unwrap_or(0.0),
+        vb_orden: o["vb_orden"].as_u64().unwrap_or(0) as u32,
+        tsa_url: opt("tsa_url"),
+        logo_url: opt("logo_url"),
+    })
+}
+
+impl SignSessionClient for HttpSessionClient {
+    fn fetch<'a>(
+        &'a self,
+        api_url: &'a str,
+        session_id: &'a str,
+        ticket: &'a str,
+    ) -> BoxFuture<'a, Result<SessionDocument>> {
+        Box::pin(async move {
+            let url = endpoint(api_url, session_id, "document")?;
+            let resp = self
+                .client
+                .get(url)
+                .bearer_auth(ticket)
+                .send()
+                .await
+                .map_err(send_err)?;
+            document(&json_of(resp).await?)
+        })
+    }
+
+    fn complete<'a>(
+        &'a self,
+        api_url: &'a str,
+        session_id: &'a str,
+        ticket: &'a str,
+        signed: &'a [u8],
+    ) -> BoxFuture<'a, Result<String>> {
+        Box::pin(async move {
+            let url = endpoint(api_url, session_id, "complete")?;
+            let resp = self
+                .client
+                .post(url)
+                .bearer_auth(ticket)
+                .header(reqwest::header::CONTENT_TYPE, "application/json")
+                .body(json!({"content": STANDARD.encode(signed)}).to_string())
+                .send()
+                .await
+                .map_err(send_err)?;
+            let v = json_of(resp).await?;
+            Ok(v["status"].as_str().unwrap_or_default().to_string())
+        })
+    }
+}

@@ -359,6 +359,49 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 
 ---
 
+### `sign_session`
+
+**2.x.** Firma con el DNIe (o un certificado de la máquina) una sesión preparada por
+`tramitedoc-api` para un usuario de Zitadel. El sistema web obtiene `session_id` y `ticket` de
+`POST /api/sign-sessions` y se los pasa al agente; el agente descarga el documento con el ticket,
+rechaza el certificado si su DNI no es el del usuario **antes de firmar**, firma y devuelve el PDF a
+la API, que vuelve a verificarlo (original intacto, firmas válidas y de confianza, mismo DNI).
+
+Solo acepta las APIs listadas en `trusted_apis` (vacío = ninguna).
+
+**Request:**
+
+```json
+{
+  "action": "sign_session",
+  "api_url": "https://firma-api.regionayacucho.gob.pe",
+  "session_id": "6f1c…",
+  "ticket": "tds_…",
+  "certificate_id": "12345678-1a2b…",
+  "pin": "123456"
+}
+```
+
+**Response:**
+
+```json
+{
+  "status": "success",
+  "action": "sign_session",
+  "session_id": "6f1c…",
+  "session_status": "signed",
+  "filename": "oficio[F].pdf",
+  "pages_stamped": 1,
+  "message": "Documento firmado y verificado por la API"
+}
+```
+
+El PDF firmado lo descarga el sistema con su API key (`GET /api/sign-sessions/{id}/result`); el
+navegador no lo recibe. Errores: API no confiable, ticket inválido o vencido, certificado de otro
+DNI (no se llega a firmar) o rechazo de la API.
+
+---
+
 ### `download_and_open`
 
 Descarga un archivo desde una URL, lo guarda en la subcarpeta indicada y lo abre con el visor del sistema operativo.
@@ -722,7 +765,8 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
   "contact_email": "otic@regionayacucho.gob.pe",
   "trust_anchors": [],
   "ltv": true,
-  "validation_online": true
+  "validation_online": true,
+  "trusted_apis": []
 }
 ```
 
@@ -734,6 +778,7 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
 | `trust_anchors`     | Certificados raíz adicionales a la TSL (rutas PEM o DER).                                                             |
 | `ltv`               | Con TSA, incrustar cadenas y revocación (PAdES-B-LT).                                                                 |
 | `validation_online` | Al validar, consultar AIA, OCSP y CRL en línea. En `false` solo se usa lo que trae el PDF.                            |
+| `trusted_apis`      | URLs base de `tramitedoc-api` cuyas sesiones de firma (`sign_session`) acepta el agente. Vacío = ninguna.              |
 
 Logs: `%LOCALAPPDATA%\Tramitedoc\logs\agent.log` (Windows), `~/Library/Logs/tramitedoc/agent.log`
 (macOS), `~/.config/tramitedoc/logs/agent.log` (Linux).

@@ -166,3 +166,24 @@ impl TrustedIssuers {
             && self.organizations.is_empty()
     }
 }
+
+/// A DNIe sign session prepared by tramitedoc-api: the document, its options and whose DNI must sign it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SessionDocument {
+    pub session_id: String,
+    pub filename: String,
+    pub expected_dni: String,
+    pub signer_name: String,
+    pub content: Vec<u8>,
+    pub visto_bueno: bool,
+    pub motivo: String,
+    pub cargo: String,
+    pub lugar: String,
+    pub page_mode: String,
+    pub pages: Vec<i64>,
+    pub stamp_x: f64,
+    pub stamp_y: f64,
+    pub vb_orden: u32,
+    pub tsa_url: String,
+    pub logo_url: String,
+}

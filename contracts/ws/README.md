@@ -105,6 +105,12 @@ declaradas en `services/tramitedoc-agent/tests/contract_phase3.rs`:
 - `validate_document-tampered`: la 2.x detecta la alteración (`valid: false`, `crypto_valid: false`).
   Los demás `validate_document` coinciden con la 1.x validando con la CA de prueba como raíz.
 
+## Comandos nuevos de la 2.x
+
+- `sign_session`: firma una sesión de `tramitedoc-api` (DNIe de un usuario de Zitadel). No existe
+  en la 1.x, así que no tiene casos congelados; la prueba es
+  `services/tramitedoc-agent/tests/sign_session.rs`. Ver `docs/api-websocket.md#sign_session`.
+
 ## Hallazgos de la 1.x que no se copian
 
 Se documentan aquí para decidir si se corrigen también en la 1.x (`tramitedoc-agent-py`). Los

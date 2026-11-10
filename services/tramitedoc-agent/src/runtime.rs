@@ -197,15 +197,23 @@ pub async fn run(cfg: AgentConfig, uc: UseCases) -> Result<(), RunError> {
         let _ = rx.wait_for(|v| *v).await;
     };
 
-    let ws_task = tokio::spawn(ws.serve(
-        Dispatcher::new(
-            app.clone(),
-            certs.clone(),
-            signing.clone(),
-            validation.clone(),
-        ),
-        stopped(stop_rx.clone()),
-    ));
+    let mut dispatcher = Dispatcher::new(
+        app.clone(),
+        certs.clone(),
+        signing.clone(),
+        validation.clone(),
+    );
+    match td_net::sessions::HttpSessionClient::new() {
+        Ok(client) => {
+            dispatcher = dispatcher.with_sessions(td_application::SessionSigning {
+                signing: signing.clone(),
+                client: std::sync::Arc::new(client),
+                trusted_apis: cfg.trusted_apis.clone(),
+            })
+        }
+        Err(e) => error!("Firma por sesión deshabilitada: {e}"),
+    }
+    let ws_task = tokio::spawn(ws.serve(dispatcher, stopped(stop_rx.clone())));
     let grpc_task = spawn_grpc(
         &cfg,
         app.clone(),

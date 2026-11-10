@@ -2,8 +2,8 @@
 
 use serde_json::{Map, Value, json};
 use td_application::signatures::{self, DocumentRef};
-use td_application::{SignKind, SignOptions};
-use td_domain::Result;
+use td_application::{SessionRequest, SignKind, SignOptions};
+use td_domain::{DomainError, Result};
 
 use super::codec::encode_base64;
 use super::params::Payload;
@@ -72,6 +72,28 @@ impl Dispatcher {
             "data": encode_base64(&signed.bytes),
             "size": signed.bytes.len(),
             "pages_stamped": signed.pages_stamped,
+        })))
+    }
+
+    /// 2.x: signs a tramitedoc-api session with the user's certificate; the API verifies the DNI and the result.
+    pub(super) async fn sign_session(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
+        let sessions = self.sessions.as_ref().ok_or_else(|| {
+            DomainError::unavailable("La firma por sesión no está habilitada en este agente")
+        })?;
+        let req = SessionRequest {
+            api_url: p.text("api_url"),
+            session_id: p.text("session_id"),
+            ticket: p.text("ticket"),
+            certificate_id: p.text("certificate_id"),
+            pin: p.text("pin"),
+        };
+        let out = sessions.sign(&req).await?;
+        Ok(obj(json!({
+            "session_id": out.session_id,
+            "session_status": out.status,
+            "filename": out.filename,
+            "pages_stamped": out.pages_stamped,
+            "message": "Documento firmado y verificado por la API",
         })))
     }
 

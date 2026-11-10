@@ -7,8 +7,8 @@ use std::time::Duration;
 
 use crate::Result;
 use crate::model::{
-    CertificateDer, CertificateInfo, CleanupReport, DigestAlgorithm, MachineInfo, SignApp,
-    TrustedIssuers,
+    CertificateDer, CertificateInfo, CleanupReport, DigestAlgorithm, MachineInfo, SessionDocument,
+    SignApp, TrustedIssuers,
 };
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -146,4 +146,22 @@ pub trait RevocationSource: Send + Sync {
     fn fetch<'a>(&'a self, url: &'a str) -> BoxFuture<'a, Result<Vec<u8>>>;
     /// POST of an OCSP request (`application/ocsp-request`).
     fn ocsp<'a>(&'a self, url: &'a str, request: &'a [u8]) -> BoxFuture<'a, Result<Vec<u8>>>;
+}
+
+/// tramitedoc-api sign sessions, authenticated with the session's one-time ticket.
+pub trait SignSessionClient: Send + Sync {
+    fn fetch<'a>(
+        &'a self,
+        api_url: &'a str,
+        session_id: &'a str,
+        ticket: &'a str,
+    ) -> BoxFuture<'a, Result<SessionDocument>>;
+    /// Hands in the signed PDF; returns the session status the API decided (`signed`).
+    fn complete<'a>(
+        &'a self,
+        api_url: &'a str,
+        session_id: &'a str,
+        ticket: &'a str,
+        signed: &'a [u8],
+    ) -> BoxFuture<'a, Result<String>>;
 }

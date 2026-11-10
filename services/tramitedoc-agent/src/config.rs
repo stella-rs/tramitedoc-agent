@@ -1,4 +1,4 @@
-//! Agent `config.json`: same paths and fields as 1.x plus the Rust-only ones (`grpc_port`, `allowed_origins`).
+//! Agent `config.json`: same paths and fields as 1.x plus the Rust-only ones (`grpc_port`, `allowed_origins`, `trusted_apis`).
 
 use std::path::{Path, PathBuf};
 
@@ -30,6 +30,8 @@ pub struct AgentConfig {
     pub ltv: bool,
     /// Validate by querying AIA, OCSP and CRL online.
     pub validation_online: bool,
+    /// tramitedoc-api base URLs whose DNIe sign sessions this agent accepts; empty = none.
+    pub trusted_apis: Vec<String>,
 }
 
 impl Default for AgentConfig {
@@ -49,6 +51,7 @@ impl Default for AgentConfig {
             trust_anchors: Vec::new(),
             ltv: true,
             validation_online: true,
+            trusted_apis: Vec::new(),
         }
     }
 }

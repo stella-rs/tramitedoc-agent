@@ -8,7 +8,8 @@ mod system;
 
 use serde_json::{Map, Value};
 use td_application::{
-    CertificateUseCases, DesktopUseCases, SignKind, SigningUseCases, ValidationUseCases,
+    CertificateUseCases, DesktopUseCases, SessionSigning, SignKind, SigningUseCases,
+    ValidationUseCases,
 };
 use td_domain::{DomainError, Result};
 use tracing::{error, info, warn};
@@ -42,9 +43,17 @@ pub struct Dispatcher {
     certs: CertificateUseCases,
     signing: SigningUseCases,
     validation: ValidationUseCases,
+    /// DNIe sign sessions from tramitedoc-api (`sign_session`).
+    sessions: Option<SessionSigning>,
 }
 
 impl Dispatcher {
+    /// Enables `sign_session` for the configured trusted APIs.
+    pub fn with_sessions(mut self, sessions: SessionSigning) -> Self {
+        self.sessions = Some(sessions);
+        self
+    }
+
     pub fn new(
         app: DesktopUseCases,
         certs: CertificateUseCases,
@@ -56,6 +65,7 @@ impl Dispatcher {
             certs,
             signing,
             validation,
+            sessions: None,
         }
     }
 
@@ -107,6 +117,7 @@ impl Dispatcher {
             "list_certificates" => self.list_certificates(p).await,
             "sign_document" => self.sign(SignKind::Document, p).await,
             "sign_membrete_document" => self.sign(SignKind::Membrete, p).await,
+            "sign_session" => self.sign_session(p).await,
             "list_document_signatures" => self.list_signatures(p).await,
             "validate_document" => self.validate(p).await,
             "certificate_details" => return Some(self.certificate_details(p).await),
