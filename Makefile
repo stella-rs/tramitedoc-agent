@@ -19,8 +19,7 @@ VERSION := $(shell cargo metadata --no-deps --format-version 1 2>/dev/null | sed
 
 # Info
 help:
-	@echo "tramitedoc-agent v$(VERSION)"
-	@grep -E '^[a-zA-Z_/-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t 22
+	@awk '/^# /{h=substr($$0,3);next} /^[a-zA-Z_\/-]+:/{if(h!=""){printf "%s%s\n",(n++?"\n":""),h;h=""} sub(/:.*/,"");print "  "$$0}' $(MAKEFILE_LIST)
 
 version:
 	@echo $(VERSION)
