@@ -20,15 +20,15 @@ clientes no cambian.
 
 ## Documentación
 
-| Documento | Contenido |
-| --- | --- |
-| [`docs/api-websocket.md`](docs/api-websocket.md) | Comandos del agente, configuración y rutas. |
-| [`docs/integracion-sgd.md`](docs/integracion-sgd.md) | Cómo integra el SGD el agente y el servidor (`tramitedoc-api`). |
-| [`docs/release.md`](docs/release.md) | Publicación, canales beta/latest, rollback, firma de código y checklist de la beta. |
-| [`docs/exclusiones-tramitedoc.html`](docs/exclusiones-tramitedoc.html) | Guía de soporte para antivirus de terceros. |
-| [`proto/tramitedoc/v1`](proto/tramitedoc/v1) | Contratos gRPC. |
-| [`contracts/ws/`](contracts/ws) | Contrato WebSocket congelado y diferencias con la 1.x. |
-| [`docs/bruno`](docs/bruno) | Colección de requests del agente. |
+| Documento                                                              | Contenido                                                                           |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`docs/api-websocket.md`](docs/api-websocket.md)                       | Comandos del agente, configuración y rutas.                                         |
+| [`docs/integracion-sgd.md`](docs/integracion-sgd.md)                   | Cómo integra el SGD el agente y el servidor (`tramitedoc-api`).                     |
+| [`docs/release.md`](docs/release.md)                                   | Publicación, canales beta/latest, rollback, firma de código y checklist de la beta. |
+| [`docs/exclusiones-tramitedoc.html`](docs/exclusiones-tramitedoc.html) | Guía de soporte para antivirus de terceros.                                         |
+| [`proto/tramitedoc/v1`](proto/tramitedoc/v1)                           | Contratos gRPC.                                                                     |
+| [`contracts/ws/`](contracts/ws)                                        | Contrato WebSocket congelado y diferencias con la 1.x.                              |
+| [`docs/bruno`](docs/bruno)                                             | Colección de requests del agente.                                                   |
 
 ## Requisitos
 
@@ -57,7 +57,6 @@ El agente crea su `config.json` la primera vez (Windows:
 `%LOCALAPPDATA%\Tramitedoc\config.json`; macOS: `~/Library/Application Support/tramitedoc/`;
 Linux: `~/.config/tramitedoc/`). Campos y rutas de logs y logos:
 [`docs/api-websocket.md`](docs/api-websocket.md#configuración).
-
 
 ## Arquitectura
 
@@ -91,7 +90,7 @@ pública del motor (`td-application`, `td-pades`, `td-grpc::convert`…) obliga 
 
 Reglas: el núcleo (`td-domain`, `td-application`, `td-pades`, `td-stamp`, `td-x509`) no hace
 E/S y solo depende hacia adentro; un adaptador nunca depende de otro; los binarios son la raíz de
-composición. La CI lo verifica (job *Arquitectura hexagonal*).
+composición. La CI lo verifica (job _Arquitectura hexagonal_).
 
 La clave privada nunca sale del dispositivo: el puerto `Signer` firma digests, así que el motor
 PAdES funciona igual con el DNIe, el almacén del SO o un `.pfx`.
