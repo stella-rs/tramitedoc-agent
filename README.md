@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="Tramitedoc" width="96"></p>
+
 # tramitedoc-agent
 
 Firma digital de documentos PDF (PAdES) para el SGD del Gobierno Regional de Ayacucho: el
