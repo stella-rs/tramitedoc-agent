@@ -11,7 +11,7 @@ Tramitedoc expone **dos modos** de integración:
 | Modo          | Cuándo usarlo                              | Protocolo                                 | Auth                 |
 | ------------- | ------------------------------------------ | ----------------------------------------- | -------------------- |
 | **WebSocket** | Firma con DNIe/token físico del usuario    | `ws://localhost:8765`                     | Sin auth (localhost) |
-| **REST API**  | Firma con PFX remoto desde el servidor SGD | `https://api.firma.regionayacucho.gob.pe` | `Bearer tda_<key>`   |
+| **REST API**  | Firma con PFX remoto desde el servidor SGD | `https://api.firma.example.gob.pe` | `Bearer tda_<key>`   |
 
 El SGD usa **ambos** según el caso de uso. El WebSocket requiere el agente instalado en la PC del usuario (este repositorio). La REST API la sirve `tramitedoc-api`, que vive en su propio repositorio (con `docs/api-rest.md`), corre en la nube y no requiere nada instalado.
 
@@ -217,7 +217,7 @@ Usar cuando la firma se hace de forma desatendida o el SGD tiene acceso al PFX d
 ### Constantes a configurar en el SGD
 
 ```typescript
-const TRAMITEDOC_API_URL = "https://api.firma.regionayacucho.gob.pe";
+const TRAMITEDOC_API_URL = "https://api.firma.example.gob.pe";
 const TRAMITEDOC_API_KEY = process.env.TRAMITEDOC_API_KEY; // tda_xxx
 ```
 

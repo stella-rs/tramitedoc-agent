@@ -137,7 +137,7 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
             assets_dir: dir.path().join("sin-assets"),
             agent_version: "1.1.8".into(),
             os_name: "macOS".into(),
-            contact_info: "otic@regionayacucho.gob.pe".into(),
+            contact_info: "firma@example.gob.pe".into(),
             default_logo_url: String::new(),
             default_tsa_url: String::new(),
             storage: td_application::Storage::Disk,

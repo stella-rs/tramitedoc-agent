@@ -2,7 +2,7 @@
 #define MyAppName "Tramitedoc Agent"
 #define MyAppVersion "PLACEHOLDER_VERSION"
 #define MyAppPublisher "Gobierno Regional de Ayacucho - OTIC"
-#define MyAppURL "https://sgd.regionayacucho.gob.pe"
+#define MyAppURL "https://github.com/stella-rs/tramitedoc-agent"
 #define MyAppExeName "tramitedoc-agent.exe"
 #define MyIcon "icon.ico"
 #define MyAppDir "C:\Tramitedoc"

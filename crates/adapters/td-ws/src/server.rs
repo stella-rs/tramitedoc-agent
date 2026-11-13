@@ -22,7 +22,7 @@ pub const MAX_MESSAGE_BYTES: usize = 20 * 1024 * 1024;
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
     pub addresses: Vec<SocketAddr>,
-    /// Web origins allowed (e.g. `https://sgd.regionayacucho.gob.pe`); local apps (localhost, Tauri) always pass, empty = only those.
+    /// Web origins allowed (e.g. `https://sgd.example.gob.pe`); local apps (localhost, Tauri) always pass, empty = only those.
     pub allowed_origins: Vec<String>,
     pub bind_attempts: u32,
     pub bind_retry_delay: Duration,

@@ -31,15 +31,20 @@ write_policy "/Library/Application Support/tramitedoc/policy.json"
 echo "Copiando assets..."
 cp -R configs/assets/* "$ASSETS_DIR/"
 
+# Pre-rename service label: stop and remove it so the old agent does not keep port 8765.
+LEGACY_PLIST="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
+launchctl unload "$LEGACY_PLIST" 2>/dev/null || true
+rm -f "$LEGACY_PLIST"
+
 # LaunchAgent for auto start
-PLIST_PATH="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
+PLIST_PATH="$HOME/Library/LaunchAgents/pe.tramitedoc.agent.plist"
 cat <<EOF > "$PLIST_PATH"
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>pe.gob.regionayacucho.tramitedoc</string>
+    <string>pe.tramitedoc.agent</string>
     <key>ProgramArguments</key>
     <array>
         <string>$BINARY_DEST</string>

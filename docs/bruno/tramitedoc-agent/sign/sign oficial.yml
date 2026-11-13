@@ -10,7 +10,7 @@ websocket:
     data: |-
       {                          
           "action": "sign_membrete_document",                             
-          "url": "https://files-demo.regionayacucho.gob.pe/public/files/zAFPEYTNtDGkAa2LvOxE3xzRub-9jJfnwaCF555OFkM",                      
+          "url": "https://files.example.gob.pe/public/files/zAFPEYTNtDGkAa2LvOxE3xzRub-9jJfnwaCF555OFkM",                      
           "filename": "sign-first[VB][VB][VB].pdf",                                
           "certificate_id": "70207697-native",                           
           "pin": "769770",                            

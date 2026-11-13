@@ -124,7 +124,9 @@ pub async fn sign_pdf(
     );
     sig_dict.set("Reason", text_string(&spec.reason));
     sig_dict.set("Location", text_string(&spec.location));
-    sig_dict.set("ContactInfo", text_string(&spec.contact_info));
+    if !spec.contact_info.is_empty() {
+        sig_dict.set("ContactInfo", text_string(&spec.contact_info));
+    }
     // ByteRange and Contents are written by hand to know their offsets.
     let mut sig_body = b"<</ByteRange ".to_vec();
     sig_body.extend_from_slice(BYTE_RANGE_PLACEHOLDER.as_bytes());

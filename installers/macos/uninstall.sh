@@ -1,12 +1,16 @@
 #!/bin/bash
 # installers/macos/uninstall.sh (make uninstall/macos).
 
-PLIST_PATH="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
+PLIST_PATH="$HOME/Library/LaunchAgents/pe.tramitedoc.agent.plist"
+# Pre-rename service label, removed too.
+LEGACY_PLIST="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
 BINARY_DEST="/usr/local/bin/tramitedoc-agent"
 
 echo "Deteniendo servicio..."
-launchctl unload "$PLIST_PATH" 2>/dev/null
-rm -f "$PLIST_PATH"
+for p in "$PLIST_PATH" "$LEGACY_PLIST"; do
+    launchctl unload "$p" 2>/dev/null
+    rm -f "$p"
+done
 
 echo "Eliminando binario..."
 sudo rm -f "$BINARY_DEST"

@@ -10,7 +10,7 @@ websocket:
     data: |-
       {
         "action": "list_document_signatures",
-        "url": "https://files-demo.regionayacucho.gob.pe/public/files/a_jNfjHb5KhHTATQ8nHCCaCACpiwL_bxkDP5fozEmRQ",
+        "url": "https://files.example.gob.pe/public/files/a_jNfjHb5KhHTATQ8nHCCaCACpiwL_bxkDP5fozEmRQ",
         "filename": "",
         "subfolder": "TEMP"
       }

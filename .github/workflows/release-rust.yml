@@ -204,7 +204,7 @@ jobs:
           mapfile -t KEYCHAINS < <(security list-keychains -d user | tr -d '" ')
           security list-keychains -d user -s "$KC" "${KEYCHAINS[@]}"
           BIN=dist/${{ matrix.asset }}
-          codesign --force --timestamp --options runtime --identifier pe.gob.regionayacucho.tramitedoc \
+          codesign --force --timestamp --options runtime --identifier pe.tramitedoc.agent \
             --keychain "$KC" --sign "$APPLE_SIGNING_IDENTITY" "$BIN"
           codesign --verify --strict --verbose=2 "$BIN"
           # A standalone executable can't be stapled: Gatekeeper checks the ticket online on first run.

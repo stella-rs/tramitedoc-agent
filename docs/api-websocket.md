@@ -383,7 +383,7 @@ Solo acepta las APIs listadas en `trusted_apis` (vacío = ninguna).
 ```json
 {
   "action": "sign_session",
-  "api_url": "https://firma-api.regionayacucho.gob.pe",
+  "api_url": "https://firma-api.example.gob.pe",
   "session_id": "6f1c…",
   "ticket": "tds_…",
   "certificate_id": "12345678-1a2b…",
@@ -771,7 +771,7 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
   "tsa_url": "",
   "grpc_port": 8766,
   "allowed_origins": [],
-  "contact_email": "otic@regionayacucho.gob.pe",
+  "contact_email": "",
   "trust_anchors": [],
   "ltv": true,
   "validation_online": true,
@@ -783,7 +783,7 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
 | Campo               | Descripción                                                                                                           |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `grpc_port`         | gRPC local en `127.0.0.1`. `0` lo desactiva.                                                                          |
-| `allowed_origins`   | Páginas web que pueden usar el agente (p. ej. `"https://sgd.regionayacucho.gob.pe"`). Vacío = solo apps locales. |
+| `allowed_origins`   | Páginas web que pueden usar el agente (p. ej. `"https://sgd.example.gob.pe"`). Vacío = solo apps locales. |
 | `tsa_url`           | TSA RFC 3161 por defecto (vacío = PAdES-B-B).                                                                         |
 | `trust_anchors`     | Certificados raíz adicionales a la TSL (rutas PEM o DER).                                                             |
 | `ltv`               | Con TSA, incrustar cadenas y revocación (PAdES-B-LT).                                                                 |
@@ -829,17 +829,17 @@ atiende apps locales.
 - **Linux:** `/etc/tramitedoc/policy.json`
 
 ```json
-{"allowed_origins": ["https://sgd.regionayacucho.gob.pe"], "trusted_apis": ["https://firma-api.regionayacucho.gob.pe"], "confirm_signing": true}
+{"allowed_origins": ["https://sgd.example.gob.pe"], "trusted_apis": ["https://firma-api.example.gob.pe"], "confirm_signing": true}
 ```
 
 Los instaladores lo escriben con estos parámetros (sin ellos se conserva la política existente):
 
 ```bat
-tramitedoc-agent-setup-windows.exe /VERYSILENT /ORIGINS="https://sgd.regionayacucho.gob.pe,https://consola.regionayacucho.gob.pe" /APIS="https://firma-api.regionayacucho.gob.pe" /CONFIRM=1
+tramitedoc-agent-setup-windows.exe /VERYSILENT /ORIGINS="https://sgd.example.gob.pe,https://consola.example.gob.pe" /APIS="https://firma-api.example.gob.pe" /CONFIRM=1
 ```
 
 ```bash
-make install/macos ORIGINS="https://sgd.regionayacucho.gob.pe" APIS="https://firma-api.regionayacucho.gob.pe" CONFIRM=1
+make install/macos ORIGINS="https://sgd.example.gob.pe" APIS="https://firma-api.example.gob.pe" CONFIRM=1
 ```
 
 Logs: `%LOCALAPPDATA%\Tramitedoc\logs\agent.log` (Windows), `~/Library/Logs/tramitedoc/agent.log`

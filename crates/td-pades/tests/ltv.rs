@@ -66,7 +66,7 @@ async fn signed_with(p12: &str) -> Vec<u8> {
         appearance: Appearance::empty(180.0, 40.0),
         reason: "Prueba LTV".into(),
         location: "Firma (Rust)".into(),
-        contact_info: "otic@regionayacucho.gob.pe".into(),
+        contact_info: "firma@example.gob.pe".into(),
         time: SigningTime {
             unix: 1_778_100_837,
             utc_offset_minutes: -300,

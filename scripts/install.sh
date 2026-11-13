@@ -104,7 +104,13 @@ mkdir -p "$CONFIG_DIR" "$ASSETS_DIR" "$LOG_DIR" "$DOCS_PATH"
 # Install the service
 if [ "$OS" = "darwin" ]; then
     PLIST_DIR="$HOME/Library/LaunchAgents"
-    PLIST_FILE="pe.gob.regionayacucho.tramitedoc.plist"
+    PLIST_FILE="pe.tramitedoc.agent.plist"
+
+    # Pre-rename service label: stop and remove it so the old agent does not keep port 8765.
+    LEGACY_PLIST="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
+    launchctl unload "$LEGACY_PLIST" 2>/dev/null || true
+    rm -f "$LEGACY_PLIST"
+
     mkdir -p "$PLIST_DIR"
 
 
@@ -114,7 +120,7 @@ if [ "$OS" = "darwin" ]; then
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>pe.gob.regionayacucho.tramitedoc</string>
+    <string>pe.tramitedoc.agent</string>
     <key>ProgramArguments</key>
     <array>
         <string>/usr/local/bin/tramitedoc-agent</string>

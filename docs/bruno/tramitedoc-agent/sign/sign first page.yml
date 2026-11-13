@@ -10,7 +10,7 @@ websocket:
     data: |-
       {
         "action": "sign_document",
-        "url": "https://files-demo.regionayacucho.gob.pe/public/files/a_jNfjHb5KhHTATQ8nHCCaCACpiwL_bxkDP5fozEmRQ",
+        "url": "https://files.example.gob.pe/public/files/a_jNfjHb5KhHTATQ8nHCCaCACpiwL_bxkDP5fozEmRQ",
         "filename": "sign-first-doc-vb1.pdf",
         "subfolder": "TEMP",
         "certificate_id": "70207697-native",

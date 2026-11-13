@@ -22,7 +22,7 @@ pub struct AgentConfig {
     pub grpc_port: u16,
     /// Allowed WebSocket origins; empty = any (compatibility).
     pub allowed_origins: Vec<String>,
-    /// Signature `/ContactInfo`.
+    /// Signature `/ContactInfo`; empty = omitted.
     pub contact_email: String,
     /// Trust roots in addition to the TSL (paths to PEM or DER certificates).
     pub trust_anchors: Vec<String>,
@@ -49,7 +49,7 @@ impl Default for AgentConfig {
             tsa_url: String::new(),
             grpc_port: DEFAULT_GRPC_PORT,
             allowed_origins: Vec::new(),
-            contact_email: "otic@regionayacucho.gob.pe".into(),
+            contact_email: String::new(),
             trust_anchors: Vec::new(),
             ltv: true,
             validation_online: true,
