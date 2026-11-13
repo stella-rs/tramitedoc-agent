@@ -791,6 +791,32 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
 | `confirm_signing`   | Pedir confirmación en un diálogo del sistema antes de que una página web firme. Por defecto `true`.                  |
 | `trusted_apis`      | URLs base de `tramitedoc-api` cuyas sesiones de firma (`sign_session`) acepta el agente. Vacío = ninguna.              |
 
+### Variables de entorno
+
+Cada campo se puede sobrescribir con `APP__SECCION__CLAVE` (prioridad:
+`config.json` < entorno < `policy.json`). Listas separadas por comas; booleanos `true/false`,
+`1/0`, `yes/no`, `on/off`. Un valor inválido se ignora con un aviso en el log. Plantilla completa:
+[`.env.example`](../.env.example).
+
+| Sección      | Variable                                          | Campo                      |
+| ------------ | ------------------------------------------------- | -------------------------- |
+| `SERVER`     | `APP__SERVER__WS_PORT`               | `websocket_port`           |
+|              | `APP__SERVER__GRPC_PORT`             | `grpc_port`                |
+| `SECURITY`   | `APP__SECURITY__ALLOWED_ORIGINS`     | `allowed_origins`          |
+|              | `APP__SECURITY__TRUSTED_APIS`        | `trusted_apis`             |
+|              | `APP__SECURITY__CONFIRM_SIGNING`     | `confirm_signing`          |
+| `DOCUMENTS`  | `APP__DOCUMENTS__PATH`               | `documents_path`           |
+|              | `APP__DOCUMENTS__AUTO_CREATE_YEAR_FOLDERS` | `auto_create_year_folders` |
+|              | `APP__DOCUMENTS__TEMP_CLEANUP_HOUR`  | `temp_cleanup_hour`        |
+| `LOG`        | `APP__LOG__LEVEL`                    | `log_level`                |
+| `SIGNING`    | `APP__SIGNING__TSA_URL`              | `tsa_url`                  |
+|              | `APP__SIGNING__LTV`                  | `ltv`                      |
+|              | `APP__SIGNING__LOGO_URL`             | `logo_url`                 |
+|              | `APP__SIGNING__CONTACT_EMAIL`        | `contact_email`            |
+| `VALIDATION` | `APP__VALIDATION__TSL_URL`           | `tsl_url`                  |
+|              | `APP__VALIDATION__TRUST_ANCHORS`     | `trust_anchors`            |
+|              | `APP__VALIDATION__ONLINE`            | `validation_online`        |
+
 ### Política del equipo
 
 El administrador puede fijar `allowed_origins`, `trusted_apis` y `confirm_signing` para todos los

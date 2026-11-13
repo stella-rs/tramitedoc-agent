@@ -5,7 +5,7 @@
 
 use tramitedoc_agent::config::{self, AgentConfig, LoadOutcome};
 use tramitedoc_agent::runtime::{self, AgentDeps, VERSION};
-use tramitedoc_agent::{build_use_cases, logging, policy};
+use tramitedoc_agent::{build_use_cases, env, logging, policy};
 
 fn main() {
     let arg = std::env::args().nth(1);
@@ -28,10 +28,15 @@ fn main() {
     };
 
     let (mut cfg, outcome) = AgentConfig::load_or_create(&config::config_path());
+    // Environment overrides config.json; the machine policy below still has the last word.
+    let env_warnings = env::apply_process_env(&mut cfg);
     let machine_policy = policy::load(&policy::policy_path());
     logging::init(&config::log_path(), &cfg.log_level);
     if let LoadOutcome::Invalid(e) = &outcome {
         tracing::warn!("Error leyendo config ({e}). Usando valores por defecto.");
+    }
+    for w in env_warnings {
+        tracing::warn!("Variable de entorno ignorada: {w}");
     }
     match machine_policy {
         Ok(Some(p)) => {

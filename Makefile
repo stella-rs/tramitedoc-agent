@@ -26,7 +26,7 @@ version:
 
 # Run and build
 run:
-	cargo run -p tramitedoc-agent
+	set -a; [ -f .env ] && . ./.env; set +a; cargo run -p tramitedoc-agent
 
 build:
 	cargo build --release --locked -p tramitedoc-agent
