@@ -186,6 +186,10 @@ pub struct SessionDocument {
     pub vb_orden: u32,
     pub tsa_url: String,
     pub logo_url: String,
+    /// Stamp look (`SignOptions::stamp_style`).
+    pub stamp_style: String,
+    /// Logo PNG sent inline by the API (`logo_png_base64`); takes precedence over `logo_url`.
+    pub logo_content: Option<Vec<u8>>,
 }
 
 /// What the user is asked to approve before a web page signs with their certificate.

@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use td_domain::{DomainError, Result};
 use td_pades::{PdfDocument, SignatureSpec, SigningTime, sign_pdf};
-use td_stamp::{StampData, render};
+use td_stamp::{StampData, StampStyle, render};
 use td_x509::ParsedCert;
 use tracing::info;
 
@@ -59,6 +59,7 @@ impl SigningUseCases {
                 "lugar_y_fecha y nombre_doc son requeridos para firma con membrete",
             ));
         }
+        let style = StampStyle::parse(&opts.stamp_style, opts.visto_bueno)?;
         info!(
             "sign_document: URL={} LocalPath={} Filename={}",
             opts.url, opts.local_path, opts.filename
@@ -117,7 +118,8 @@ impl SigningUseCases {
             unix: self.clock.now_unix(),
             utc_offset_minutes: PERU_OFFSET_MINUTES,
         };
-        let data = StampData {
+        let document = kind == SignKind::Document;
+        let mut data = StampData {
             nombre_completo: cn,
             cargo: opts.cargo.clone(),
             motivo: if opts.motivo.is_empty() {
@@ -126,13 +128,15 @@ impl SigningUseCases {
                 opts.motivo.clone()
             },
             fecha: time,
-            visto_bueno: kind == SignKind::Document && opts.visto_bueno,
+            visto_bueno: document && style == StampStyle::VistoBueno,
             stamp_x: opts.stamp_x,
             stamp_y: opts.stamp_y,
             vb_orden: opts.vb_orden,
             lugar_y_fecha: opts.lugar_y_fecha.clone(),
             nombre_doc: opts.nombre_doc.clone(),
-            membrete_solo: kind == SignKind::Document && opts.membrete_solo,
+            membrete_solo: document && opts.membrete_solo,
+            style: if document { style } else { StampStyle::Firma },
+            logo_size: None,
         };
         let logo = logo.and_then(|bytes| td_stamp::render::Logo::from_png(&bytes).ok());
 
@@ -161,7 +165,6 @@ impl SigningUseCases {
                     pdf.page_count(),
                 );
                 info!("Páginas a firmar: {pages:?}");
-                let b = td_stamp::calculate(&pdf, &data);
                 let logo = if data.membrete_solo {
                     None
                 } else if logo.is_some() {
@@ -169,6 +172,12 @@ impl SigningUseCases {
                 } else {
                     self.default_logo(data.visto_bueno).await
                 };
+                if data.style == StampStyle::SoloLogo && !data.membrete_solo && logo.is_none() {
+                    tracing::warn!("solo_logo sin logo disponible; se usa el sello de firma");
+                    data.style = StampStyle::Firma;
+                }
+                data.logo_size = logo.as_ref().map(|l| (l.width, l.height));
+                let b = td_stamp::calculate(&pdf, &data);
                 let prefix = if data.membrete_solo {
                     "NumeracionDigital"
                 } else if data.visto_bueno {

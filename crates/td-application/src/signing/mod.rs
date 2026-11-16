@@ -51,6 +51,8 @@ pub struct SignOptions {
     pub stamp_y: f64,
     pub visto_bueno: bool,
     pub vb_orden: u32,
+    /// `""` (legacy, follows `visto_bueno`), `firma`, `visto_bueno`, `solo_logo` or `recibido`; ignored by the membrete and the counter.
+    pub stamp_style: String,
     pub page_mode: String,
     pub pages: Vec<i64>,
     pub lugar_y_fecha: String,

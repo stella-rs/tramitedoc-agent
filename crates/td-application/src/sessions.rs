@@ -111,6 +111,8 @@ impl SessionSigning {
             vb_orden: doc.vb_orden,
             tsa_url: doc.tsa_url,
             logo_url: doc.logo_url,
+            logo_content: doc.logo_content,
+            stamp_style: doc.stamp_style,
             expected_dni: doc.expected_dni,
             ..Default::default()
         };

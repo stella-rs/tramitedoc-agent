@@ -79,7 +79,7 @@ impl SigningUseCases {
         }
     }
 
-    /// Installed logo: `logo-vb.png` for V°B°, `logo.png` otherwise.
+    /// Installed logo: `logo-vb.png` for V°B°, `logo.png` otherwise (firma, solo_logo, recibido).
     pub(super) async fn default_logo(&self, visto_bueno: bool) -> Option<td_stamp::render::Logo> {
         let file = if visto_bueno {
             "logo-vb.png"
