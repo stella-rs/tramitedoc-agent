@@ -114,6 +114,9 @@ message SignDocumentRequest {
   // Client requesting the signature; stored in the PAdES "Location" for traceability.
   string client_name = 13;
   string client_version = 14;
+
+  // Stamp look for standard/visto_bueno: "firma", "visto_bueno", "solo_logo" (logo only) or "recibido"; empty follows `appearance`.
+  string stamp_style = 15;
 }
 
 enum PadesLevel {

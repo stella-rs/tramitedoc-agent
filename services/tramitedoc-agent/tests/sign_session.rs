@@ -44,6 +44,8 @@ impl CertificateStore for FakeDnie {
 /// The API side: one session for `dni`, records the PDF handed back.
 struct FakeApi {
     dni: String,
+    /// `stamp_style` and inline logo of the session options.
+    style: (String, Option<Vec<u8>>),
     received: Mutex<Option<Vec<u8>>>,
 }
 
@@ -68,6 +70,8 @@ impl SignSessionClient for FakeApi {
                 content: pdf,
                 motivo: "Aprobación".into(),
                 page_mode: "first".into(),
+                stamp_style: self.style.0.clone(),
+                logo_content: self.style.1.clone(),
                 ..Default::default()
             })
         })
@@ -85,9 +89,18 @@ impl SignSessionClient for FakeApi {
 }
 
 fn dispatcher(dni: &str, trusted: &[&str]) -> (Dispatcher, Arc<FakeApi>, common::TestAgent) {
+    dispatcher_with(dni, trusted, (String::new(), None))
+}
+
+fn dispatcher_with(
+    dni: &str,
+    trusted: &[&str],
+    style: (String, Option<Vec<u8>>),
+) -> (Dispatcher, Arc<FakeApi>, common::TestAgent) {
     let agent = common::test_agent_with_stores(vec![Arc::new(FakeDnie)]);
     let api = Arc::new(FakeApi {
         dni: dni.into(),
+        style,
         received: Mutex::new(None),
     });
     let d = Dispatcher::new(
@@ -160,4 +173,17 @@ async fn only_trusted_apis_and_valid_tickets() {
         v["message"].as_str().unwrap().contains("trusted_apis"),
         "{v}"
     );
+}
+
+#[tokio::test]
+async fn session_stamp_style_and_inline_logo() {
+    let logo = std::fs::read(common::repo_root().join("configs/assets/logo.png")).unwrap();
+    let (d, api, _agent) = dispatcher_with("12345678", &[API], ("solo_logo".into(), Some(logo)));
+    let v = sign(&d, API, "tds_ok").await;
+    assert_eq!(v["status"], "success", "{v}");
+    let pdf = api.received.lock().unwrap().clone().unwrap();
+    let rect = td_application::signatures::list(&pdf).unwrap()[0]
+        .rect
+        .clone();
+    assert!((rect[3] - rect[1] - 40.0).abs() < 0.01, "{rect:?}");
 }

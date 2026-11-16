@@ -268,6 +268,7 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 | `lugar_y_fecha`  | string | Con `membrete_solo` | `""`               | Línea inferior del sello (p.ej. `Ayacucho, 10 de Setiembre del 2026`).                                                                                                                      |
 
 | `vb_orden` | int | No | `0` | Posición (base 1) del revisor en la lista de V°B°: su sello va a un slot fijo. `0` = se apila sobre el más alto. |
+| `stamp_style` | string | No | `""` | Estilo del sello: `firma`, `visto_bueno` (igual a `visto_bueno: true`), `solo_logo` (solo el logo, 40 pt de alto; sin logo usa `firma`) o `recibido` (logo, `RECIBIDO`, fecha, firmante y cargo). `""` sigue a `visto_bueno`. Otro valor es error. No aplica al numerador ni al membrete. |
 | `tsa_url` | string | No | config `tsa_url` | TSA RFC 3161. Con TSA la firma es PAdES-B-T y, si `ltv` está activo y la información de revocación está completa, PAdES-B-LT. |
 | `client_name` | string | No | `"SGD Web"` | Cliente que pide la firma (va en la "Ubicación" PAdES para trazabilidad). |
 | `client_version` | string | No | `""` | Versión del cliente. |
