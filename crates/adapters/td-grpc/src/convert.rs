@@ -44,6 +44,7 @@ pub fn sign_options(
         tsa_url: req.tsa_url,
         client_name: req.client_name,
         client_version: req.client_version,
+        stamp_style: req.stamp_style,
         page_mode: "all".into(),
         ..Default::default()
     };

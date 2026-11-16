@@ -104,7 +104,24 @@ fn document(v: &Value) -> Result<SessionDocument> {
         vb_orden: o["vb_orden"].as_u64().unwrap_or(0) as u32,
         tsa_url: opt("tsa_url"),
         logo_url: opt("logo_url"),
+        stamp_style: opt("stamp_style"),
+        logo_content: inline_logo(o),
     })
+}
+
+/// `logo_png_base64`; invalid base64 is ignored so the signature uses the normal logo.
+fn inline_logo(o: &Value) -> Option<Vec<u8>> {
+    let b64 = o["logo_png_base64"].as_str().map(str::trim)?;
+    if b64.is_empty() {
+        return None;
+    }
+    match STANDARD.decode(b64) {
+        Ok(bytes) => Some(bytes),
+        Err(e) => {
+            tracing::warn!("logo_png_base64 inválido ({e}); se firma con el logo por defecto");
+            None
+        }
+    }
 }
 
 impl SignSessionClient for HttpSessionClient {
@@ -148,5 +165,34 @@ impl SignSessionClient for HttpSessionClient {
             let v = json_of(resp).await?;
             Ok(v["status"].as_str().unwrap_or_default().to_string())
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn session(options: Value) -> SessionDocument {
+        document(&json!({"session_id": "s-1", "filename": "a.pdf", "content": "JVBERg==", "options": options}))
+            .unwrap()
+    }
+
+    #[test]
+    fn reads_stamp_style_and_inline_logo() {
+        let d = session(json!({"stamp_style": "recibido", "logo_png_base64": "iVBORw0K"}));
+        assert_eq!(d.stamp_style, "recibido");
+        assert_eq!(d.logo_content.as_deref(), Some(&b"\x89PNG\r\n"[..]));
+        assert_eq!(d.content, b"%PDF");
+    }
+
+    #[test]
+    fn missing_or_invalid_inline_logo_is_ignored() {
+        let d = session(json!({}));
+        assert_eq!((d.stamp_style.as_str(), d.logo_content), ("", None));
+        assert_eq!(
+            session(json!({"logo_png_base64": "no es base64!"})).logo_content,
+            None
+        );
+        assert_eq!(session(json!({"logo_png_base64": ""})).logo_content, None);
     }
 }
