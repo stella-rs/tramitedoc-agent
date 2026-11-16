@@ -5,8 +5,12 @@ mod logo;
 
 use td_pades::Appearance;
 
-use crate::bounds::{LOGO_GAP, LOGO_H_PT, LOGO_W_PT, StampBounds};
-use crate::data::StampData;
+use crate::bounds::{
+    LOGO_GAP, LOGO_GAP_VB, LOGO_H_PT, LOGO_W_PT, RECIBIDO_FONT_PT, RECIBIDO_LEAD_PT,
+    RECIBIDO_TITLE_GAP_PT, RECIBIDO_TITLE_PT, StampBounds, recibido_logo_size,
+    recibido_title_width,
+};
+use crate::data::{RECIBIDO_TITLE, StampData, StampStyle};
 use content::Builder;
 pub use logo::Logo;
 
@@ -24,7 +28,7 @@ fn leading(size: f64) -> f64 {
     (size + 1.0).max((size * 1.15).round())
 }
 
-/// Standard stamp (logo left, text right), V°B° (logo above, text below) or counter (`membrete_solo`).
+/// Standard stamp (logo left, text right), V°B° (logo above, text below), logo only, reception stamp or counter (`membrete_solo`).
 pub fn render(data: &StampData, bounds: &StampBounds, logo: Option<&Logo>) -> Appearance {
     let mut b = Builder::new();
     if data.membrete_solo {
@@ -47,7 +51,43 @@ pub fn render(data: &StampData, bounds: &StampBounds, logo: Option<&Logo>) -> Ap
     }
 
     let (w, h) = logical(bounds);
-    if data.visto_bueno {
+    let style = match (data.effective_style(), logo) {
+        // No logo to draw: same fallback as the bounds would need.
+        (StampStyle::SoloLogo, None) => StampStyle::Firma,
+        (s, _) => s,
+    };
+    if let (StampStyle::SoloLogo, Some(logo)) = (style, logo) {
+        b.image(logo, 0.0, 0.0, w, h);
+        return b.finish(bounds, Some((w, h)));
+    }
+    if style == StampStyle::Recibido {
+        let mut top = h;
+        if let Some(logo) = logo {
+            let (lw, lh) = recibido_logo_size((logo.width, logo.height));
+            b.image(logo, (w - lw) / 2.0, h - lh, lw, lh);
+            top -= lh + LOGO_GAP_VB;
+        }
+        b.text(
+            "Helvetica-Bold",
+            RECIBIDO_TITLE_PT,
+            ((w - recibido_title_width()) / 2.0).max(0.0),
+            top - 0.75 * RECIBIDO_TITLE_PT,
+            RECIBIDO_TITLE,
+        );
+        top -= RECIBIDO_TITLE_PT + RECIBIDO_TITLE_GAP_PT;
+        for (i, line) in data.text_lines_recibido().iter().enumerate() {
+            let lw = crate::metrics::line_width_pt(line, RECIBIDO_FONT_PT);
+            b.text(
+                "Helvetica",
+                RECIBIDO_FONT_PT,
+                ((w - lw) / 2.0).max(0.0),
+                top - 0.8 * RECIBIDO_FONT_PT - i as f64 * RECIBIDO_LEAD_PT,
+                line,
+            );
+        }
+        return b.finish(bounds, Some((w, h)));
+    }
+    if style == StampStyle::VistoBueno {
         let size = 5.0;
         let lead = leading(size);
         if let Some(logo) = logo {
@@ -220,5 +260,66 @@ mod tests {
         let img = logo.to_image(25.0, 22.9);
         assert_eq!((img.width, img.height), (150, 137));
         assert!(img.alpha.is_some());
+    }
+}
+
+#[cfg(test)]
+mod style_tests {
+    use super::*;
+    use crate::data::tests::sample;
+
+    fn logo() -> Logo {
+        Logo::from_png(include_bytes!("../../../../configs/assets/logo.png")).unwrap()
+    }
+
+    fn bounds(w: f64, h: f64) -> StampBounds {
+        StampBounds {
+            llx: 0.0,
+            lly: 0.0,
+            urx: w,
+            ury: h,
+            rotate: 0,
+        }
+    }
+
+    #[test]
+    fn solo_logo_draws_only_the_image() {
+        let mut d = sample(StampStyle::SoloLogo);
+        d.logo_size = Some((300, 275));
+        let ap = render(&d, &bounds(43.6, 40.0), Some(&logo()));
+        assert_eq!(ap.images.len(), 1);
+        assert!(ap.fonts.is_empty());
+        let text = String::from_utf8(ap.content).unwrap();
+        assert!(!text.contains("BT"), "{text}");
+    }
+
+    #[test]
+    fn solo_logo_without_logo_renders_firma() {
+        let d = sample(StampStyle::SoloLogo);
+        let ap = render(&d, &bounds(140.0, 32.0), None);
+        let text = String::from_utf8(ap.content).unwrap();
+        assert!(text.contains("(Firmado digitalmente por"), "{text}");
+    }
+
+    #[test]
+    fn recibido_draws_title_and_lines() {
+        let mut d = sample(StampStyle::Recibido);
+        d.cargo = "Mesa de Partes".into();
+        d.logo_size = Some((300, 275));
+        let (w, h) = crate::bounds::recibido_size(&d);
+        let ap = render(&d, &bounds(w, h), Some(&logo()));
+        assert_eq!(ap.images.len(), 1);
+        let bases: Vec<&str> = ap.fonts.iter().map(|f| f.base_font.as_str()).collect();
+        assert_eq!(bases, ["Helvetica-Bold", "Helvetica"]);
+        let text = String::from_utf8(ap.content).unwrap();
+        for s in [
+            "(RECIBIDO)",
+            "(Fecha: 06.05.2026",
+            "(Por: PEREZ",
+            "(Cargo: Mesa de Partes)",
+        ] {
+            assert!(text.contains(s), "{s} en {text}");
+        }
+        assert!(!text.contains("Firmado digitalmente"));
     }
 }

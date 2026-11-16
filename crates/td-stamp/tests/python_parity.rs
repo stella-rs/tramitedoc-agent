@@ -85,6 +85,8 @@ fn bounds_and_lines_like_python() {
                 .get("membrete_solo")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            style: Default::default(),
+            logo_size: None,
         };
         let lines = if data.membrete_solo {
             data.text_lines_membrete()

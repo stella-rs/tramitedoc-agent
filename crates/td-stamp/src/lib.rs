@@ -7,4 +7,4 @@ pub mod render;
 pub mod textwrap;
 
 pub use bounds::{StampBounds, calculate, membrete};
-pub use data::StampData;
+pub use data::{StampData, StampStyle};

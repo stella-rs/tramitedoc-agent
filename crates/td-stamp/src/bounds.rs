@@ -2,7 +2,7 @@
 
 use td_pades::PdfDocument;
 
-use crate::StampData;
+use crate::data::{RECIBIDO_TITLE, StampData, StampStyle};
 use crate::metrics;
 
 pub const LOGO_GAP: f64 = 2.0;
@@ -21,6 +21,20 @@ pub const LOGO_W_PT: f64 = 25.0;
 pub const LOGO_H_PT: f64 = 30.0;
 const VB_GAP_PT: f64 = 5.0;
 const VB_SLOT_H_PT: f64 = 70.0;
+
+// Logo-only stamp
+pub const SOLO_LOGO_H_PT: f64 = 40.0;
+const SOLO_LOGO_MAX_W_PT: f64 = 160.0;
+
+// Reception stamp (`recibido`)
+pub const RECIBIDO_FONT_PT: f64 = 5.0;
+pub const RECIBIDO_TITLE_PT: f64 = 9.0;
+pub const RECIBIDO_LEAD_PT: f64 = 6.0;
+pub const RECIBIDO_TITLE_GAP_PT: f64 = 2.0;
+const RECIBIDO_DESCENT_PT: f64 = 1.5;
+const RECIBIDO_LOGO_MAX_W_PT: f64 = 120.0;
+/// Bold glyphs are wider than the regular metrics we have.
+const BOLD_WIDTH_FACTOR: f64 = 1.1;
 
 // Membrete (`membrete_stamp.py`)
 const STAMP_H: f64 = 140.0;
@@ -127,6 +141,50 @@ fn highest_vb_top(
         })
 }
 
+/// Logo of `px` pixels at `height` pt keeping its aspect ratio, shrunk to at most `max_w` pt wide.
+fn fit_logo(px: (u32, u32), height: f64, max_w: f64) -> (f64, f64) {
+    let (w, h) = (px.0.max(1) as f64, px.1.max(1) as f64);
+    let lw = height * w / h;
+    if lw > max_w {
+        (max_w, max_w * h / w)
+    } else {
+        (lw, height)
+    }
+}
+
+/// `solo_logo` size in pt: 40 pt high, width from the logo's aspect ratio.
+pub fn solo_logo_size(px: (u32, u32)) -> (f64, f64) {
+    fit_logo(px, SOLO_LOGO_H_PT, SOLO_LOGO_MAX_W_PT)
+}
+
+/// `recibido` logo size in pt: as tall as the V°B° logo.
+pub fn recibido_logo_size(px: (u32, u32)) -> (f64, f64) {
+    fit_logo(px, LOGO_H_PT, RECIBIDO_LOGO_MAX_W_PT)
+}
+
+/// Width in pt of the bold `RECIBIDO` title.
+pub fn recibido_title_width() -> f64 {
+    metrics::line_width_pt(RECIBIDO_TITLE, RECIBIDO_TITLE_PT) * BOLD_WIDTH_FACTOR
+}
+
+/// (width, height) in pt of the reception stamp: logo, title, then the text lines.
+pub fn recibido_size(data: &StampData) -> (f64, f64) {
+    let lines = data.text_lines_recibido();
+    let text_w = lines
+        .iter()
+        .map(|l| metrics::line_width_pt(l, RECIBIDO_FONT_PT))
+        .fold(recibido_title_width(), f64::max);
+    let logo = data.logo_size.map(recibido_logo_size);
+    let logo_w = logo.map_or(0.0, |l| l.0);
+    let logo_h = logo.map_or(0.0, |l| l.1 + LOGO_GAP_VB);
+    let text_h = RECIBIDO_TITLE_PT
+        + RECIBIDO_TITLE_GAP_PT
+        + lines.len().saturating_sub(1) as f64 * RECIBIDO_LEAD_PT
+        + RECIBIDO_FONT_PT
+        + RECIBIDO_DESCENT_PT;
+    (text_w.max(logo_w), logo_h + text_h)
+}
+
 /// `calculate_bounds`: always uses page 1 size and rotation (like 1.x), even when signing another page.
 pub fn calculate(doc: &PdfDocument, data: &StampData) -> StampBounds {
     let geo = doc.geometry(0);
@@ -138,7 +196,8 @@ pub fn calculate(doc: &PdfDocument, data: &StampData) -> StampBounds {
     };
 
     let is_default = data.stamp_x == 0.0 && data.stamp_y == 0.0;
-    let (sx, sy) = match (is_default, data.visto_bueno) {
+    let vb = data.effective_style() == StampStyle::VistoBueno;
+    let (sx, sy) = match (is_default, vb) {
         (true, true) => (DEFAULT_VB_STAMP_X, DEFAULT_VB_STAMP_Y),
         (true, false) => (DEFAULT_STAMP_X, DEFAULT_STAMP_Y),
         _ => (data.stamp_x, data.stamp_y),
@@ -154,7 +213,7 @@ pub fn calculate(doc: &PdfDocument, data: &StampData) -> StampBounds {
         return bounds([x, y, x + text_w, y + block_h], raw_w, raw_h, rotate);
     }
 
-    if data.visto_bueno {
+    if vb {
         let lines = data.text_lines_vb();
         let (text_w, block_h, _) = metrics::text_bounds_vb(&lines, FONT_SIZE_VB_PT);
         let stamp_h = block_h + LOGO_H_PT + LOGO_GAP_VB;
@@ -171,6 +230,17 @@ pub fn calculate(doc: &PdfDocument, data: &StampData) -> StampBounds {
             }
         };
         return bounds([x, y, x + total_w, y + stamp_h], raw_w, raw_h, rotate);
+    }
+
+    let fixed = match data.effective_style() {
+        StampStyle::SoloLogo => data.logo_size.map(solo_logo_size),
+        StampStyle::Recibido => Some(recibido_size(data)),
+        _ => None,
+    };
+    if let Some((w, h)) = fixed {
+        let x = sx * disp_w;
+        let y = disp_h - sy * disp_h - h;
+        return bounds([x, y, x + w, y + h], raw_w, raw_h, rotate);
     }
 
     let lines = data.text_lines();
@@ -196,5 +266,72 @@ pub fn membrete(doc: &PdfDocument) -> StampBounds {
         urx: geo.width - RIGHT_MARGIN,
         ury: geo.height - TOP_MARGIN,
         rotate: 0,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::tests::sample;
+
+    fn a4() -> PdfDocument {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/pdf/a4-1p.pdf");
+        PdfDocument::parse(&std::fs::read(path).unwrap()).unwrap()
+    }
+
+    fn close(a: [f64; 4], b: [f64; 4]) -> bool {
+        a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-6)
+    }
+
+    #[test]
+    fn solo_logo_box_follows_logo_aspect() {
+        let doc = a4();
+        let geo = doc.geometry(0);
+        let mut d = sample(StampStyle::SoloLogo);
+        d.logo_size = Some((300, 150));
+        let b = calculate(&doc, &d);
+        assert!((b.height() - SOLO_LOGO_H_PT).abs() < 1e-9);
+        assert!((b.width() - 80.0).abs() < 1e-9);
+        assert!((b.llx - DEFAULT_STAMP_X * geo.width).abs() < 1e-9);
+        assert!((b.ury - (geo.height - DEFAULT_STAMP_Y * geo.height)).abs() < 1e-9);
+        d.logo_size = Some((2000, 100));
+        assert_eq!(solo_logo_size((2000, 100)), (SOLO_LOGO_MAX_W_PT, 8.0));
+        // Custom position works like firma.
+        d.stamp_x = 0.1;
+        d.stamp_y = 0.5;
+        let b = calculate(&doc, &d);
+        assert!((b.llx - 0.1 * geo.width).abs() < 1e-9);
+        assert!((b.ury - 0.5 * geo.height).abs() < 1e-9);
+    }
+
+    #[test]
+    fn solo_logo_without_logo_is_firma() {
+        let doc = a4();
+        let firma = calculate(&doc, &sample(StampStyle::Firma));
+        let solo = calculate(&doc, &sample(StampStyle::SoloLogo));
+        assert!(close(firma.rect(), solo.rect()));
+    }
+
+    #[test]
+    fn recibido_box_fits_logo_and_text() {
+        let doc = a4();
+        let mut d = sample(StampStyle::Recibido);
+        let (w0, h0) = recibido_size(&d);
+        let b = calculate(&doc, &d);
+        assert!((b.width() - w0).abs() < 1e-9 && (b.height() - h0).abs() < 1e-9);
+        let lines = d.text_lines_recibido().len() as f64;
+        assert!(h0 >= RECIBIDO_TITLE_PT + lines * RECIBIDO_FONT_PT);
+        assert!(w0 >= recibido_title_width());
+        d.logo_size = Some((300, 275));
+        let (w1, h1) = recibido_size(&d);
+        assert!((h1 - h0 - (LOGO_H_PT + LOGO_GAP_VB)).abs() < 1e-9);
+        assert!(w1 >= w0);
+        // Similar footprint to a V°B° stamp.
+        let mut vb = sample(StampStyle::VistoBueno);
+        vb.visto_bueno = true;
+        let vb = calculate(&doc, &vb);
+        assert!(h1 < vb.height() * 1.5 && w1 < vb.width() * 1.5, "{w1}x{h1}");
+        d.cargo = "Jefe de Oficina".into();
+        assert!(recibido_size(&d).1 > h1);
     }
 }
