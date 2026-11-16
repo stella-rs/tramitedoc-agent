@@ -70,6 +70,13 @@ PDFs sintéticos escritos a mano (xref clásica, contenido sin comprimir): `a4-1
 `letter-1p`, `a4-rotated` (`/Rotate 90`), `a4-form` (AcroForm), `a4-utf8` (tildes y ñ) y
 `broken-xref` (offsets desplazados 7 bytes).
 
+Además, las **plantillas reales del SGD** (`sgd-*.pdf`: carta, informe, informe técnico,
+memorándum, memorándum múltiple, oficio, oficio múltiple, proveído y solicitud), exportadas a PDF
+desde `sgd/docs/templates/*.docx` con el conversor de ONLYOFFICE (`x2t`). Son A4, de 1 página salvo
+los «múltiple» (2), y conservan el membrete, el escudo de fondo y los campos `${...}` sin llenar:
+sirven para ver dónde cae el sello sobre un documento real. No forman parte de la referencia de
+`test/out/`. La consola las ofrece en Sistemas → Pruebas y como PDF de muestra en Perfiles.
+
 Para revisar los resultados a simple vista, cada página trae:
 
 - **Cuadrícula** cada 50 pt, con etiquetas cada 100 pt en coordenadas del PDF (las mismas de `/Rect`)
