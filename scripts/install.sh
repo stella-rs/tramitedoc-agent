@@ -2,8 +2,8 @@
 set -e
 
 
-# R2 public URL (replace with the final domain if it changes).
-R2_URL="https://pub-a33641c64e604943ba0aa9535af6c9a7.r2.dev"
+# Public URL of the R2 bucket (custom domain).
+R2_URL="https://sign.stella.org.pe"
 # Channel: latest (default) or beta, e.g. `curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash`.
 CHANNEL="${TRAMITEDOC_CHANNEL:-latest}"
 case "$CHANNEL" in latest|beta) ;; *) echo "Canal no soportado: $CHANNEL (latest|beta)"; exit 1 ;; esac

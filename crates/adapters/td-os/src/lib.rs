@@ -10,6 +10,7 @@ pub mod machine;
 pub mod platform;
 pub mod random;
 pub mod sign_apps;
+pub mod update;
 pub mod windows;
 
 pub use clock::SystemClock;

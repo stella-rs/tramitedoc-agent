@@ -239,6 +239,7 @@ pub async fn run(cfg: AgentConfig, uc: UseCases) -> Result<(), RunError> {
     tokio::select! {
         _ = tokio::signal::ctrl_c() => info!("Señal de interrupción recibida"),
         _ = session_watchdog() => info!("La sesion ya no es la consola activa (cambio de usuario); liberando el puerto."),
+        _ = crate::update::binary_replaced() => info!("El binario del agente fue actualizado; reiniciando con la nueva versión."),
     }
 
     let _ = stop_tx.send(true);

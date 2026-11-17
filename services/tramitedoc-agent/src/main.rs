@@ -1,37 +1,36 @@
-//! tramitedoc desktop agent: WebSocket (SGD web) + local gRPC.
+//! tramitedoc desktop agent: WebSocket (SGD web) + local gRPC, and `update` for the installed update task.
 
 // No console window on Windows (like `pyinstaller --noconsole`): Task Scheduler launches it and it logs to file.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+use std::path::Path;
+
 use tramitedoc_agent::config::{self, AgentConfig, LoadOutcome};
 use tramitedoc_agent::runtime::{self, AgentDeps, VERSION};
+use tramitedoc_agent::update::{self, Outcome};
 use tramitedoc_agent::{build_use_cases, env, logging, policy};
 
+const USAGE: &str = "Uso: tramitedoc-agent [serve | update [--check] | --version]";
+
 fn main() {
-    let arg = std::env::args().nth(1);
-    match arg.as_deref() {
-        None | Some("serve") => {}
-        Some("--version" | "-V") => return println!("tramitedoc-agent {VERSION}"),
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        None | Some("serve") => serve(),
+        Some("update") => std::process::exit(update_command(&args)),
+        Some("--version" | "-V") => println!("tramitedoc-agent {VERSION}"),
         Some(other) => {
-            eprintln!(
-                "Uso: tramitedoc-agent [serve | --version]  (argumento desconocido: {other})"
-            );
+            eprintln!("{USAGE}  (argumento desconocido: {other})");
             std::process::exit(2);
         }
     }
+}
 
-    // Single instance per session (Windows): Task Scheduler may launch it several times at once (logon, unlock, ...).
-    let Some(_instance) = td_os::windows::acquire_single_instance("TramitedocAgentSingleton")
-    else {
-        println!("Tramitedoc Agent ya esta en ejecucion en esta sesion.");
-        return;
-    };
-
+/// config.json, then environment, then the machine policy (last word); logging goes to `log_file`.
+fn load_config(log_file: &Path) -> AgentConfig {
     let (mut cfg, outcome) = AgentConfig::load_or_create(&config::config_path());
-    // Environment overrides config.json; the machine policy below still has the last word.
     let env_warnings = env::apply_process_env(&mut cfg);
     let machine_policy = policy::load(&policy::policy_path());
-    logging::init(&config::log_path(), &cfg.log_level);
+    logging::init(log_file, &cfg.log_level);
     if let LoadOutcome::Invalid(e) = &outcome {
         tracing::warn!("Error leyendo config ({e}). Usando valores por defecto.");
     }
@@ -47,22 +46,90 @@ fn main() {
             );
         }
         Ok(None) => {}
-        // A broken policy must not open the agent to every page: serve only local apps.
+        // A broken policy must not open the agent to every page: serve only local apps (and do not update).
         Err(e) => {
             tracing::error!("Política del equipo ilegible ({e}): solo se atienden apps locales");
             cfg.allowed_origins.clear();
             cfg.trusted_apis.clear();
             cfg.confirm_signing = true;
+            cfg.auto_update = false;
         }
     }
+    cfg
+}
+
+fn runtime() -> tokio::runtime::Runtime {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("runtime de tokio")
+}
+
+/// Exit code: 0 up to date / updated / disabled, 1 error, 2 bad arguments; `--check` prints and exits 10 when one is available.
+fn update_command(args: &[String]) -> i32 {
+    let check_only = match args.get(1).map(String::as_str) {
+        None => false,
+        Some("--check") => true,
+        Some(other) => {
+            eprintln!("{USAGE}  (argumento desconocido: {other})");
+            return 2;
+        }
+    };
+    #[cfg(windows)]
+    if !check_only && let Some(code) = update::relaunch_from_copy(&args[..1]) {
+        return code;
+    }
+    let log = if check_only {
+        config::log_path()
+    } else {
+        update::log_path()
+    };
+    let cfg = load_config(&log);
+    match runtime().block_on(update::run(&cfg, check_only)) {
+        Ok(Outcome::Disabled) => {
+            tracing::info!("Actualización automática desactivada (auto_update)");
+            0
+        }
+        Ok(Outcome::UpToDate { latest }) => {
+            tracing::info!(
+                "v{VERSION} está al día (canal {}: v{latest})",
+                cfg.update_channel
+            );
+            println!(
+                "Al día: v{VERSION} (canal {}: v{latest})",
+                cfg.update_channel
+            );
+            0
+        }
+        Ok(Outcome::Available { version }) => {
+            println!("Nueva versión disponible: v{version} (instalada: v{VERSION})");
+            10
+        }
+        Ok(Outcome::Installed { version }) => {
+            println!("Actualizado a v{version}");
+            0
+        }
+        Err(e) => {
+            tracing::error!("No se pudo actualizar: {e}");
+            eprintln!("No se pudo actualizar: {e}");
+            1
+        }
+    }
+}
+
+fn serve() {
+    // Single instance per session (Windows): Task Scheduler may launch it several times at once (logon, unlock, ...).
+    let Some(_instance) = td_os::windows::acquire_single_instance("TramitedocAgentSingleton")
+    else {
+        println!("Tramitedoc Agent ya esta en ejecucion en esta sesion.");
+        return;
+    };
+
+    let cfg = load_config(&config::log_path());
     tracing::info!("Iniciando Tramitedoc Agent v{VERSION} (Rust)");
     tracing::info!("Ruta de documentos: {}", cfg.documents_path);
 
-    let rt = tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
-        .build()
-        .expect("runtime de tokio");
-    let code = rt.block_on(async {
+    let code = runtime().block_on(async {
         let deps = match AgentDeps::system(&cfg) {
             Ok(d) => d,
             Err(e) => {

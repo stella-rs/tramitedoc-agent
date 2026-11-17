@@ -13,6 +13,10 @@ pub struct MachinePolicy {
     pub allowed_origins: Option<Vec<String>>,
     pub trusted_apis: Option<Vec<String>>,
     pub confirm_signing: Option<bool>,
+    pub update_url: Option<String>,
+    pub update_channel: Option<String>,
+    pub auto_update: Option<bool>,
+    pub allow_unsigned_updates: Option<bool>,
 }
 
 /// `C:\Tramitedoc\policy.json` | `/Library/Application Support/tramitedoc/policy.json` | `/etc/tramitedoc/policy.json`.
@@ -48,6 +52,17 @@ impl MachinePolicy {
         if let Some(v) = self.confirm_signing {
             cfg.confirm_signing = v;
         }
+        if let Some(v) = self.update_url {
+            cfg.update_url = v;
+        }
+        if let Some(v) = self.update_channel {
+            cfg.update_channel = v;
+        }
+        if let Some(v) = self.auto_update {
+            cfg.auto_update = v;
+        }
+        // Only the policy (admin-written) can allow it: a user's config.json never reaches the SYSTEM/root updater anyway.
+        cfg.allow_unsigned_updates = self.allow_unsigned_updates.unwrap_or(false);
     }
 }
 

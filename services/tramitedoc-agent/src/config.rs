@@ -34,7 +34,18 @@ pub struct AgentConfig {
     pub trusted_apis: Vec<String>,
     /// Ask the user in a native dialog before a web page (not a local app) signs.
     pub confirm_signing: bool,
+    /// Update server: `<update_url>/<update_channel>.json` and `v<version>/` (the R2 bucket's domain).
+    pub update_url: String,
+    /// `latest` (everyone) or `beta` (pilot group).
+    pub update_channel: String,
+    /// Let the installed update task apply new versions (the machine policy decides on managed PCs).
+    pub auto_update: bool,
+    /// Accept unsigned updates while the installed agent is unsigned (betas only); only the machine policy sets it.
+    #[serde(skip)]
+    pub allow_unsigned_updates: bool,
 }
+
+pub const DEFAULT_UPDATE_URL: &str = "https://sign.stella.org.pe";
 
 impl Default for AgentConfig {
     fn default() -> Self {
@@ -55,6 +66,10 @@ impl Default for AgentConfig {
             validation_online: true,
             trusted_apis: Vec::new(),
             confirm_signing: true,
+            update_url: DEFAULT_UPDATE_URL.into(),
+            update_channel: "latest".into(),
+            auto_update: true,
+            allow_unsigned_updates: false,
         }
     }
 }

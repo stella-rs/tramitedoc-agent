@@ -6,6 +6,7 @@ pub mod revocation;
 pub mod sessions;
 pub mod tsa;
 pub mod tsl;
+pub mod update;
 
 use reqwest::StatusCode;
 use td_domain::ports::{BoxFuture, Downloader};

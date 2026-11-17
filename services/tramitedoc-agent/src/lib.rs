@@ -7,5 +7,6 @@ pub mod policy;
 pub mod runtime;
 pub mod scheduler;
 pub mod token;
+pub mod update;
 
 pub use runtime::{AgentDeps, UseCases, build_use_cases};
