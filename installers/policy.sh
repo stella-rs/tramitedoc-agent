@@ -1,5 +1,6 @@
 #!/bin/bash
-# Writes the machine policy from ORIGINS, APIS and CONFIRM (sourced by the macOS and Linux install.sh).
+# Writes the machine policy from ORIGINS, APIS, CONFIRM and the update settings UPDATE_URL, CHANNEL, AUTOUPDATE,
+# ALLOW_UNSIGNED (sourced by the macOS and Linux install.sh).
 
 json_list() {
     local out="" item
@@ -15,10 +16,12 @@ json_list() {
     echo "[$out]"
 }
 
-# write_policy <path>: does nothing when ORIGINS, APIS and CONFIRM are all empty (an existing policy is kept).
+json_bool() { [ "$1" = "0" ] && echo false || echo true; }
+
+# write_policy <path>: does nothing when every variable is empty (an existing policy is kept).
 write_policy() {
     local path="$1" fields=""
-    [ -z "${ORIGINS:-}${APIS:-}${CONFIRM:-}" ] && return 0
+    [ -z "${ORIGINS:-}${APIS:-}${CONFIRM:-}${UPDATE_URL:-}${CHANNEL:-}${AUTOUPDATE:-}${ALLOW_UNSIGNED:-}" ] && return 0
     [ -n "${ORIGINS:-}" ] && fields="\"allowed_origins\": $(json_list "$ORIGINS")"
     [ -n "${APIS:-}" ] && fields="${fields:+$fields, }\"trusted_apis\": $(json_list "$APIS")"
     if [ "${CONFIRM:-}" = "0" ]; then
@@ -26,6 +29,10 @@ write_policy() {
     elif [ -n "${CONFIRM:-}" ]; then
         fields="${fields:+$fields, }\"confirm_signing\": true"
     fi
+    [ -n "${UPDATE_URL:-}" ] && fields="${fields:+$fields, }\"update_url\": $(json_list "$UPDATE_URL" | sed 's/^\[\(.*\)\]$/\1/')"
+    [ -n "${CHANNEL:-}" ] && fields="${fields:+$fields, }\"update_channel\": $(json_list "$CHANNEL" | sed 's/^\[\(.*\)\]$/\1/')"
+    [ -n "${AUTOUPDATE:-}" ] && fields="${fields:+$fields, }\"auto_update\": $(json_bool "$AUTOUPDATE")"
+    [ -n "${ALLOW_UNSIGNED:-}" ] && fields="${fields:+$fields, }\"allow_unsigned_updates\": $(json_bool "$ALLOW_UNSIGNED")"
     sudo install -d -m 755 "$(dirname "$path")"
     echo "{$fields}" | sudo tee "$path" > /dev/null
     sudo chmod 644 "$path"

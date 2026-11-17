@@ -45,6 +45,36 @@ Instalar la beta:
 El workflow comprueba que todos los archivos de esa versión existan antes de
 tocar el canal.
 
+## Actualización automática
+
+Los instaladores programan `tramitedoc-agent update`, que lee `<update_url>/<canal>.json`
+(por defecto `https://sign.stella.org.pe/latest.json`) e instala la versión publicada **solo si es
+más nueva** que la instalada (nunca baja de versión: un rollback de `latest.json` solo afecta a las
+instalaciones nuevas; los equipos ya actualizados se reinstalan a mano).
+
+| Sistema | Quién lo ejecuta                                                                | Qué hace                                                                                                                                         |
+| ------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Windows | Tarea `TramitedocAgentUpdate` como **SYSTEM**, 15 min tras arrancar y cada 6 h  | Descarga el instalador a `C:\Tramitedoc\updates`, lo instala en silencio (`/VERYSILENT`, conserva tareas y política) y vuelve a abrir el agente en la sesión activa |
+| macOS   | LaunchDaemon `pe.tramitedoc.update` (root), al cargar y cada 6 h                 | Reemplaza `/usr/local/bin/tramitedoc-agent`; el agente detecta el cambio, se cierra y launchd lo vuelve a abrir                                   |
+| Linux   | `tramitedoc-update.timer` (root), 15 min tras arrancar y cada ~6 h               | Igual que macOS, con systemd (`Restart=always`)                                                                                                  |
+
+Comprobaciones antes de instalar:
+
+1. El archivo coincide con su SHA-256 en `v<versión>/SHA256SUMS` (que el workflow ya publica).
+2. **Windows:** el instalador tiene una firma Authenticode válida **del mismo publicador** que el
+   `tramitedoc-agent.exe` instalado. **macOS:** el binario está firmado por el mismo *Team ID*.
+3. Si el agente instalado **no está firmado** (betas), no se actualiza salvo que la política tenga
+   `allow_unsigned_updates: true` (instalador: `/ALLOW_UNSIGNED=1`). Solo se lee de `policy.json`.
+
+Como la tarea de Windows corre como SYSTEM, el instalador deja `C:\Tramitedoc` escribible solo por
+Administradores y SYSTEM (los usuarios leen y ejecutan): por herencia de `C:\`, antes cualquier
+usuario podía modificarlo.
+
+Probar a mano: `tramitedoc-agent update --check` (sale con `10` si hay una versión nueva) o
+`tramitedoc-agent update` como administrador/root. Logs: `C:\Tramitedoc\logs\update.log`
+(e `update-install.log` del instalador), `/Library/Logs/tramitedoc-update.log`,
+`/var/log/tramitedoc-update.log`. Desactivar en un equipo: `AUTOUPDATE=0` al instalar.
+
 ## Firma de código
 
 Los pasos de firma corren solo si los secretos existen. En **pre-release** son

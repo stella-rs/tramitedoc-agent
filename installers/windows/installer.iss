@@ -59,6 +59,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 [Code]
 const
   TaskName = 'TramitedocAgent';
+  UpdateTaskName = 'TramitedocAgentUpdate';
   SEM_FAILCRITICALERRORS = $0001;
   SEM_NOGPFAULTERRORBOX = $0002;
 
@@ -134,6 +135,67 @@ var
   ResultCode: Integer;
 begin
   Exec('schtasks.exe', '/Delete /TN "' + TaskName + '" /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+// SYSTEM task running "tramitedoc-agent.exe update" 15 min after boot and every 6 h; the agent decides (policy auto_update).
+function BuildUpdateTaskXML(ExePath: String): String;
+begin
+  Result :=
+    '<?xml version="1.0" encoding="UTF-16"?>' + #13#10 +
+    '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">' + #13#10 +
+    '  <Triggers>' + #13#10 +
+    '    <BootTrigger><Enabled>true</Enabled><Delay>PT15M</Delay></BootTrigger>' + #13#10 +
+    '    <TimeTrigger><Enabled>true</Enabled><StartBoundary>2026-01-01T10:00:00</StartBoundary>' +
+    '<Repetition><Interval>PT6H</Interval></Repetition><RandomDelay>PT1H</RandomDelay></TimeTrigger>' + #13#10 +
+    '  </Triggers>' + #13#10 +
+    '  <Principals>' + #13#10 +
+    '    <Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal>' + #13#10 +
+    '  </Principals>' + #13#10 +
+    '  <Settings>' + #13#10 +
+    '    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>' + #13#10 +
+    '    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>' + #13#10 +
+    '    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>' + #13#10 +
+    '    <StartWhenAvailable>true</StartWhenAvailable>' + #13#10 +
+    '    <RunOnlyIfNetworkAvailable>true</RunOnlyIfNetworkAvailable>' + #13#10 +
+    '    <ExecutionTimeLimit>PT1H</ExecutionTimeLimit>' + #13#10 +
+    '  </Settings>' + #13#10 +
+    '  <Actions Context="Author">' + #13#10 +
+    '    <Exec><Command>' + ExePath + '</Command><Arguments>update</Arguments></Exec>' + #13#10 +
+    '  </Actions>' + #13#10 +
+    '</Task>';
+end;
+
+procedure RegisterUpdateTask();
+var
+  XmlPath: String;
+  ResultCode: Integer;
+begin
+  XmlPath := ExpandConstant('{tmp}\tramitedoc-update-task.xml');
+  SaveStringToFile(XmlPath, BuildUpdateTaskXML(ExpandConstant('{app}\{#MyAppExeName}')), False);
+  Exec('schtasks.exe', '/Create /TN "' + UpdateTaskName + '" /XML "' + XmlPath + '" /F',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+procedure RemoveUpdateTask();
+var
+  ResultCode: Integer;
+begin
+  Exec('schtasks.exe', '/Delete /TN "' + UpdateTaskName + '" /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+// A SYSTEM task runs {app}\tramitedoc-agent.exe, and C:\ lets users modify subfolders by inheritance:
+// only Administrators and SYSTEM may write {app}; Users read and execute. Children are reset to inherit that.
+procedure LockDownAppDir();
+var
+  ResultCode: Integer;
+begin
+  Exec('icacls.exe', '"' + ExpandConstant('{app}') + '" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('icacls.exe', '"' + ExpandConstant('{app}') + '\*" /reset /T /C /Q',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  // Files a user created there before keep that user as owner (who could change the ACL back): Administrators own all.
+  Exec('icacls.exe', '"' + ExpandConstant('{app}') + '" /setowner *S-1-5-32-544 /T /C /Q',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
 // Controlled Folder Access: allow agent, ONLYOFFICE and Word via HKLM64 keys (powershell.exe fails under some EDRs).
@@ -231,13 +293,18 @@ end;
 
 procedure WritePolicy();
 var
-  Origins, Apis, Confirm, Json, PolicyPath: String;
+  Origins, Apis, Confirm, UpdateUrl, Channel, AutoUpdate, AllowUnsigned, Json, PolicyPath: String;
   ResultCode: Integer;
 begin
   Origins := ExpandConstant('{param:ORIGINS|}');
   Apis := ExpandConstant('{param:APIS|}');
   Confirm := ExpandConstant('{param:CONFIRM|}');
-  if (Origins = '') and (Apis = '') and (Confirm = '') then
+  UpdateUrl := ExpandConstant('{param:UPDATE_URL|}');
+  Channel := ExpandConstant('{param:CHANNEL|}');
+  AutoUpdate := ExpandConstant('{param:AUTOUPDATE|}');
+  AllowUnsigned := ExpandConstant('{param:ALLOW_UNSIGNED|}');
+  if (Origins = '') and (Apis = '') and (Confirm = '') and (UpdateUrl = '') and (Channel = '')
+    and (AutoUpdate = '') and (AllowUnsigned = '') then
     Exit;
   Json := '';
   if Origins <> '' then
@@ -248,6 +315,18 @@ begin
     AddField(Json, '"confirm_signing": false')
   else if Confirm <> '' then
     AddField(Json, '"confirm_signing": true');
+  if UpdateUrl <> '' then
+    AddField(Json, '"update_url": ' + JsonString(UpdateUrl));
+  if Channel <> '' then
+    AddField(Json, '"update_channel": ' + JsonString(Channel));
+  if AutoUpdate = '0' then
+    AddField(Json, '"auto_update": false')
+  else if AutoUpdate <> '' then
+    AddField(Json, '"auto_update": true');
+  if AllowUnsigned = '1' then
+    AddField(Json, '"allow_unsigned_updates": true')
+  else if AllowUnsigned <> '' then
+    AddField(Json, '"allow_unsigned_updates": false');
   PolicyPath := ExpandConstant('{app}\policy.json');
   SaveStringToFile(PolicyPath, '{' + Json + '}' + #13#10, False);
   // Users can modify files under C:\ by inheritance: only Administrators and SYSTEM write the policy, Users read it.
@@ -265,7 +344,9 @@ begin
       RemoveAutoStartTask();
     ApplyDefenderSettings();
     RemoveFromFirewall();
+    LockDownAppDir();
     WritePolicy();
+    RegisterUpdateTask();
   end;
 end;
 
@@ -278,11 +359,13 @@ begin
     // Stop the agent before deleting files
     Exec('taskkill.exe', '/f /im ' + '{#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     RemoveAutoStartTask();
+    RemoveUpdateTask();
   end;
   if UninstallStep = usPostUninstall then
   begin
     RemoveDefenderSettings();
     RemoveFromFirewall();
     DeleteFile(ExpandConstant('{app}\policy.json'));
+    DelTree(ExpandConstant('{app}\updates'), True, True, True);
   end;
 end;

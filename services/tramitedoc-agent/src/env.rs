@@ -57,6 +57,15 @@ fn set(cfg: &mut AgentConfig, key: &str, v: &str) -> Result<(), String> {
         "VALIDATION__TSL_URL" => cfg.tsl_url = non_empty(v)?,
         "VALIDATION__TRUST_ANCHORS" => cfg.trust_anchors = list(v),
         "VALIDATION__ONLINE" => cfg.validation_online = boolean(v)?,
+        // Automatic updates (allow_unsigned_updates is policy-only).
+        "UPDATE__URL" => cfg.update_url = non_empty(v)?,
+        "UPDATE__CHANNEL" => {
+            if !matches!(v, "latest" | "beta") {
+                return Err(format!("canal latest|beta: {v:?}"));
+            }
+            cfg.update_channel = v.into();
+        }
+        "UPDATE__AUTO" => cfg.auto_update = boolean(v)?,
         _ => return Err("variable desconocida".into()),
     }
     Ok(())

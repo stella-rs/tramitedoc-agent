@@ -777,7 +777,10 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
   "ltv": true,
   "validation_online": true,
   "trusted_apis": [],
-  "confirm_signing": true
+  "confirm_signing": true,
+  "update_url": "https://sign.stella.org.pe",
+  "update_channel": "latest",
+  "auto_update": true
 }
 ```
 
@@ -791,6 +794,9 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
 | `validation_online` | Al validar, consultar AIA, OCSP y CRL en línea. En `false` solo se usa lo que trae el PDF.                            |
 | `confirm_signing`   | Pedir confirmación en un diálogo del sistema antes de que una página web firme. Por defecto `true`.                  |
 | `trusted_apis`      | URLs base de `tramitedoc-api` cuyas sesiones de firma (`sign_session`) acepta el agente. Vacío = ninguna.              |
+| `update_url`        | Servidor de versiones (dominio del bucket de R2): `<update_url>/<canal>.json` y `v<versión>/`.                        |
+| `update_channel`    | `latest` (todos) o `beta` (grupo piloto).                                                                             |
+| `auto_update`       | La tarea de actualización instala las versiones nuevas. En equipos administrados lo decide `policy.json`.             |
 
 ### Variables de entorno
 
@@ -817,10 +823,14 @@ Cada campo se puede sobrescribir con `APP__SECCION__CLAVE` (prioridad:
 | `VALIDATION` | `APP__VALIDATION__TSL_URL`           | `tsl_url`                  |
 |              | `APP__VALIDATION__TRUST_ANCHORS`     | `trust_anchors`            |
 |              | `APP__VALIDATION__ONLINE`            | `validation_online`        |
+| `UPDATE`     | `APP__UPDATE__URL`                   | `update_url`               |
+|              | `APP__UPDATE__CHANNEL`               | `update_channel`           |
+|              | `APP__UPDATE__AUTO`                  | `auto_update`              |
 
 ### Política del equipo
 
-El administrador puede fijar `allowed_origins`, `trusted_apis` y `confirm_signing` para todos los
+El administrador puede fijar `allowed_origins`, `trusted_apis`, `confirm_signing`, `update_url`,
+`update_channel`, `auto_update` y `allow_unsigned_updates` para todos los
 usuarios del equipo en un `policy.json` que **reemplaza** esos campos del `config.json` de cada
 usuario (los que no trae se dejan como estén). Si existe pero no se puede leer, el agente solo
 atiende apps locales.
@@ -833,15 +843,29 @@ atiende apps locales.
 {"allowed_origins": ["https://sgd.example.gob.pe"], "trusted_apis": ["https://firma-api.example.gob.pe"], "confirm_signing": true}
 ```
 
-Los instaladores lo escriben con estos parámetros (sin ellos se conserva la política existente):
+Los instaladores lo escriben con estos parámetros (sin ellos se conserva la política existente; si
+se pasa alguno, la política se reescribe solo con los que se pasan):
 
 ```bat
-tramitedoc-agent-setup-windows.exe /VERYSILENT /ORIGINS="https://sgd.example.gob.pe,https://consola.example.gob.pe" /APIS="https://firma-api.example.gob.pe" /CONFIRM=1
+tramitedoc-agent-setup-windows.exe /VERYSILENT /ORIGINS="https://sgd.example.gob.pe,https://consola.example.gob.pe" /APIS="https://firma-api.example.gob.pe" /CONFIRM=1 /CHANNEL=latest /AUTOUPDATE=1
 ```
 
 ```bash
-make install/macos ORIGINS="https://sgd.example.gob.pe" APIS="https://firma-api.example.gob.pe" CONFIRM=1
+make install/macos ORIGINS="https://sgd.example.gob.pe" APIS="https://firma-api.example.gob.pe" CONFIRM=1 CHANNEL=beta
 ```
+
+| Parámetro (Inno `/X=`, scripts `X=`) | Campo                    |
+| ------------------------------------ | ------------------------ |
+| `ORIGINS`                            | `allowed_origins`        |
+| `APIS`                               | `trusted_apis`           |
+| `CONFIRM` (`0`/`1`)                  | `confirm_signing`        |
+| `UPDATE_URL`                         | `update_url`             |
+| `CHANNEL` (`latest`/`beta`)          | `update_channel`         |
+| `AUTOUPDATE` (`0`/`1`)               | `auto_update`            |
+| `ALLOW_UNSIGNED` (`0`/`1`)           | `allow_unsigned_updates` |
+
+`allow_unsigned_updates` solo se lee de `policy.json` (nunca del `config.json`): permite actualizar
+un agente sin firmar (betas). Ver [actualización automática](release.md#actualización-automática).
 
 Logs: `%LOCALAPPDATA%\Tramitedoc\logs\agent.log` (Windows), `~/Library/Logs/tramitedoc/agent.log`
 (macOS), `~/.config/tramitedoc/logs/agent.log` (Linux).

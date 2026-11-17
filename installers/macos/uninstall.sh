@@ -12,6 +12,10 @@ for p in "$PLIST_PATH" "$LEGACY_PLIST"; do
     rm -f "$p"
 done
 
+echo "Quitando la actualización automática..."
+source "$(dirname "$0")/../update-task.sh"
+remove_update_task
+
 echo "Eliminando binario..."
 sudo rm -f "$BINARY_DEST"
 

@@ -27,6 +27,10 @@ fi
 source "$(dirname "$0")/../policy.sh"
 write_policy "/etc/tramitedoc/policy.json"
 
+# Root job that installs new versions (installers/update-task.sh); AUTOUPDATE=0 in the policy turns it off.
+source "$(dirname "$0")/../update-task.sh"
+install_update_task "$BINARY_DEST"
+
 echo "Copiando assets..."
 cp -R configs/assets/* "$ASSETS_DIR/"
 

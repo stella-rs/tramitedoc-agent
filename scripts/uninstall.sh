@@ -23,6 +23,16 @@ else
     systemctl --user daemon-reload
 fi
 
+echo "Removing automatic updates..."
+if [ "$OS" = "darwin" ]; then
+    sudo launchctl bootout system /Library/LaunchDaemons/pe.tramitedoc.update.plist 2>/dev/null || true
+    sudo rm -f /Library/LaunchDaemons/pe.tramitedoc.update.plist
+else
+    sudo systemctl disable --now tramitedoc-update.timer 2>/dev/null || true
+    sudo rm -f /etc/systemd/system/tramitedoc-update.service /etc/systemd/system/tramitedoc-update.timer
+    sudo systemctl daemon-reload 2>/dev/null || true
+fi
+
 echo "Removing binary..."
 sudo rm -f "$BINARY_DEST"
 

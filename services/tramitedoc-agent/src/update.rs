@@ -94,12 +94,16 @@ pub fn signature_allowed(
     }
 }
 
-/// Where the updater works: a folder only administrators can write (`C:\Tramitedoc\updates`) or the temp dir.
+/// Where the updater downloads: a folder only administrators/root can write, never a shared temp dir (a user could
+/// plant a symlink there). Windows: `C:\Tramitedoc\updates`; Unix: the binary's own folder (`/usr/local/bin`).
 fn work_dir() -> PathBuf {
     if cfg!(windows) {
         PathBuf::from(r"C:\Tramitedoc\updates")
     } else {
-        std::env::temp_dir()
+        std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(Path::to_path_buf))
+            .unwrap_or_else(|| PathBuf::from("/usr/local/bin"))
     }
 }
 
@@ -145,8 +149,10 @@ pub async fn run(cfg: &AgentConfig, check_only: bool) -> Result<Outcome, String>
     let download = dir.join(if cfg!(windows) {
         "tramitedoc-agent-windows-setup.exe"
     } else {
-        "tramitedoc-agent.download"
+        ".tramitedoc-agent.download"
     });
+    // A leftover (or planted) entry is removed, never followed.
+    let _ = std::fs::remove_file(&download);
     td_net::update::download_verified(&url, &download)
         .await
         .map_err(|e| e.to_string())?;
@@ -209,7 +215,9 @@ pub fn relaunch_from_copy(args: &[String]) -> Option<i32> {
     {
         return None; // already the copy
     }
+    // Recreated by SYSTEM: a folder a user created there earlier (owner = that user) is not reused.
     let dir = work_dir();
+    let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).ok()?;
     let copy = dir.join("tramitedoc-updater.exe");
     if let Err(e) = std::fs::copy(&exe, &copy) {
