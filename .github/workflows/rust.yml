@@ -57,7 +57,7 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked
-      # Tests against real stores: a temporary Keychain on macOS; on Windows the test PKI is imported into Cert:\CurrentUser\My.
+      # Real cert stores: temporary Keychain on macOS; test PKI imported into Cert:\CurrentUser\My on Windows.
       - name: PKI de prueba en el almacén MY (Windows)
         if: runner.os == 'Windows'
         shell: pwsh

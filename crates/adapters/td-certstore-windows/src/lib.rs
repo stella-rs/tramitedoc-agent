@@ -1,4 +1,4 @@
-//! Windows "MY" store as a `CertificateStore` (`certificates/windows.py`); DNIe arrives here via the RENIEC minidriver, signing via CNG or legacy CAPI.
+//! Windows "MY" store as a `CertificateStore`; DNIe arrives via the RENIEC minidriver, signs via CNG/CAPI.
 
 #[cfg(windows)]
 mod ffi;

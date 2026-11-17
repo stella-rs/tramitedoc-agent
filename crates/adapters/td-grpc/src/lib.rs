@@ -1,4 +1,4 @@
-//! gRPC adapter for the desktop agent (`serve`, loopback + per-session bearer token file); `convert` and `error` are reused by tramitedoc-api.
+//! Desktop gRPC adapter (loopback + per-session bearer token); `convert`/`error` are reused by tramitedoc-api.
 
 mod auth;
 mod certificates;

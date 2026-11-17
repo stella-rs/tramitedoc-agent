@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Issues FIR-style test .pfx files from the test CA (testdata/test/pki/root-ca). NO legal value: only for
-# development systems that trust root-ca.pem (APP__SIGNING__TRUST_ANCHORS in the API, the agent's trust_anchors).
-#
-# Input: one "DNI|APELLIDOS|NOMBRES" per line on stdin.
-#   echo "70000001|QUISPE HUAMAN|MARIA ELENA" | scripts/gen-test-pfx.sh [out_dir] [password]
-# Output: <out_dir>/<DNI>.pfx (default target/test-pfx, password prueba123), chain included.
+# Test-CA .pfx per stdin line "DNI|APELLIDOS|NOMBRES" -> <out_dir>/<DNI>.pfx (no legal value; dev only).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

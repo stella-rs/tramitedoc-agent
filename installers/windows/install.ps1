@@ -48,7 +48,7 @@ if ($env:ORIGINS -or $env:APIS -or $env:CONFIRM) {
 Write-Host "Copiando assets iniciales..."
 Copy-Item -Path "configs\assets\*" -Destination $AssetsDir -Recurse -Force
 
-# 4. Scheduled task (XML, not plain AtLogOn) so the agent starts for ANY user on logon, Fast User Switching or unlock.
+# 4. Scheduled task (XML, not AtLogOn) so the agent starts for ANY user on logon, user switch or unlock.
 Write-Host "Configurando inicio automatico..."
 $TaskXml = @"
 <?xml version="1.0" encoding="UTF-16"?>

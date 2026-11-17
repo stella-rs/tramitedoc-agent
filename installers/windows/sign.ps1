@@ -1,4 +1,4 @@
-# Signs a file with the eSigner (SSL.com) EV code-signing cert via eSignerCKA Automated Code Signing (TOTP stored locally, no .pfx or prompt); needs signtool.exe in PATH.
+# Signs a file with the SSL.com eSigner EV cert via eSignerCKA (local TOTP, no .pfx/prompt); needs signtool.exe.
 param(
     [Parameter(Mandatory = $true)][string]$FilePath,
     [string]$CertSubjectName = "Gobierno Regional Ayacucho"

@@ -61,7 +61,7 @@ fn reserved_bytes(chain_len: usize, with_timestamp: bool) -> usize {
     8192 + chain_len + if with_timestamp { 12_288 } else { 0 }
 }
 
-/// Appends `field` to an array (inline or indirect): returns the new array if inline, rewrites it in the revision if indirect.
+/// Appends `field` to an array: returns it if inline, rewrites it in the revision if indirect.
 fn append_ref(
     pdf: &PdfDocument,
     rev: &mut Revision,

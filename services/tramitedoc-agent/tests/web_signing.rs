@@ -1,4 +1,4 @@
-//! Signing from web pages: remote origins need the user's approval (fake dialog), local apps don't, and every attempt is logged locally.
+//! Web-page signing: remote origins need user approval (fake dialog), local apps don't; every attempt is logged.
 
 mod common;
 

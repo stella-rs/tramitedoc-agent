@@ -1,4 +1,4 @@
-//! Signing report (ignored by default): signs the 17 reference cases with the test PKI (make test-sign) or real .pfx files (make test-real) and compares them with testdata/test/out.
+//! Signing report (ignored): signs the 17 reference cases (test PKI or real .pfx) and diffs testdata/test/out.
 
 mod common;
 #[path = "signing_report/compare.rs"]

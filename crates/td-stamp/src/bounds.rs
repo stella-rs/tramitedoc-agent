@@ -1,4 +1,4 @@
-//! Stamp box in page coords (`stamper/injector.py`): math runs in display (rotated) space, then converts to unrotated page space for `/Rect`.
+//! Stamp box (`stamper/injector.py`): computed in rotated display space, converted to page space for `/Rect`.
 
 use td_pades::PdfDocument;
 

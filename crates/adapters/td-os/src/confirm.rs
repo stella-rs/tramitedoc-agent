@@ -1,4 +1,4 @@
-//! Native "sign this?" dialog: osascript (macOS), PowerShell WinForms (Windows), zenity/kdialog (Linux); texts go by env var, never through a shell.
+//! Native "sign this?" dialog (osascript, PowerShell WinForms, zenity/kdialog); texts go by env var, no shell.
 
 use std::time::Duration;
 

@@ -1,4 +1,4 @@
-//! Pure X.509 utilities (no network/disk/OS) reproducing 1.x (`cryptography`, `derutil.py`, `tsl.py`) values verbatim for the SGD.
+//! Pure X.509 utilities (no network/disk/OS) reproducing 1.x (`cryptography`, `derutil.py`, `tsl.py`) values.
 
 pub mod cert;
 pub mod der;

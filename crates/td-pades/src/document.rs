@@ -38,7 +38,7 @@ fn last_startxref(bytes: &[u8]) -> Option<usize> {
         .ok()
 }
 
-/// Checks classic xref tables point at real objects: lopdf repairs in memory, but `/Prev` chains to the broken table (pyHanko rejected these).
+/// Checks xref tables point at real objects: lopdf repairs in memory but `/Prev` still hits the broken one.
 fn check_xref_chain(bytes: &[u8], mut offset: usize) -> Result<()> {
     let broken = |detail: String| {
         DomainError::UnsupportedDocument(format!(

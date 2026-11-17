@@ -135,7 +135,7 @@ impl SignedData {
             .or(self.certificates.first())
     }
 
-    /// Verifies the `SignerInfo` signature with `spki`; with signed attrs, `messageDigest` must also equal the caller's `content_digest`.
+    /// Verifies the `SignerInfo` signature; with signed attrs, `messageDigest` must equal `content_digest`.
     pub fn verify(&self, spki: &[u8], content_digest: &[u8]) -> (bool, bool) {
         let s = &self.signer;
         let Some(hash) = s.digest else {

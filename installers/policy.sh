@@ -1,5 +1,5 @@
 #!/bin/bash
-# installers/policy.sh: writes the machine policy from ORIGINS, APIS and CONFIRM (sourced by the macOS and Linux install.sh).
+# Writes the machine policy from ORIGINS, APIS and CONFIRM (sourced by the macOS and Linux install.sh).
 
 json_list() {
     local out="" item

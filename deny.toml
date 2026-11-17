@@ -8,7 +8,7 @@ all-features = true
 unmaintained = "workspace"
 yanked = "deny"
 ignore = [
-  # Marvin attack on `rsa` 0.9 (no fixed stable yet): needs timing many chosen-ciphertext RSA DECRYPTIONS; here `rsa` only SIGNS local digests, no decryption oracle. Revisit with `rsa` 0.10.
+  # Marvin attack on `rsa` 0.9: needs a decryption oracle; we only sign local digests. Revisit with `rsa` 0.10.
   { id = "RUSTSEC-2023-0071", reason = "solo firma local con PKCS#12; sin oráculo de descifrado (ver comentario)" },
 ]
 

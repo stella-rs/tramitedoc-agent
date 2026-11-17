@@ -78,7 +78,7 @@ message SignatureValidation {
   google.protobuf.Timestamp timestamp = 8;
   // The signature includes long-term validation info (DSS).
   bool has_ltv = 9;
-  // intact && signature_valid && coverage != PARTIAL && revocation != REVOKED; `trusted` is separate (client policy).
+  // intact && signature_valid && coverage != PARTIAL && revocation != REVOKED; ignores `trusted` (client policy).
   bool valid = 10;
   // Readable reasons when `valid` is false or there are warnings.
   repeated string problems = 11;

@@ -14,7 +14,7 @@ pub fn from_cn(cn: &str) -> String {
     String::new()
 }
 
-/// Subject serialNumber `PNOPE-12345678`, `PNOJ-...` or `DNI:12345678` (i.e. `^(?:PNOPE|PNOJ|DNI)[-:\s]*(\d{8})$`, case-insensitive).
+/// Subject serialNumber matching `^(?:PNOPE|PNOJ|DNI)[-:\s]*(\d{8})$`, case-insensitive.
 pub fn from_serial(serial_number: &str) -> String {
     let s = serial_number.trim();
     let upper = s.to_ascii_uppercase();

@@ -1,4 +1,4 @@
-//! Simulated V1/V2 DNIe (`test-util`): serves a padded cert in blocks, checks PIN `1234`, may reject DST like a RENIEC batch, signs with real RSA.
+//! Simulated V1/V2 DNIe (`test-util`): padded cert, PIN `1234`, optional DST rejection, real RSA signing.
 
 use std::sync::{Arc, Mutex};
 

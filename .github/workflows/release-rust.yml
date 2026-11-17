@@ -1,6 +1,6 @@
 name: Release (Rust)
 
-# Desktop agent (2.x); the server image is published by the tramitedoc-api repository. 1.x (Python) publishes to the same bucket from tramitedoc-agent-py. `v2.*-beta.N` tags update only beta.json, stable tags also latest.json, PRs build without publishing, promote.yml rolls back.
+# Agent 2.x release: `v2.*-beta.N` tags update beta.json, stable tags also latest.json; PRs only build.
 
 on:
   push:

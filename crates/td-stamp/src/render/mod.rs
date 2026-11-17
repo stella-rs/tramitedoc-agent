@@ -28,7 +28,7 @@ fn leading(size: f64) -> f64 {
     (size + 1.0).max((size * 1.15).round())
 }
 
-/// Standard stamp (logo left, text right), V°B° (logo above, text below), logo only, reception stamp or counter (`membrete_solo`).
+/// Standard (logo left), V°B° (logo above), logo only, reception stamp or counter (`membrete_solo`).
 pub fn render(data: &StampData, bounds: &StampBounds, logo: Option<&Logo>) -> Appearance {
     let mut b = Builder::new();
     if data.membrete_solo {

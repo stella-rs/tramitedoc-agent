@@ -1,7 +1,6 @@
 [workspace]
 resolver = "3"
-# Hexagonal layers (checked by the CI `architecture` job): td-domain ← td-application ← td-proto, td-legacy-json ← adapters/* ← services/*
-# td-pades, td-stamp and td-x509 are the pure core (no network, disk or OS APIs); adapters never depend on each other.
+# Hexagonal layers (CI `architecture` job): domain ← application ← adapters ← services; td-pades/stamp/x509 do no I/O.
 members = ["crates/td-*", "crates/adapters/*", "services/*"]
 
 [workspace.package]

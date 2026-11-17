@@ -73,11 +73,11 @@ message StandardAppearance {
 message VistoBuenoAppearance {
   StampPosition position = 1;
   PageSelection pages = 2;
-  // Reviewer's 1-based position in the V°B° list (fixed stamp slot); 0 stacks above the highest existing one.
+  // Reviewer's 1-based V°B° slot (fixed stamp position); 0 stacks above the highest existing one.
   uint32 order = 3;
 }
 
-// Numbering: only `document_name` + `place_and_date`, no logo or signature block; PDF field `NumeracionDigitalN`.
+// Numbering: only `document_name` + `place_and_date`, no logo/signature block; PDF field `NumeracionDigitalN`.
 message NumeradorAppearance {
   StampPosition position = 1;
   string document_name = 2;
@@ -115,7 +115,7 @@ message SignDocumentRequest {
   string client_name = 13;
   string client_version = 14;
 
-  // Stamp look for standard/visto_bueno: "firma", "visto_bueno", "solo_logo" (logo only) or "recibido"; empty follows `appearance`.
+  // standard/visto_bueno look: "firma", "visto_bueno", "solo_logo" or "recibido"; empty follows `appearance`.
   string stamp_style = 15;
 }
 

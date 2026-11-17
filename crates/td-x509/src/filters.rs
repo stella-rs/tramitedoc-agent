@@ -3,7 +3,7 @@
 use crate::ParsedCert;
 use crate::name::{OID_CN, OID_O};
 
-/// `is_signature_cert`: not a CA; Key Usage with digitalSignature or nonRepudiation; without Key Usage, RENIEC's naming convention.
+/// Not a CA, and KU digitalSignature/nonRepudiation; without Key Usage, RENIEC's naming convention.
 pub fn is_signature_cert(cert: &ParsedCert) -> bool {
     if cert.is_ca() {
         return false;

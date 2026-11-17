@@ -1,4 +1,4 @@
-//! I/O-free PAdES engine (incremental revision + CMS; crypto via `Signer`/`Timestamper`), checked against the testdata/test/out reference.
+//! I/O-free PAdES engine: incremental revision + CMS, crypto via `Signer`/`Timestamper`.
 
 pub mod appearance;
 pub mod cms;

@@ -79,7 +79,7 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
     lines
 }
 
-/// Chunks like `TextWrapper._split` (`wordsep_re`, minus `--`): spaces and words, split after a word hyphen `-(?:(?<=L{2}-)|(?<=L-L-))(?=L-?L)`.
+/// Chunks like `TextWrapper._split` (`wordsep_re` minus `--`): spaces and words, split after word hyphens.
 fn split_exact(text: &str) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
     let mut out = Vec::new();

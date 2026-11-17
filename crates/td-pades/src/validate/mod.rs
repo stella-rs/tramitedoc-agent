@@ -1,4 +1,4 @@
-//! PAdES validation (integrity, signature, coverage, trust, revocation, timestamp); fixes 1.x accepting tampered PDFs and unbuilt chains.
+//! PAdES validation (integrity, signature, coverage, trust, revocation, TSA); stricter than 1.x.
 
 mod chain;
 mod dss;

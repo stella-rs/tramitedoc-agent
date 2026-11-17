@@ -1,4 +1,4 @@
-//! WebSocket server; unlike 1.x (`0.0.0.0`, no `Origin` check) it binds loopback only and 403s web pages not in `allowed_origins` (local apps always pass).
+//! WebSocket server; unlike 1.x it binds loopback only and 403s web origins not in `allowed_origins`.
 
 use std::future::Future;
 use std::net::SocketAddr;

@@ -1,4 +1,4 @@
-//! Peruvian DNIe over PC/SC (`signature/dnie/*.py`); APDU logic runs over [`CardTransport`] (simulated in tests, [`pcsc_card::PcscCard`] for real).
+//! Peruvian DNIe over PC/SC; APDU logic runs over [`CardTransport`] (simulated in tests, PC/SC for real).
 
 pub mod apdu;
 pub mod pcsc_card;

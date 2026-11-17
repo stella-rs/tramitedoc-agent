@@ -1,4 +1,4 @@
-//! Windows integration (session single instance, console session, shell open, foreground; no-ops elsewhere); sole `unsafe` FFI module.
+//! Windows integration (single instance, console session, shell open, focus; no-ops elsewhere); sole FFI module.
 
 /// `CREATE_NO_WINDOW`: spawn processes without a visible console.
 pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -34,7 +34,7 @@ pub fn acquire_single_instance(_name: &str) -> Option<SingleInstance> {
     Some(SingleInstance {})
 }
 
-/// Is this process in the active console session? The TCP port is global, so on user switch the old agent must free it; `true` when unsure.
+/// In the active console session? The port is global, so the old agent frees it on user switch; `true` if unsure.
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub fn is_console_session_active() -> bool {

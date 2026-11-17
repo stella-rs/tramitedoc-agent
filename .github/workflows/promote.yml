@@ -1,6 +1,6 @@
 name: Promover versión (latest / beta)
 
-# Points a channel (`latest.json` or `beta.json`) at a version ALREADY in R2 (promote a beta, or roll back to 1.x from tramitedoc-agent-py), after checking all its files exist.
+# Points latest.json/beta.json at a version already in R2 (promote a beta or roll back to 1.x) once its files exist.
 
 on:
   workflow_dispatch:
@@ -43,7 +43,7 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Comprobar archivos publicados
         run: |
-          # For 1.x (tramitedoc-agent-py) only the files listed in latest.json are required; the standalone .exe isn't in every release.
+          # 1.x only requires the files in latest.json; the standalone .exe isn't in every release.
           FILES=$(grep -v '^tramitedoc-agent.exe$' scripts/release/files.txt)
           [[ "$VERSION" == 1.* ]] || FILES=$(cat scripts/release/files.txt)
           for f in $FILES; do

@@ -10,7 +10,7 @@ pub struct PcscCard {
 }
 
 impl PcscCard {
-    /// First reader, **exclusive**: macOS polls readers (PIV/CAC) and an APDU between VERIFY PIN and MSE SET breaks auth ("MSE SET falló: 6F00").
+    /// First reader, **exclusive**: macOS reader polling between VERIFY PIN and MSE SET breaks auth (6F00).
     pub fn open_first() -> Result<Self> {
         let no_reader = || DomainError::unavailable("No se detectó ningún lector de tarjetas");
         let ctx = pcsc::Context::establish(pcsc::Scope::User).map_err(|_| no_reader())?;

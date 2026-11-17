@@ -1,4 +1,4 @@
-//! Detached CMS `SignedData` with PAdES signed attrs (CAdES-BES); PAdES baseline forbids `signing-time`, the date goes in `/M`.
+//! Detached CMS `SignedData` with CAdES-BES attrs; PAdES baseline forbids `signing-time` (date goes in `/M`).
 
 use sha2::{Digest, Sha256};
 use td_domain::model::{CertificateDer, DigestAlgorithm};

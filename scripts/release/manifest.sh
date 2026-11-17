@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints a version manifest in latest.json format (read by install.sh and tramitedoc-gui fetch-agent.ps1); usage: manifest.sh VERSION PUBLIC_URL [DATE]; works for 1.x rollbacks too.
+# Prints latest.json (read by install.sh and tramitedoc-gui fetch-agent.ps1); also valid for 1.x rollbacks.
 set -euo pipefail
 
 VERSION="${1:?uso: manifest.sh VERSION PUBLIC_URL [FECHA]}"

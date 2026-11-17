@@ -1,4 +1,4 @@
-; Inno Setup script for Tramitedoc Agent (release-rust.yml); same AppId as 1.x (tramitedoc-agent-py): 2.x installs over 1.x, cleans its firewall rule and AV exclusion, and 1.x can reinstall over it (rollback).
+; Same AppId as 1.x: 2.x installs over it (cleaning its firewall rule and AV exclusion) and 1.x can roll back.
 #define MyAppName "Tramitedoc Agent"
 #define MyAppVersion "PLACEHOLDER_VERSION"
 #define MyAppPublisher "Gobierno Regional de Ayacucho - OTIC"
@@ -53,7 +53,7 @@ Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: 
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Registry]
-; Cleanup: older installers wrote this HKCU Run key for the installing (admin) user, pinning the agent to that user's folders and cert store.
+; Old installers wrote this HKCU Run key for the admin user, pinning the agent to that user's folders/cert store.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "TramitedocAgent"; Flags: deletevalue
 
 [Code]
@@ -73,13 +73,13 @@ var
   ExePath: String;
   Attempts: Integer;
 begin
-  // SEM_NOGPFAULTERRORBOX hides the WER dialog when an AV/EDR-injected DLL crashes child processes (0xc0000142) without changing the install outcome.
+  // SEM_NOGPFAULTERRORBOX hides the WER dialog when an AV/EDR-injected DLL crashes child processes (0xc0000142).
   SetErrorMode(SEM_FAILCRITICALERRORS or SEM_NOGPFAULTERRORBOX);
 
   // Remove the scheduled task NOW so its triggers can't revive the agent mid-install; ssPostInstall recreates it.
   RemoveAutoStartTask();
 
-  // taskkill doesn't guarantee the exe handle is released: retry kill+delete for up to ~10s ({app} isn't ready yet, so use the compile-time {#MyAppDir}); Inno's Retry/Skip is the last resort.
+  // taskkill may not release the exe: retry kill+delete ~10s; {app} isn't ready yet, so use compile-time {#MyAppDir}.
   ExePath := '{#MyAppDir}\{#MyAppExeName}';
   Attempts := 0;
   while FileExists(ExePath) and (not DeleteFile(ExePath)) and (Attempts < 20) do
@@ -94,7 +94,7 @@ end;
 
 function BuildTaskXML(ExePath: String): String;
 begin
-  // Scheduled task for ANY user (group S-1-5-32-545) on logon, Fast User Switching and unlock; Parallel lets other sessions start, the agent mutex and WS bind retries handle duplicates.
+  // Task for ANY user (S-1-5-32-545) on logon/switch/unlock; Parallel is safe: agent mutex and WS bind dedupe.
   Result :=
     '<?xml version="1.0" encoding="UTF-16"?>' + #13#10 +
     '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">' + #13#10 +
@@ -136,7 +136,7 @@ begin
   Exec('schtasks.exe', '/Delete /TN "' + TaskName + '" /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// Controlled Folder Access protects Documents\TDOCUMENTOS: allow the agent, ONLYOFFICE and Word via the HKLM64 registry keys directly (powershell.exe fails to start on some EDR-protected machines).
+// Controlled Folder Access: allow agent, ONLYOFFICE and Word via HKLM64 keys (powershell.exe fails under some EDRs).
 const
   CfaAllowedAppsKey = 'SOFTWARE\Microsoft\Windows Defender\Windows Defender Exploit Guard\Controlled Folder Access\AllowedApplications';
   DefenderExclusionPathsKey = 'SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths';
@@ -147,7 +147,7 @@ begin
     RegWriteDWordValue(HKLM64, CfaAllowedAppsKey, ExePath, 0);
 end;
 
-// 1.x excluded {app} from AV (its single-file packed exe tripped heuristics); the native binary doesn't need it, so the exclusion is removed.
+// 1.x excluded {app} from AV (its packed exe tripped heuristics); the native binary doesn't need it, so remove it.
 procedure RemoveDefenderExclusion();
 begin
   RegDeleteValue(HKLM64, DefenderExclusionPathsKey, ExpandConstant('{app}'));
@@ -192,7 +192,7 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// Machine policy (policy.json, overrides each user's config.json): /ORIGINS="https://a,https://b" /APIS="https://api" /CONFIRM=0|1; without them an existing policy is kept.
+// policy.json (overrides config.json) from /ORIGINS="https://a,https://b" /APIS="https://api" /CONFIRM=0|1; else kept.
 function JsonString(S: String): String;
 begin
   StringChangeEx(S, '\', '\\', True);

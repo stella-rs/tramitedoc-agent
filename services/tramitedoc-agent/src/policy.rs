@@ -1,4 +1,4 @@
-//! Machine policy written by the installer (admin): its fields override the user's config.json, so GPO/MDM deployments control which pages and APIs the agent serves.
+//! Installer-written machine policy: overrides the user's config.json so GPO/MDM control allowed pages and APIs.
 
 use std::path::{Path, PathBuf};
 
