@@ -274,9 +274,9 @@ mod tests {
     use super::*;
     use crate::data::tests::sample;
 
+    /// Embedded at compile time: the core crates do no I/O, not even in tests (CI rule).
     fn a4() -> PdfDocument {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/pdf/a4-1p.pdf");
-        PdfDocument::parse(&std::fs::read(path).unwrap()).unwrap()
+        PdfDocument::parse(include_bytes!("../../../testdata/pdf/a4-1p.pdf")).unwrap()
     }
 
     fn close(a: [f64; 4], b: [f64; 4]) -> bool {

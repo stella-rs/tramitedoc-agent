@@ -269,12 +269,15 @@ impl SigningUseCases {
 mod tests {
     use super::*;
 
+    /// Embedded at compile time: the core crates do no I/O, not even in tests (CI rule).
     fn cert(name: &str) -> ParsedCert {
-        let path = format!(
-            "{}/../../testdata/test/pki/{name}.pem",
-            env!("CARGO_MANIFEST_DIR")
-        );
-        let der = td_pades::validate::certificates_from(&std::fs::read(path).unwrap()).remove(0);
+        let pem: &[u8] = match name {
+            "fir" => include_bytes!("../../../../testdata/test/pki/fir.pem"),
+            "fau" => include_bytes!("../../../../testdata/test/pki/fau.pem"),
+            "noku" => include_bytes!("../../../../testdata/test/pki/noku.pem"),
+            other => panic!("certificado de prueba desconocido: {other}"),
+        };
+        let der = td_pades::validate::certificates_from(pem).remove(0);
         ParsedCert::from_der(&der).unwrap()
     }
 

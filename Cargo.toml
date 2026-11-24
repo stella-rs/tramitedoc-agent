@@ -17,7 +17,8 @@ thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 base64 = "0.22"
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+# Dates (chrono is unmaintained: RUSTSEC-2026-0543). Default features: system time zone and, on Windows, a bundled tzdb.
+jiff = "0.2"
 
 # X.509 and cryptography
 x509-cert = { version = "0.2", default-features = false, features = ["std"] }
