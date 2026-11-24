@@ -61,7 +61,7 @@ impl Dispatcher {
     ) {
         let Some(journal) = &self.journal else { return };
         let mut e = JournalEntry {
-            time: chrono::Utc::now().timestamp(),
+            time: jiff::Timestamp::now().as_second(),
             origin: origin.unwrap_or_default().to_string(),
             action: action.to_string(),
             filename: filename.to_string(),

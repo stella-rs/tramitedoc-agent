@@ -63,15 +63,15 @@ pub fn to_python_json_ascii<T: Serialize>(value: &T) -> String {
 
 /// Python's `str(datetime)` for a UTC date: `2026-01-01 00:00:00+00:00`.
 pub fn py_datetime_str(unix: i64) -> String {
-    chrono::DateTime::from_timestamp(unix, 0)
-        .map(|d| d.format("%Y-%m-%d %H:%M:%S+00:00").to_string())
+    jiff::Timestamp::from_second(unix)
+        .map(|d| d.strftime("%Y-%m-%d %H:%M:%S+00:00").to_string())
         .unwrap_or_default()
 }
 
 /// Python's `datetime.isoformat()` for a UTC date: `2026-01-01T00:00:00+00:00`.
 pub fn py_isoformat(unix: i64) -> String {
-    chrono::DateTime::from_timestamp(unix, 0)
-        .map(|d| d.format("%Y-%m-%dT%H:%M:%S+00:00").to_string())
+    jiff::Timestamp::from_second(unix)
+        .map(|d| d.strftime("%Y-%m-%dT%H:%M:%S+00:00").to_string())
         .unwrap_or_default()
 }
 

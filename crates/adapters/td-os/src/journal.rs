@@ -31,8 +31,9 @@ fn quoted(s: &str) -> String {
 }
 
 pub fn line(e: &JournalEntry) -> String {
-    let time = chrono::DateTime::from_timestamp(e.time, 0)
-        .map(|t| t.to_rfc3339())
+    // RFC 3339 in UTC with `+00:00`, as chrono's `to_rfc3339` wrote it.
+    let time = jiff::Timestamp::from_second(e.time)
+        .map(|t| t.strftime("%Y-%m-%dT%H:%M:%S+00:00").to_string())
         .unwrap_or_default();
     format!(
         "{{\"time\":{},\"origin\":{},\"action\":{},\"filename\":{},\"success\":{},\"error\":{},\"cert_subject\":{},\"cert_serial\":{},\"dni\":{},\"pages\":{},\"sha256\":{}}}\n",
