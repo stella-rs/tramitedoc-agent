@@ -31,7 +31,7 @@ where
         let line = serde_json::json!({
             "level": level_name(*event.metadata().level()),
             "msg": msg.0,
-            "time": chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string(),
+            "time": jiff::Zoned::now().strftime("%Y-%m-%d %H:%M:%S").to_string(),
         });
         writeln!(w, "{}", td_ws::protocol::to_python_json(&line))
     }

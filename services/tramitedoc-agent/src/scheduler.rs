@@ -2,7 +2,8 @@
 
 use std::time::Duration;
 
-use chrono::{Local, NaiveTime, TimeDelta};
+use jiff::ToSpan;
+use jiff::civil::Time;
 use td_application::DesktopUseCases;
 use tracing::{error, info, warn};
 
@@ -26,11 +27,18 @@ pub async fn run_cleanup(app: DesktopUseCases, at: Option<(u32, u32)>) {
 
 /// Time until the next occurrence of `h:m` in local time.
 pub fn until_next(h: u32, m: u32) -> Duration {
-    let now = Local::now().naive_local();
-    let target_time = NaiveTime::from_hms_opt(h, m, 0).unwrap_or_default();
-    let mut next = now.date().and_time(target_time);
+    // Wall-clock (civil) arithmetic, as before with chrono's naive local time.
+    let now = jiff::Zoned::now().datetime();
+    let target_time = Time::new(
+        i8::try_from(h).unwrap_or(0),
+        i8::try_from(m).unwrap_or(0),
+        0,
+        0,
+    )
+    .unwrap_or_default();
+    let mut next = now.date().to_datetime(target_time);
     if next <= now {
-        next += TimeDelta::days(1);
+        next = next.checked_add(1.day()).unwrap_or(next);
     }
-    (next - now).to_std().unwrap_or(Duration::from_secs(60))
+    Duration::try_from(now.duration_until(next)).unwrap_or(Duration::from_secs(60))
 }

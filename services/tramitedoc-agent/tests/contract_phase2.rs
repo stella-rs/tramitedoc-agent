@@ -70,7 +70,7 @@ impl CertificateStore for MemoryKeychain {
     }
     fn list<'a>(&'a self, can: &'a str) -> BoxFuture<'a, Result<Vec<CertificateInfo>>> {
         Box::pin(async move {
-            let now = chrono::Utc::now().timestamp();
+            let now = jiff::Timestamp::now().as_second();
             Ok(self
                 .all()
                 .iter()

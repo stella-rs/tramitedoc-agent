@@ -74,7 +74,7 @@ async fn phase1_fixtures_match_python_agent() {
     let norm = Norm {
         docs: agent.docs.display().to_string(),
         http: http.clone(),
-        year: chrono::Local::now().format("%Y").to_string(),
+        year: jiff::Zoned::now().year().to_string(),
     };
 
     let all = load_cases(&cases_dir()).unwrap();
