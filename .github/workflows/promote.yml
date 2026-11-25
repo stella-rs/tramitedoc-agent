@@ -64,3 +64,10 @@ jobs:
           aws s3 cp manifest.json "s3://$BUCKET/$CHANNEL.json" --endpoint-url "$ENDPOINT" \
             --cache-control "no-cache" --content-type application/json
           echo "### $CHANNEL.json → v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar install.sh / uninstall.sh
+        # Installer fixes reach R2 without cutting a release (the scripts are version-independent).
+        run: |
+          for f in install.sh uninstall.sh; do
+            aws s3 cp "scripts/$f" "s3://$BUCKET/$f" --endpoint-url "$ENDPOINT" --cache-control "no-cache" \
+              --content-type text/x-shellscript
+          done

@@ -5,6 +5,7 @@ set -e
 # Public URL of the R2 bucket (custom domain).
 R2_URL="https://sign.stella.org.pe"
 # Channel: latest (default) or beta, e.g. `curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash`.
+# Web systems allowed to use the agent: `... | ORIGINS="https://sgd.example.gob.pe" bash` (also APIS, CONFIRM=0|1).
 CHANNEL="${TRAMITEDOC_CHANNEL:-latest}"
 case "$CHANNEL" in latest|beta) ;; *) echo "Canal no soportado: $CHANNEL (latest|beta)"; exit 1 ;; esac
 LATEST_JSON="${R2_URL}/${CHANNEL}.json"
@@ -99,6 +100,44 @@ DOCS_PATH="$HOME/Documents/TDOCUMENTOS"
 
 
 mkdir -p "$CONFIG_DIR" "$ASSETS_DIR" "$LOG_DIR" "$DOCS_PATH"
+
+
+# Machine policy (copy of installers/policy.sh), e.g. `curl -fsSL <R2>/install.sh | ORIGINS="https://sgd.example.gob.pe" bash`.
+# Without ORIGINS/APIS/CONFIRM an existing policy is kept; with any of them it is rewritten.
+json_list() {
+    local out="" item
+    IFS=',' read -ra items <<< "$1"
+    for item in "${items[@]}"; do
+        item="${item#"${item%%[![:space:]]*}"}"
+        item="${item%"${item##*[![:space:]]}"}"
+        [ -z "$item" ] && continue
+        item="${item//\\/\\\\}"
+        item="${item//\"/\\\"}"
+        out="${out:+$out, }\"$item\""
+    done
+    echo "[$out]"
+}
+
+write_policy() {
+    local path fields=""
+    [ -z "${ORIGINS:-}${APIS:-}${CONFIRM:-}" ] && return 0
+    if [ "$OS" = "darwin" ]; then path="/Library/Application Support/tramitedoc/policy.json"; else path="/etc/tramitedoc/policy.json"; fi
+    [ -n "${ORIGINS:-}" ] && fields="\"allowed_origins\": $(json_list "$ORIGINS")"
+    [ -n "${APIS:-}" ] && fields="${fields:+$fields, }\"trusted_apis\": $(json_list "$APIS")"
+    if [ "${CONFIRM:-}" = "0" ]; then
+        fields="${fields:+$fields, }\"confirm_signing\": false"
+    elif [ -n "${CONFIRM:-}" ]; then
+        fields="${fields:+$fields, }\"confirm_signing\": true"
+    fi
+    fields="${fields}, \"update_channel\": \"${CHANNEL}\""
+    sudo install -d -m 755 "$(dirname "$path")"
+    echo "{$fields}" | sudo tee "$path" > /dev/null
+    sudo chmod 644 "$path"
+    echo -e "${GREEN}✓ Política del equipo en $path${NC}"
+    [ -n "${ORIGINS:-}" ] && echo "  Sistemas permitidos: $ORIGINS"
+}
+
+write_policy
 
 
 # Install the service
