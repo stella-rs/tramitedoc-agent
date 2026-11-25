@@ -829,7 +829,7 @@ Cada campo se puede sobrescribir con `APP__SECCION__CLAVE` (prioridad:
 
 ### Política del equipo
 
-El administrador puede fijar `allowed_origins`, `trusted_apis`, `confirm_signing`, `update_url`,
+El administrador puede fijar `allowed_origins`, `trusted_apis`, `confirm_signing`, `contact_email`, `update_url`,
 `update_channel`, `auto_update` y `allow_unsigned_updates` para todos los
 usuarios del equipo en un `policy.json` que **reemplaza** esos campos del `config.json` de cada
 usuario (los que no trae se dejan como estén). Si existe pero no se puede leer, el agente solo
@@ -847,7 +847,7 @@ Los instaladores lo escriben con estos parámetros (sin ellos se conserva la pol
 se pasa alguno, la política se reescribe solo con los que se pasan):
 
 ```bat
-tramitedoc-agent-setup-windows.exe /VERYSILENT /ORIGINS="https://sgd.example.gob.pe,https://consola.example.gob.pe" /APIS="https://firma-api.example.gob.pe" /CONFIRM=1 /CHANNEL=latest /AUTOUPDATE=1
+tramitedoc-agent-setup-windows.exe /VERYSILENT /ORIGINS="https://sgd.example.gob.pe,https://consola.example.gob.pe" /CONTACT="oti@example.gob.pe" /APIS="https://firma-api.example.gob.pe" /CONFIRM=1 /CHANNEL=latest /AUTOUPDATE=1
 ```
 
 ```bash
@@ -859,6 +859,7 @@ make install/macos ORIGINS="https://sgd.example.gob.pe" APIS="https://firma-api.
 | `ORIGINS`                            | `allowed_origins`        |
 | `APIS`                               | `trusted_apis`           |
 | `CONFIRM` (`0`/`1`)                  | `confirm_signing`        |
+| `CONTACT`                            | `contact_email`          |
 | `UPDATE_URL`                         | `update_url`             |
 | `CHANNEL` (`latest`/`beta`)          | `update_channel`         |
 | `AUTOUPDATE` (`0`/`1`)               | `auto_update`            |

@@ -13,6 +13,8 @@ pub struct MachinePolicy {
     pub allowed_origins: Option<Vec<String>>,
     pub trusted_apis: Option<Vec<String>>,
     pub confirm_signing: Option<bool>,
+    /// Signer contact stamped in signatures (the entity's support email).
+    pub contact_email: Option<String>,
     pub update_url: Option<String>,
     pub update_channel: Option<String>,
     pub auto_update: Option<bool>,
@@ -52,6 +54,9 @@ impl MachinePolicy {
         if let Some(v) = self.confirm_signing {
             cfg.confirm_signing = v;
         }
+        if let Some(v) = self.contact_email {
+            cfg.contact_email = v;
+        }
         if let Some(v) = self.update_url {
             cfg.update_url = v;
         }
@@ -77,7 +82,7 @@ mod tests {
         assert_eq!(load(&path), Ok(None));
         std::fs::write(
             &path,
-            r#"{"allowed_origins": ["https://sgd.gob.pe"], "confirm_signing": false}"#,
+            r#"{"allowed_origins": ["https://sgd.gob.pe"], "confirm_signing": false, "contact_email": "oti@sgd.gob.pe"}"#,
         )
         .unwrap();
         let mut cfg = AgentConfig {
@@ -88,6 +93,7 @@ mod tests {
         load(&path).unwrap().unwrap().apply(&mut cfg);
         assert_eq!(cfg.allowed_origins, ["https://sgd.gob.pe"]);
         assert_eq!(cfg.trusted_apis, ["https://api.gob.pe"]);
+        assert_eq!(cfg.contact_email, "oti@sgd.gob.pe");
         assert!(!cfg.confirm_signing);
         std::fs::write(&path, "{no es json").unwrap();
         assert!(load(&path).is_err());

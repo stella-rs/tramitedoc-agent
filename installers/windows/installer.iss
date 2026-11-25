@@ -254,7 +254,7 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// policy.json (overrides config.json) from /ORIGINS="https://a,https://b" /APIS="https://api" /CONFIRM=0|1; else kept.
+// policy.json (overrides config.json) from /ORIGINS="https://a,https://b" /APIS="https://api" /CONFIRM=0|1 /CONTACT=email; else kept.
 function JsonString(S: String): String;
 begin
   StringChangeEx(S, '\', '\\', True);
@@ -293,17 +293,18 @@ end;
 
 procedure WritePolicy();
 var
-  Origins, Apis, Confirm, UpdateUrl, Channel, AutoUpdate, AllowUnsigned, Json, PolicyPath: String;
+  Origins, Apis, Confirm, Contact, UpdateUrl, Channel, AutoUpdate, AllowUnsigned, Json, PolicyPath: String;
   ResultCode: Integer;
 begin
   Origins := ExpandConstant('{param:ORIGINS|}');
   Apis := ExpandConstant('{param:APIS|}');
   Confirm := ExpandConstant('{param:CONFIRM|}');
+  Contact := ExpandConstant('{param:CONTACT|}');
   UpdateUrl := ExpandConstant('{param:UPDATE_URL|}');
   Channel := ExpandConstant('{param:CHANNEL|}');
   AutoUpdate := ExpandConstant('{param:AUTOUPDATE|}');
   AllowUnsigned := ExpandConstant('{param:ALLOW_UNSIGNED|}');
-  if (Origins = '') and (Apis = '') and (Confirm = '') and (UpdateUrl = '') and (Channel = '')
+  if (Origins = '') and (Apis = '') and (Confirm = '') and (Contact = '') and (UpdateUrl = '') and (Channel = '')
     and (AutoUpdate = '') and (AllowUnsigned = '') then
     Exit;
   Json := '';
@@ -315,6 +316,8 @@ begin
     AddField(Json, '"confirm_signing": false')
   else if Confirm <> '' then
     AddField(Json, '"confirm_signing": true');
+  if Contact <> '' then
+    AddField(Json, '"contact_email": ' + JsonString(Contact));
   if UpdateUrl <> '' then
     AddField(Json, '"update_url": ' + JsonString(UpdateUrl));
   if Channel <> '' then
