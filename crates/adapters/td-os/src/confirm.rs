@@ -20,14 +20,16 @@ pub fn message(a: &SignApproval) -> String {
     )
 }
 
-fn command() -> Option<Command> {
+fn command(text: &str) -> Option<Command> {
     if cfg!(target_os = "macos") {
+        // Texts as argv, not `system attribute`: osascript reads env vars as Mac Roman (á → √°), argv as UTF-8.
         let mut c = Command::new("osascript");
-        c.arg("-e").arg(format!(
-            "display dialog (system attribute \"TD_MSG\") with title (system attribute \"TD_TITLE\") \
+        c.args(["-e", "on run argv"]).arg("-e").arg(format!(
+            "display dialog (item 1 of argv) with title (item 2 of argv) \
              buttons {{\"Cancelar\", \"Firmar\"}} default button \"Firmar\" cancel button \"Cancelar\" \
              with icon caution giving up after {ANSWER_SECS}"
         ));
+        c.args(["-e", "end run"]).arg(text).arg(TITLE);
         Some(c)
     } else if cfg!(windows) {
         let mut c = Command::new("powershell");
@@ -55,7 +57,7 @@ impl SignConfirmer for OsConfirmer {
         Box::pin(async move {
             let text = message(approval);
             // zenity and kdialog take the text as an argument (no shell involved).
-            let mut cmd = match command() {
+            let mut cmd = match command(&text) {
                 Some(c) => c,
                 None => linux_command(&text)?,
             };
