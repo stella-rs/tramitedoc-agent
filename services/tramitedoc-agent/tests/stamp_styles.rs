@@ -117,3 +117,59 @@ async fn unknown_style_is_rejected() {
         "{v}"
     );
 }
+
+/// `logo_base64` (docs/logo.png, 256x256) wins over `logo_url` and `logo_path` (both non-square).
+#[tokio::test]
+async fn logo_base64_wins_over_url_and_path() {
+    let e = env().await;
+    let root = common::repo_root();
+    let png = std::fs::read(root.join("docs/logo.png")).unwrap();
+    let b64 = base64::engine::general_purpose::STANDARD.encode(&png);
+    let vb = root.join("configs/assets/logo-vb.png");
+    for logo in [b64.clone(), format!("data:image/png;base64,{b64}")] {
+        let f = fields(
+            &e.sign(json!({
+                "stamp_style": "solo_logo", "logo_base64": logo,
+                "logo_url": e.logo(), "logo_path": vb.display().to_string(),
+            }))
+            .await,
+        );
+        let r = &f[0].1;
+        assert!((height(r) - 40.0).abs() < 0.01, "{f:?}");
+        assert!((r[2] - r[0] - 40.0).abs() < 0.01, "logo cuadrado: {f:?}");
+    }
+}
+
+#[tokio::test]
+async fn logo_base64_invalid_or_oversized_is_rejected() {
+    let e = env().await;
+    let big = base64::engine::general_purpose::STANDARD.encode(vec![0u8; 512 * 1024 + 1]);
+    for action in ["sign_document", "sign_membrete_document"] {
+        for (logo, msg) in [
+            ("no es base64!", "no es un base64 válido"),
+            (big.as_str(), "512 KB"),
+        ] {
+            let v = e
+                .sign(json!({"action": action, "logo_base64": logo, "logo_url": e.logo()}))
+                .await;
+            assert_eq!(v["status"], "error", "{v}");
+            assert_eq!(v["error"], "invalid_params", "{v}");
+            assert!(v["message"].as_str().unwrap().contains(msg), "{v}");
+        }
+    }
+}
+
+/// The membrete also takes the inline logo.
+#[tokio::test]
+async fn membrete_accepts_logo_base64() {
+    let e = env().await;
+    let png = std::fs::read(common::repo_root().join("docs/logo.png")).unwrap();
+    let b64 = base64::engine::general_purpose::STANDARD.encode(&png);
+    let v = e
+        .sign(json!({
+            "action": "sign_membrete_document", "logo_base64": b64,
+            "lugar_y_fecha": "Lima, 25 de noviembre de 2026", "nombre_doc": "OFICIO N° 001-2026",
+        }))
+        .await;
+    assert_eq!(v["status"], "success", "{v}");
+}

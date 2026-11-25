@@ -258,6 +258,7 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 | `lugar`          | string | No                  | `"Ayacucho, Peru"` | Lugar de la firma.                                                                                                                                                                          |
 | `logo_path`      | string | No                  | `""`               | Ruta local al logo PNG. Usa el logo de assets si vacío.                                                                                                                                     |
 | `logo_url`       | string | No                  | `""`               | URL al logo PNG. Alternativa a `logo_path`.                                                                                                                                                 |
+| `logo_base64`    | string | No                  | `""`               | Logo PNG en base64 (acepta el prefijo `data:image/png;base64,`), máximo 512 KB decodificado. Si viene, tiene prioridad: `logo_url` y `logo_path` se ignoran. Base64 inválido o más de 512 KB → error `invalid_params`. |
 | `visto_bueno`    | bool   | No                  | `false`            | Si `true`, aplica stamp de Visto Bueno (izquierda, apilable).                                                                                                                               |
 | `page_mode`      | string | No                  | `"all"`            | Páginas a firmar: `"all"`, `"first"`, `"last"`, `"list"`.                                                                                                                                   |
 | `pages`          | int[]  | No                  | `[]`               | Números de página (base 1) cuando `page_mode` es `"list"`.                                                                                                                                  |
@@ -347,6 +348,7 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 | `lugar`          | string | No        | `"Ayacucho, Peru"` | Lugar de la firma.                                                             |
 | `logo_path`      | string | No        | `""`               | Ruta local al logo PNG.                                                        |
 | `logo_url`       | string | No        | `""`               | URL al logo PNG.                                                               |
+| `logo_base64`    | string | No        | `""`               | Logo PNG en base64 (acepta el prefijo `data:image/png;base64,`), máximo 512 KB decodificado. Si viene, tiene prioridad: `logo_url` y `logo_path` se ignoran. Base64 inválido o más de 512 KB → error `invalid_params`. |
 | `lugar_y_fecha`  | string | **Sí**    | —                  | Texto de lugar y fecha del documento (ej. `"Ayacucho, 04 de junio del 2025"`). |
 | `nombre_doc`     | string | **Sí**    | —                  | Título/número del documento (ej. `"CARTA N° 000078-2025-GRA/GG-ORADM"`).       |
 

@@ -3,6 +3,7 @@
 mod codec;
 mod documents;
 mod guard;
+mod logo;
 mod params;
 mod signing;
 mod system;
@@ -24,6 +25,7 @@ pub use codec::{decode_base64_lenient, encode_base64};
 use params::Payload;
 
 /// Error with its own kind (almost always `handler_error`).
+#[derive(Debug)]
 struct Failure {
     kind: &'static str,
     message: String,
@@ -143,8 +145,10 @@ impl Dispatcher {
             "open_folder" => self.open_folder(p).await,
             "convert_to_pdf" => self.convert_to_pdf(p).await,
             "list_certificates" => self.list_certificates(p).await,
-            "sign_document" => self.sign(SignKind::Document, p, origin).await,
-            "sign_membrete_document" => self.sign(SignKind::Membrete, p, origin).await,
+            "sign_document" => return Some(self.sign(SignKind::Document, p, origin).await),
+            "sign_membrete_document" => {
+                return Some(self.sign(SignKind::Membrete, p, origin).await);
+            }
             "sign_session" => self.sign_session(p, origin).await,
             "list_document_signatures" => self.list_signatures(p).await,
             "validate_document" => self.validate(p).await,

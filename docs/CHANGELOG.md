@@ -2,6 +2,14 @@
 
 Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-agent-py`.
 
+## Sin publicar
+
+### Nuevo
+
+- WebSocket: `sign_document` y `sign_membrete_document` aceptan `logo_base64` (PNG en base64,
+  con o sin prefijo `data:image/png;base64,`, hasta 512 KB). Tiene prioridad sobre `logo_url` y
+  `logo_path`; si es inválido o supera el límite, la respuesta es un error `invalid_params`.
+
 ## 2.0.0-beta.1
 
 Reescritura completa en Rust, compatible con los clientes actuales: mismo protocolo WebSocket,

@@ -6,6 +6,7 @@ use td_application::{SessionRequest, SignKind, SignOptions};
 use td_domain::{DomainError, Result};
 
 use super::codec::encode_base64;
+use super::logo::inline_logo;
 use super::params::Payload;
 use super::{Dispatcher, Failure, obj};
 use crate::protocol::{py_datetime_str, py_isoformat, to_python_json_ascii};
@@ -31,7 +32,13 @@ impl Dispatcher {
         kind: SignKind,
         p: &Payload<'_>,
         origin: Option<&str>,
-    ) -> Result<Map<String, Value>> {
+    ) -> std::result::Result<Map<String, Value>, Failure> {
+        // `logo_base64` wins: `logo_url`/`logo_path` are neither read nor downloaded.
+        let logo_content = inline_logo(p)?;
+        let (logo_url, logo_path) = match logo_content {
+            Some(_) => (String::new(), String::new()),
+            None => (p.text("logo_url"), p.text("logo_path")),
+        };
         let opts = SignOptions {
             url: p.text("url"),
             local_path: p.text("local_path"),
@@ -44,8 +51,9 @@ impl Dispatcher {
             ruc: p.text("ruc"),
             motivo: p.text_or("motivo", "Firma Digital"),
             lugar: p.text("lugar"),
-            logo_url: p.text("logo_url"),
-            logo_path: p.text("logo_path"),
+            logo_url,
+            logo_path,
+            logo_content,
             stamp_x: p.number("stamp_x"),
             stamp_y: p.number("stamp_y"),
             visto_bueno: p.truthy("visto_bueno"),
