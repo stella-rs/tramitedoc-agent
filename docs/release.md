@@ -20,6 +20,15 @@ funcionan con las dos.
 Cada versión queda en `v<versión>/` con los binarios, `SHA256SUMS` y
 `manifest.json` (el contenido que tendrá el canal).
 
+Además, cada tag crea la **release de GitHub** «Tramitedoc Agent <versión>»
+(`scripts/release/github.sh`), como en stella-sign: la sección de la versión en
+`docs/CHANGELOG.md` como notas y los archivos con la versión en el nombre
+(`tramitedoc-agent-<versión>-macos-arm64`, `…-windows-x64-setup.exe`, …) más
+`SHA256SUMS.txt`. Las `-alpha`/`-beta`/`-rc` son pre-releases, así que GitHub no
+las muestra en la portada del repositorio hasta la primera versión estable.
+Para rehacer la release de un tag ya publicado:
+`scripts/release/github.sh <versión> <carpeta con los archivos de R2>`.
+
 Instalar la beta:
 
 - **Windows**: el instalador de `beta.json` → `downloads.windows`.
