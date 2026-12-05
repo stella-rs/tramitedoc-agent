@@ -20,8 +20,12 @@ pub struct AgentConfig {
     pub tsa_url: String,
     /// Local gRPC (127.0.0.1); 0 = disabled.
     pub grpc_port: u16,
-    /// Allowed WebSocket origins; empty = any (compatibility).
+    /// Web pages that may use the agent: empty or `*` = any domain (the default, one installer for every institution);
+    /// `https://sgd.example.gob.pe` or `https://*.gob.pe` restrict them.
     pub allowed_origins: Vec<String>,
+    /// Only local apps, whatever `allowed_origins` says (unreadable machine policy); never saved.
+    #[serde(skip)]
+    pub local_only: bool,
     /// Signature `/ContactInfo`; empty = omitted.
     pub contact_email: String,
     /// Trust roots in addition to the TSL (paths to PEM or DER certificates).
@@ -60,6 +64,7 @@ impl Default for AgentConfig {
             tsa_url: String::new(),
             grpc_port: DEFAULT_GRPC_PORT,
             allowed_origins: Vec::new(),
+            local_only: false,
             contact_email: String::new(),
             trust_anchors: Vec::new(),
             ltv: true,

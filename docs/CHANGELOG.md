@@ -4,7 +4,17 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ## Sin publicar
 
+### Cambiado
+
+- **El agente atiende páginas de cualquier dominio** sin configurarlo: un único instalador sirve
+  a todas las entidades. `allowed_origins` vacío (o `"*"`) = cualquier dominio; en la
+  2.0.0-beta.1 la lista vacía solo aceptaba apps locales. La firma desde una página web sigue
+  pidiendo confirmación (`confirm_signing`).
+
 ### Nuevo
+
+- `allowed_origins` acepta subdominios con comodín: `https://*.unsch.edu.pe` (no el dominio raíz,
+  otro esquema ni otro puerto).
 
 - WebSocket: `sign_document` y `sign_membrete_document` aceptan `logo_base64` (PNG en base64,
   con o sin prefijo `data:image/png;base64,`, hasta 512 KB). Tiene prioridad sobre `logo_url` y

@@ -1,4 +1,5 @@
-//! WebSocket server; unlike 1.x it binds loopback only and 403s web origins not in `allowed_origins`.
+//! WebSocket server; unlike 1.x it binds loopback only. Any web origin is served unless `allowed_origins` restricts them
+//! (one installer for every institution, whatever its domain); remote pages still need the user's approval to sign.
 
 use std::future::Future;
 use std::net::SocketAddr;
@@ -22,8 +23,11 @@ pub const MAX_MESSAGE_BYTES: usize = 20 * 1024 * 1024;
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
     pub addresses: Vec<SocketAddr>,
-    /// Web origins allowed (e.g. `https://sgd.example.gob.pe`); local apps (localhost, Tauri) always pass, empty = only those.
+    /// Web origins allowed: empty or `*` = any; `https://sgd.example.gob.pe` or `https://*.gob.pe` (subdomains) restrict them.
+    /// Local apps (localhost, Tauri) always pass.
     pub allowed_origins: Vec<String>,
+    /// Only local apps (e.g. an unreadable machine policy): ignores `allowed_origins`.
+    pub local_only: bool,
     pub bind_attempts: u32,
     pub bind_retry_delay: Duration,
 }
@@ -36,6 +40,7 @@ impl ServerConfig {
                 SocketAddr::from((std::net::Ipv6Addr::LOCALHOST, port)),
             ],
             allowed_origins: Vec::new(),
+            local_only: false,
             bind_attempts: 5,
             bind_retry_delay: Duration::from_millis(1500),
         }
@@ -44,7 +49,36 @@ impl ServerConfig {
 
 pub struct WsServer {
     listeners: Vec<TcpListener>,
-    origins: Arc<Vec<String>>,
+    origins: Arc<Origins>,
+}
+
+/// Which web pages may connect.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Origins {
+    /// Any page (the default): the institution's domain needs no configuration.
+    Any,
+    /// Only these (lowercase, without trailing `/`; `https://*.x` = subdomains of `x`).
+    List(Vec<String>),
+    /// Only local apps.
+    LocalOnly,
+}
+
+impl Origins {
+    pub fn from_config(allowed: &[String], local_only: bool) -> Self {
+        if local_only {
+            return Self::LocalOnly;
+        }
+        let list: Vec<String> = allowed
+            .iter()
+            .map(|o| o.trim().trim_end_matches('/').to_ascii_lowercase())
+            .filter(|o| !o.is_empty())
+            .collect();
+        if list.is_empty() || list.iter().any(|o| o == "*") {
+            Self::Any
+        } else {
+            Self::List(list)
+        }
+    }
 }
 
 impl WsServer {
@@ -74,16 +108,12 @@ impl WsServer {
                 Err(e) => warn!("No se pudo escuchar en {addr}: {e}"),
             }
         }
-        if cfg.allowed_origins.is_empty() {
-            warn!(
-                "allowed_origins está vacío: solo se aceptan apps locales; agregar los sistemas web que firman con este agente"
-            );
+        let origins = Origins::from_config(&cfg.allowed_origins, cfg.local_only);
+        match &origins {
+            Origins::Any => info!("Se aceptan páginas web de cualquier dominio"),
+            Origins::List(l) => info!("Páginas web permitidas: {}", l.join(", ")),
+            Origins::LocalOnly => warn!("Solo se aceptan apps locales"),
         }
-        let origins = cfg
-            .allowed_origins
-            .iter()
-            .map(|o| o.trim_end_matches('/').to_ascii_lowercase())
-            .collect();
         Ok(Self {
             listeners,
             origins: Arc::new(origins),
@@ -131,7 +161,7 @@ async fn handle_connection(
     stream: TcpStream,
     peer: SocketAddr,
     dispatcher: Dispatcher,
-    origins: Arc<Vec<String>>,
+    origins: Arc<Origins>,
 ) {
     let config = WebSocketConfig::default()
         .max_message_size(Some(MAX_MESSAGE_BYTES))
@@ -207,38 +237,102 @@ pub fn is_local_origin(origin: &str) -> bool {
     ) && !rest.contains('/')
 }
 
-/// No `Origin` (not a browser) or a local app: allowed; a web page only if listed (case- and trailing-`/`-insensitive).
-pub fn origin_allowed(allowed: &[String], origin: Option<&str>) -> bool {
+/// No `Origin` (not a browser) or a local app: allowed; a web page per `origins` (case- and trailing-`/`-insensitive).
+pub fn origin_allowed(origins: &Origins, origin: Option<&str>) -> bool {
     match origin {
         None => true,
         Some(o) if is_local_origin(o) => true,
-        Some(o) => {
-            let o = o.trim_end_matches('/').to_ascii_lowercase();
-            allowed.contains(&o)
-        }
+        Some(o) => match origins {
+            Origins::Any => true,
+            Origins::LocalOnly => false,
+            Origins::List(list) => {
+                let o = o.trim_end_matches('/').to_ascii_lowercase();
+                list.iter().any(|p| pattern_matches(p, &o))
+            }
+        },
     }
+}
+
+/// `https://*.gob.pe` matches `https://sgd.gob.pe` and `https://a.b.gob.pe` (not `https://gob.pe`, another scheme or a port).
+fn pattern_matches(pattern: &str, origin: &str) -> bool {
+    let Some((scheme, suffix)) = pattern.split_once("://*.") else {
+        return pattern == origin;
+    };
+    let Some(host) = origin
+        .strip_prefix(scheme)
+        .and_then(|r| r.strip_prefix("://"))
+    else {
+        return false;
+    };
+    let valid = |c: char| c.is_ascii_alphanumeric() || c == '-' || c == '.';
+    host.strip_suffix(suffix)
+        .and_then(|sub| sub.strip_suffix('.'))
+        .is_some_and(|sub| !sub.is_empty() && sub.chars().all(valid) && !sub.starts_with('.'))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn list(v: &[&str]) -> Origins {
+        Origins::from_config(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>(), false)
+    }
+
     #[test]
-    fn origins() {
-        let list = vec!["https://sgd.gob.pe".to_string()];
-        assert!(!origin_allowed(&[], Some("https://evil.example")));
-        assert!(origin_allowed(&[], Some("http://localhost:1420")));
-        assert!(origin_allowed(&[], Some("tauri://localhost")));
-        assert!(origin_allowed(&[], Some("http://127.0.0.1:5173/")));
-        assert!(origin_allowed(&[], Some("http://[::1]:8080")));
-        assert!(!origin_allowed(&[], Some("http://localhost.evil.example")));
+    fn any_origin_by_default() {
+        let any = list(&[]);
+        assert_eq!(any, Origins::Any);
+        assert_eq!(list(&["*"]), Origins::Any);
+        assert_eq!(list(&["https://a.pe", "*"]), Origins::Any);
+        assert!(origin_allowed(&any, Some("https://sgd.unsch.edu.pe")));
+        assert!(origin_allowed(
+            &any,
+            Some("https://tramite.otra-entidad.gob.pe")
+        ));
+        assert!(origin_allowed(&any, None));
+    }
+
+    #[test]
+    fn local_only() {
+        let local = Origins::from_config(&["*".into()], true);
+        assert_eq!(local, Origins::LocalOnly);
+        assert!(!origin_allowed(&local, Some("https://evil.example")));
+        assert!(origin_allowed(&local, Some("http://localhost:1420")));
+        assert!(origin_allowed(&local, Some("tauri://localhost")));
+        assert!(origin_allowed(&local, Some("http://127.0.0.1:5173/")));
+        assert!(origin_allowed(&local, Some("http://[::1]:8080")));
         assert!(!origin_allowed(
-            &[],
+            &local,
+            Some("http://localhost.evil.example")
+        ));
+        assert!(!origin_allowed(
+            &local,
             Some("https://evil.example:443@localhost")
         ));
-        assert!(origin_allowed(&list, Some("https://SGD.gob.pe/")));
-        assert!(origin_allowed(&list, None));
-        assert!(!origin_allowed(&list, Some("https://evil.example")));
-        assert!(!origin_allowed(&list, Some("null")));
+        assert!(origin_allowed(&local, None));
+    }
+
+    #[test]
+    fn restricted_list() {
+        let l = list(&["https://sgd.gob.pe/"]);
+        assert!(origin_allowed(&l, Some("https://SGD.gob.pe/")));
+        assert!(origin_allowed(&l, None));
+        assert!(!origin_allowed(&l, Some("https://evil.example")));
+        assert!(!origin_allowed(&l, Some("null")));
+    }
+
+    #[test]
+    fn subdomain_wildcard() {
+        let l = list(&["https://*.unsch.edu.pe"]);
+        assert!(origin_allowed(&l, Some("https://sgd.unsch.edu.pe")));
+        assert!(origin_allowed(&l, Some("https://a.b.unsch.edu.pe")));
+        assert!(!origin_allowed(&l, Some("https://unsch.edu.pe")));
+        assert!(!origin_allowed(&l, Some("http://sgd.unsch.edu.pe")));
+        assert!(!origin_allowed(&l, Some("https://sgd.unsch.edu.pe:8443")));
+        assert!(!origin_allowed(&l, Some("https://evilunsch.edu.pe")));
+        assert!(!origin_allowed(
+            &l,
+            Some("https://sgd.unsch.edu.pe.evil.example")
+        ));
     }
 }
