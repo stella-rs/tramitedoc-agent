@@ -24,13 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: No instalado
-        run: bash scripts/uninstall.sh | tee out.txt && grep -q "is not installed" out.txt
+        run: sh scripts/uninstall.sh | tee out.txt && grep -q "is not installed" out.txt
       - name: Instalar
         env:
           TRAMITEDOC_CHANNEL: beta
           AUTOUPDATE: "0"
         run: |
-          bash scripts/install.sh | tee out.txt
+          sh scripts/install.sh | tee out.txt
           grep -q "SHA-256 verified" out.txt
           /usr/local/bin/tramitedoc-agent --version
       - name: El agente responde
@@ -43,7 +43,7 @@ jobs:
           launchctl list 2>/dev/null | grep -i tramitedoc || true
       - name: Desinstalar
         run: |
-          bash scripts/uninstall.sh | tee out.txt
+          sh scripts/uninstall.sh | tee out.txt
           grep -q "Stopped and removed" out.txt
           test ! -e /usr/local/bin/tramitedoc-agent
           if pgrep -x tramitedoc-agent; then echo "::error::el agente sigue corriendo"; exit 1; fi

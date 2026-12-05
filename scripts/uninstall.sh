@@ -1,19 +1,20 @@
-#!/bin/bash
+#!/bin/sh
 # Uninstalls the Tramitedoc signing agent on macOS or Linux:
 #
-#   curl -fsSL https://sign.stella.org.pe/uninstall.sh | bash
+#   curl -fsSL https://sign.stella.org.pe/uninstall.sh | sh
 #
 # Stops the agent and removes the program, its start at login and the automatic updates. Each user's
 # configuration, signature log and documents are kept; the script says where they are.
-# NO_COLOR turns colors off.
-set -euo pipefail
+# POSIX sh, so `| sh` and `| bash` both work. NO_COLOR turns colors off.
+set -eu
 
 base="${TRAMITEDOC_URL:-https://sign.stella.org.pe}"
 base="${base%/}"
 bin=/usr/local/bin/tramitedoc-agent
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
-  b=$'\033[1m' d=$'\033[2m' r=$'\033[0m' red=$'\033[31m' green=$'\033[32m' cyan=$'\033[36m'
+  b=$(printf '\033[1m') d=$(printf '\033[2m') r=$(printf '\033[0m')
+  red=$(printf '\033[31m') green=$(printf '\033[32m') cyan=$(printf '\033[36m')
 else
   b= d= r= red= green= cyan=
 fi
@@ -28,23 +29,29 @@ case "$(uname -s)" in
     plist="$HOME/Library/LaunchAgents/pe.tramitedoc.agent.plist"
     legacy="$HOME/Library/LaunchAgents/pe.gob.regionayacucho.tramitedoc.plist"
     daemon=/Library/LaunchDaemons/pe.tramitedoc.update.plist
-    installed=("$bin" "$plist" "$legacy" "$daemon")
-    data=("$HOME/Library/Application Support/tramitedoc" "$HOME/Library/Logs/tramitedoc")
+    # One path per line (macOS paths have spaces).
+    installed="$bin
+$plist
+$legacy
+$daemon"
+    data="$HOME/Library/Application Support/tramitedoc
+$HOME/Library/Logs/tramitedoc"
     ;;
   Linux)
     os=linux
     unit="$HOME/.config/systemd/user/tramitedoc.service"
-    installed=("$bin" "$unit" /etc/systemd/system/tramitedoc-update.timer)
-    data=("$HOME/.config/tramitedoc")
+    installed="$bin
+$unit
+/etc/systemd/system/tramitedoc-update.timer"
+    data="$HOME/.config/tramitedoc"
     ;;
   *) fail "unsupported system: $(uname -s) (on Windows use Apps & features)" ;;
 esac
 
-found=
-for f in "${installed[@]}"; do [ ! -e "$f" ] || found=1; done
+found=$(printf '%s\n' "$installed" | while IFS= read -r f; do [ ! -e "$f" ] || echo 1; done)
 if [ -z "$found" ]; then
   ok "The Tramitedoc signing agent is not installed"
-  printf '\n  %sInstall:%s curl -fsSL %s/install.sh | bash\n\n' "$d" "$r" "$base"
+  printf '\n  %sInstall:%s curl -fsSL %s/install.sh | sh\n\n' "$d" "$r" "$base"
   exit 0
 fi
 
@@ -71,14 +78,12 @@ else
   sudo rm -f /etc/systemd/system/tramitedoc-update.service /etc/systemd/system/tramitedoc-update.timer
   sudo systemctl daemon-reload 2>/dev/null || true
 fi
-ok "Removed its start at login and the automatic updates"
-
 sudo pkill -x tramitedoc-agent 2>/dev/null || sudo pkill -f "$bin" 2>/dev/null || true
 sudo rm -f "$bin"
-ok "Stopped and removed ${d}$bin${r}"
+ok "Stopped and removed, including its start at login and automatic updates"
 
-for f in "${data[@]}"; do
+printf '%s\n' "$data" | while IFS= read -r f; do
   [ ! -d "$f" ] || note "Kept your settings and signature log in $f (delete it if you no longer need it)"
 done
 [ ! -d "$HOME/Documents/TDOCUMENTOS" ] || note "Kept your documents in $HOME/Documents/TDOCUMENTOS"
-printf '\n  %sInstall again:%s curl -fsSL %s/install.sh | bash\n\n' "$d" "$r" "$base"
+printf '\n  %sInstall again:%s curl -fsSL %s/install.sh | sh\n\n' "$d" "$r" "$base"
