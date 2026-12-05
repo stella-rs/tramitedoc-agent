@@ -14,6 +14,10 @@ DIR="${2:?falta DIR}"
 VERSION="${VERSION#v}"
 TAG="v$VERSION"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+# Explicit repository: the upload runs from a temporary folder outside the checkout.
+export GH_REPO="${GH_REPO:-${GITHUB_REPOSITORY:-$(cd "$root" && gh repo view --json nameWithOwner -q .nameWithOwner)}}"
+channel=
+case "$VERSION" in *-*) channel='TRAMITEDOC_CHANNEL=beta ' ;; esac
 
 # R2 name -> release name.
 release_name() {
@@ -43,8 +47,7 @@ done <"$root/scripts/release/files.txt"
     /^## / { if (on) exit; on = ($2 == v) ; next }
     on' "$root/docs/CHANGELOG.md" | sed -e '/./,$!d'
   printf '\n---\n\n'
-  printf 'Instalar en macOS o Linux:\n\n```sh\ncurl -fsSL https://sign.stella.org.pe/install.sh | %sbash\n```\n\n' \
-    "$(case "$VERSION" in *-*) echo 'TRAMITEDOC_CHANNEL=beta ' ;; esac)"
+  printf 'Instalar en macOS o Linux:\n\n```sh\ncurl -fsSL https://sign.stella.org.pe/install.sh | %sbash\n```\n\n' "$channel"
   printf 'En Windows, `tramitedoc-agent-%s-windows-x64-setup.exe`. Verificar las descargas con `SHA256SUMS.txt`.\n' "$VERSION"
 } >"$out/NOTES.md"
 grep -q . "$out/NOTES.md" || { echo "::error::CHANGELOG sin sección $VERSION" >&2; exit 1; }
