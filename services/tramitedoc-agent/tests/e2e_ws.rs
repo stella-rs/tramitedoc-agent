@@ -21,6 +21,7 @@ async fn start(
     let cfg = ServerConfig {
         addresses: vec!["127.0.0.1:0".parse().unwrap()],
         allowed_origins: origins.iter().map(|s| s.to_string()).collect(),
+        local_only: false,
         bind_attempts: 1,
         bind_retry_delay: Duration::ZERO,
     };
@@ -116,13 +117,32 @@ async fn origin_allowlist() {
 }
 
 #[tokio::test]
-async fn empty_allowlist_admits_only_local_apps() {
+async fn empty_allowlist_admits_any_domain() {
     let (addr, _stop, _agent) = start(&[]).await;
+    assert!(
+        connect(addr, Some("https://sgd.unsch.edu.pe"))
+            .await
+            .is_ok()
+    );
+    assert!(
+        connect(addr, Some("https://tramite.otra.gob.pe"))
+            .await
+            .is_ok()
+    );
+    assert!(connect(addr, Some("http://localhost:1420")).await.is_ok());
+    assert!(connect(addr, None).await.is_ok());
+}
+
+#[tokio::test]
+async fn subdomain_wildcard() {
+    let (addr, _stop, _agent) = start(&["https://*.unsch.edu.pe"]).await;
+    assert!(
+        connect(addr, Some("https://sgd.unsch.edu.pe"))
+            .await
+            .is_ok()
+    );
     let denied = connect(addr, Some("https://evil.example")).await.err();
     assert!(denied.expect("debe rechazarse").contains("403"));
-    assert!(connect(addr, Some("http://localhost:1420")).await.is_ok());
-    assert!(connect(addr, Some("tauri://localhost")).await.is_ok());
-    assert!(connect(addr, None).await.is_ok());
 }
 
 #[tokio::test]

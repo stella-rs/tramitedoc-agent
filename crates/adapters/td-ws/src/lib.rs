@@ -6,4 +6,4 @@ pub mod protocol;
 pub mod server;
 
 pub use dispatch::Dispatcher;
-pub use server::{ServerConfig, WsServer};
+pub use server::{Origins, ServerConfig, WsServer};

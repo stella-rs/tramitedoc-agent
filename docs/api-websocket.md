@@ -6,10 +6,15 @@ Versión del agente: `2.x`. El protocolo es el mismo de las versiones 1.x: el SG
 El agente expone un servidor WebSocket en `ws://localhost:8765` (puerto configurable).
 
 - Escucha **solo en loopback** (`127.0.0.1` y `::1`): no es accesible desde otros equipos.
-- **Solo atiende a las páginas web de `allowed_origins`** (ver [Configuración](#configuración));
-  las demás reciben HTTP 403. Siempre se aceptan las apps locales (`tauri://localhost`,
-  `http://localhost:*`, `127.0.0.1`, `[::1]`) y los clientes sin `Origin` (programas locales).
-  **2.x:** la lista vacía ya no acepta cualquier página: hay que agregar los sistemas que firman.
+- **Atiende a páginas web de cualquier dominio** (por defecto): un mismo instalador sirve a
+  todas las entidades, sin configurar el dominio de cada SGD. Para restringirlo, `allowed_origins`
+  (ver [Configuración](#configuración)) acepta orígenes exactos (`https://sgd.example.gob.pe`) o
+  subdominios (`https://*.example.gob.pe`); las demás páginas reciben HTTP 403. Siempre se aceptan
+  las apps locales (`tauri://localhost`, `http://localhost:*`, `127.0.0.1`, `[::1]`) y los
+  clientes sin `Origin` (programas locales).
+  Con el acceso abierto, cualquier página que visite el usuario puede usar los comandos del agente
+  (listar certificados, abrir y leer documentos de su carpeta); la firma sigue pidiendo
+  confirmación con `confirm_signing`, que conviene no desactivar.
 - **Confirmación (2.x):** con `confirm_signing` (activo por defecto), cuando una página web pide
   `sign_document`, `sign_membrete_document` o `sign_session`, el agente muestra un diálogo del
   sistema operativo con la página, el documento y el certificado; si el usuario no acepta en 60 s
@@ -789,7 +794,7 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
 | Campo               | Descripción                                                                                                           |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `grpc_port`         | gRPC local en `127.0.0.1`. `0` lo desactiva.                                                                          |
-| `allowed_origins`   | Páginas web que pueden usar el agente (p. ej. `"https://sgd.example.gob.pe"`). Vacío = solo apps locales. |
+| `allowed_origins`   | Páginas web que pueden usar el agente. Vacío o `"*"` = cualquier dominio (por defecto). Para restringir: `"https://sgd.example.gob.pe"` o `"https://*.example.gob.pe"` (subdominios; no el dominio raíz, otro esquema ni otro puerto). |
 | `tsa_url`           | TSA RFC 3161 por defecto (vacío = PAdES-B-B).                                                                         |
 | `trust_anchors`     | Certificados raíz adicionales a la TSL (rutas PEM o DER).                                                             |
 | `ltv`               | Con TSA, incrustar cadenas y revocación (PAdES-B-LT).                                                                 |
@@ -835,7 +840,7 @@ El administrador puede fijar `allowed_origins`, `trusted_apis`, `confirm_signing
 `update_channel`, `auto_update` y `allow_unsigned_updates` para todos los
 usuarios del equipo en un `policy.json` que **reemplaza** esos campos del `config.json` de cada
 usuario (los que no trae se dejan como estén). Si existe pero no se puede leer, el agente solo
-atiende apps locales.
+atiende apps locales. Sin `allowed_origins` en la política, el agente acepta cualquier dominio.
 
 - **Windows:** `C:\Tramitedoc\policy.json` (solo Administradores y SYSTEM pueden escribirlo)
 - **macOS:** `/Library/Application Support/tramitedoc/policy.json`

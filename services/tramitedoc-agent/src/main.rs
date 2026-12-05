@@ -49,7 +49,7 @@ fn load_config(log_file: &Path) -> AgentConfig {
         // A broken policy must not open the agent to every page: serve only local apps (and do not update).
         Err(e) => {
             tracing::error!("Política del equipo ilegible ({e}): solo se atienden apps locales");
-            cfg.allowed_origins.clear();
+            cfg.local_only = true;
             cfg.trusted_apis.clear();
             cfg.confirm_signing = true;
             cfg.auto_update = false;

@@ -5,7 +5,7 @@ set -e
 # Public URL of the R2 bucket (custom domain).
 R2_URL="https://sign.stella.org.pe"
 # Channel: latest (default) or beta, e.g. `curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash`.
-# Web systems allowed to use the agent: `... | ORIGINS="https://sgd.example.gob.pe" bash` (also APIS, CONFIRM=0|1, CONTACT=email).
+# Any web system may use the agent; to restrict: `... | ORIGINS="https://*.example.gob.pe" bash` (also APIS, CONFIRM=0|1, CONTACT=email).
 CHANNEL="${TRAMITEDOC_CHANNEL:-latest}"
 case "$CHANNEL" in latest|beta) ;; *) echo "Canal no soportado: $CHANNEL (latest|beta)"; exit 1 ;; esac
 LATEST_JSON="${R2_URL}/${CHANNEL}.json"
