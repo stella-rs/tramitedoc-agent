@@ -13,6 +13,11 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ### Nuevo
 
+- **DNIe 3.0 en macOS y Linux**: el agente lista su certificado de firma y firma con él por
+  PC/SC, con los comandos del manual de APDUs de RENIEC (applet IAS, PIN de 12 bytes, llave
+  `0x82`, RSA PKCS#1 v1.5 con SHA-256). Antes se detectaba y se ocultaba. Si una tarjeta exige
+  canal seguro (PACE con el CAN), al firmar se responde un mensaje que indica usar Windows.
+  Portado de stella-sign 0.4.0.
 - `allowed_origins` acepta subdominios con comodín: `https://*.unsch.edu.pe` (no el dominio raíz,
   otro esquema ni otro puerto).
 
