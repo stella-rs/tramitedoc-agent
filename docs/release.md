@@ -24,7 +24,7 @@ Instalar la beta:
 
 - **Windows**: el instalador de `beta.json` → `downloads.windows`.
 - **macOS / Linux**: `curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash`.
-- **tramitedoc-gui**: `$env:AGENT_VERSION="2.0.0-beta.1"` antes de `fetch-agent.ps1`.
+- **tramitedoc-gui**: `$env:AGENT_VERSION="2.0.0-beta.2"` antes de `fetch-agent.ps1`.
 
 ## Publicar
 

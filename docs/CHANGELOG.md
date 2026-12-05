@@ -4,6 +4,10 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ## Sin publicar
 
+## 2.0.0-beta.2 - 2026-12-05
+
+Un único instalador para todas las entidades, DNIe 3.0 en macOS y Linux y firma más rápida.
+
 ### Nuevo
 
 - **DNIe 3.0 en macOS y Linux**: el agente lista su certificado de firma y firma con él por
