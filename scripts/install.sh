@@ -119,6 +119,22 @@ else
   note "Installing in $install_dir needs administrator rights."
   command sudo -p "  Password for $(id -un): " -v || fail "administrator rights are required"
 fi
+# Linux: the agent links libpcsclite (smart card readers, DNIe); without it it does not start.
+if [ "$os" = linux ] && ! { ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null; } | grep -q 'libpcsclite\.so\.1'; then
+  note "Installing the smart card library (PC/SC) the agent needs."
+  if command -v apt-get >/dev/null 2>&1; then
+    sudo apt-get install -y -qq libpcsclite1 pcscd >/dev/null
+  elif command -v dnf >/dev/null 2>&1; then
+    sudo dnf install -y -q pcsc-lite pcsc-lite-libs >/dev/null
+  elif command -v zypper >/dev/null 2>&1; then
+    sudo zypper --non-interactive install pcsc-lite >/dev/null
+  elif command -v pacman >/dev/null 2>&1; then
+    sudo pacman -S --noconfirm --needed pcsclite >/dev/null
+  else
+    fail "install libpcsclite (pcsc-lite) with your package manager and run this again"
+  fi
+  ok "PC/SC library installed"
+fi
 chmod 755 "$tmp/$file"
 sudo mkdir -p "$install_dir"
 sudo mv "$tmp/$file" "$bin"
@@ -290,7 +306,8 @@ fi
 # Any HTTP answer on the WebSocket port (a plain GET gets 400) means the agent is listening.
 health="http://127.0.0.1:$port"
 running=
-for _ in $(seq 1 20); do
+# The first start of a new binary can take a few seconds while macOS checks it.
+for _ in $(seq 1 60); do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 1 "$health/" 2>/dev/null || true)
   if [ -n "$code" ] && [ "$code" != 000 ]; then running=1; break; fi
   sleep 0.5

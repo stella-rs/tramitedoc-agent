@@ -33,9 +33,14 @@ jobs:
           bash scripts/install.sh | tee out.txt
           grep -q "SHA-256 verified" out.txt
           /usr/local/bin/tramitedoc-agent --version
-      - name: El agente responde (macOS)
-        if: runner.os == 'macOS'
+      - name: El agente responde
         run: grep -q "is running" out.txt
+      - name: Log del agente
+        if: failure()
+        run: |
+          cat "$HOME/Library/Logs/tramitedoc/agent.log" "$HOME/.config/tramitedoc/logs/agent.log" 2>/dev/null || true
+          journalctl --user -u tramitedoc --no-pager -n 50 2>/dev/null || true
+          launchctl list 2>/dev/null | grep -i tramitedoc || true
       - name: Desinstalar
         run: |
           bash scripts/uninstall.sh | tee out.txt
