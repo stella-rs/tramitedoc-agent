@@ -160,6 +160,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "iscc falló ($LASTEXITCODE)" }
           Copy-Item dist\release\tramitedoc-agent-setup-windows.exe dist\tramitedoc-agent-windows-setup.exe
 
+      - name: Probar el instalador (PR)
+        # Silent install on the runner: it must start the agent and see it listening on 8765.
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        shell: pwsh
+        run: |
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $p = Start-Process dist\tramitedoc-agent-windows-setup.exe -Wait -PassThru `
+            -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$env:RUNNER_TEMP\install.log"
+          Write-Host "Instalador: código $($p.ExitCode) en $([int]$sw.Elapsed.TotalSeconds) s"
+          Select-String -Path "$env:RUNNER_TEMP\install.log" -Pattern 'agente|tarea' | ForEach-Object Line
+          if ($p.ExitCode -ne 0) { throw "el instalador terminó con $($p.ExitCode)" }
+          $c = New-Object Net.Sockets.TcpClient
+          try { $c.Connect('127.0.0.1', 8765); Write-Host 'El agente escucha en 8765' } catch { throw 'el agente no escucha en 8765' } finally { $c.Dispose() }
+
       - name: Firmar instalador (eSigner)
         if: runner.os == 'Windows' && env.ES_USERNAME != ''
         uses: sslcom/esigner-codesign@develop
