@@ -4,21 +4,6 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ## Sin publicar
 
-### Cambiado
-
-- **El agente atiende páginas de cualquier dominio** sin configurarlo: un único instalador sirve
-  a todas las entidades. `allowed_origins` vacío (o `"*"`) = cualquier dominio; en la
-  2.0.0-beta.1 la lista vacía solo aceptaba apps locales. La firma desde una página web sigue
-  pidiendo confirmación (`confirm_signing`).
-### Corregido
-
-- **Instalador de Windows**: con «Iniciar con Windows», al terminar inicia el agente en las
-  sesiones abiertas (por la tarea programada, nunca como administrador) y espera hasta 30 s a que
-  responda, así el SGD lo detecta en cuanto el usuario vuelve, también en instalaciones
-  silenciosas (`/VERYSILENT`). Antes solo se iniciaba con la casilla del final del asistente.
-  Portado de stella-sign 0.5.0.
-
-
 ### Nuevo
 
 - **DNIe 3.0 en macOS y Linux**: el agente lista su certificado de firma y firma con él por
@@ -34,6 +19,10 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ### Cambiado
 
+- **El agente atiende páginas de cualquier dominio** sin configurarlo: un único instalador sirve
+  a todas las entidades. `allowed_origins` vacío (o `"*"`) = cualquier dominio; en la
+  2.0.0-beta.1 la lista vacía solo aceptaba apps locales. La firma desde una página web sigue
+  pidiendo confirmación (`confirm_signing`).
 - **Firma más rápida** (portado de stella-sign 0.5.0; medido con `cargo test --release -p
   tramitedoc-agent --test perf -- --ignored --nocapture`): firmar las 3 páginas de un A4 pasa de
   ~14 a ~10 ms, una firma más sobre un PDF con 12 revisiones de ~23 a ~9 ms y 20 documentos de
@@ -49,6 +38,14 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
   obtenida para la primera, y los certificados de emisor (AIA) y las CRL descargados se
   reutilizan durante 10 minutos. El OCSP se pide siempre de nuevo, para que sea posterior a cada
   firma.
+
+### Corregido
+
+- **Instalador de Windows**: con «Iniciar con Windows», al terminar inicia el agente en las
+  sesiones abiertas (por la tarea programada, nunca como administrador) y espera hasta 30 s a que
+  responda, así el SGD lo detecta en cuanto el usuario vuelve, también en instalaciones
+  silenciosas (`/VERYSILENT`). Antes solo se iniciaba con la casilla del final del asistente.
+  Portado de stella-sign 0.5.0.
 
 ## 2.0.0-beta.1
 
