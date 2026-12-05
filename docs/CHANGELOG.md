@@ -10,6 +10,14 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
   a todas las entidades. `allowed_origins` vacío (o `"*"`) = cualquier dominio; en la
   2.0.0-beta.1 la lista vacía solo aceptaba apps locales. La firma desde una página web sigue
   pidiendo confirmación (`confirm_signing`).
+### Corregido
+
+- **Instalador de Windows**: con «Iniciar con Windows», al terminar inicia el agente en las
+  sesiones abiertas (por la tarea programada, nunca como administrador) y espera hasta 30 s a que
+  responda, así el SGD lo detecta en cuanto el usuario vuelve, también en instalaciones
+  silenciosas (`/VERYSILENT`). Antes solo se iniciaba con la casilla del final del asistente.
+  Portado de stella-sign 0.5.0.
+
 
 ### Nuevo
 
