@@ -303,13 +303,11 @@ else
   ok "Automatic updates every 6 hours ${d}(turn off with AUTOUPDATE=0)${r}"
 fi
 
-# Any HTTP answer on the WebSocket port (a plain GET gets 400) means the agent is listening.
-health="http://127.0.0.1:$port"
+# The agent only speaks WebSocket: a plain HTTP GET gets the connection closed. A TCP connection
+# to the port is enough to know it is listening.
 running=
-# The first start of a new binary can take a few seconds while macOS checks it.
 for _ in $(seq 1 60); do
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 1 "$health/" 2>/dev/null || true)
-  if [ -n "$code" ] && [ "$code" != 000 ]; then running=1; break; fi
+  if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then running=1; break; fi
   sleep 0.5
 done
 if [ -n "$running" ]; then
