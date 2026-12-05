@@ -173,3 +173,24 @@ async fn membrete_accepts_logo_base64() {
         .await;
     assert_eq!(v["status"], "success", "{v}");
 }
+
+/// One revision per page, one logo XObject for all of them (`/TdImageId`).
+#[tokio::test]
+async fn the_logo_is_embedded_once_for_every_page() {
+    let e = env().await;
+    let v = e
+        .sign(json!({"url": format!("{}/a4-3p.pdf", e.http), "page_mode": "all", "logo_url": e.logo()}))
+        .await;
+    assert_eq!(fields(&v).len(), 3);
+    let pdf = base64::engine::general_purpose::STANDARD
+        .decode(v["data"].as_str().unwrap())
+        .unwrap();
+    let doc = td_pades::PdfDocument::parse(&pdf).unwrap();
+    let logos = doc
+        .doc
+        .objects
+        .values()
+        .filter(|o| o.as_stream().is_ok_and(|s| s.dict.has(b"TdImageId")))
+        .count();
+    assert_eq!(logos, 1, "un solo XObject del logo para las tres firmas");
+}

@@ -1,13 +1,37 @@
 //! Signing inputs: signer selection (PFX or device certificate), logos and the PAdES audit location.
 
 use std::path::Path;
+use std::sync::{Arc, LazyLock, Mutex};
 
+use sha2::{Digest, Sha256};
 use td_domain::ports::Signer;
 use td_domain::{DomainError, Result};
+use td_stamp::render::Logo;
 use td_x509::models::KEYCHAIN_PREFIX;
 use tracing::info;
 
 use super::{SignOptions, SigningUseCases, Storage};
+
+/// PNGs kept decoded: the installed logos and the custom ones sent again and again.
+const KEPT_PNGS: usize = 16;
+
+/// Decodes `png` once per content: the decoded logo also keeps its resampled, compressed sizes,
+/// so the same logo is not decoded, resampled and deflated on every document.
+pub(super) fn decoded(png: &[u8]) -> Result<Arc<Logo>> {
+    type Kept = Mutex<Vec<([u8; 32], Arc<Logo>)>>;
+    static DECODED: LazyLock<Kept> = LazyLock::new(Mutex::default);
+    let key: [u8; 32] = Sha256::digest(png).into();
+    let mut kept = DECODED.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, logo)) = kept.iter().find(|(k, _)| *k == key) {
+        return Ok(logo.clone());
+    }
+    let logo = Arc::new(Logo::from_png(png)?);
+    if kept.len() == KEPT_PNGS {
+        kept.remove(0);
+    }
+    kept.push((key, logo.clone()));
+    Ok(logo)
+}
 
 impl SigningUseCases {
     pub(super) async fn signer(
@@ -80,7 +104,7 @@ impl SigningUseCases {
     }
 
     /// Installed logo: `logo-vb.png` for V°B°, `logo.png` otherwise (firma, solo_logo, recibido).
-    pub(super) async fn default_logo(&self, visto_bueno: bool) -> Option<td_stamp::render::Logo> {
+    pub(super) async fn default_logo(&self, visto_bueno: bool) -> Option<Arc<Logo>> {
         let file = if visto_bueno {
             "logo-vb.png"
         } else {
@@ -91,7 +115,7 @@ impl SigningUseCases {
             .read(&self.config.assets_dir.join(file))
             .await
             .ok()?;
-        td_stamp::render::Logo::from_png(&bytes).ok()
+        decoded(&bytes).ok()
     }
 
     /// PAdES "Ubicación" (FirmaONPE format): `<product> <version>, <provider>, <OS>, <user>, <ip>, <host> | <client>`.

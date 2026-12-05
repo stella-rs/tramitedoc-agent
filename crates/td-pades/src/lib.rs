@@ -12,6 +12,6 @@ pub mod revision;
 pub mod sign;
 pub mod validate;
 
-pub use appearance::{Appearance, Image, StandardFont};
+pub use appearance::{Appearance, Blob, Image, StandardFont};
 pub use document::{PageGeometry, PdfDocument, SignatureField};
 pub use sign::{SignatureSpec, SigningTime, sign_pdf};

@@ -1,23 +1,40 @@
 //! Form XObject for the signature appearance, with its fonts and images.
 
-use std::io::Write;
-
-use lopdf::{Dictionary, Object, ObjectId, Stream};
+use lopdf::{Dictionary, Object, ObjectId, Stream, StringFormat};
 
 use crate::appearance::{Appearance, Image};
+use crate::document::PdfDocument;
 use crate::revision::Revision;
 
 pub(super) fn name(n: &str) -> Object {
     Object::Name(n.as_bytes().to_vec())
 }
 
-fn deflate(data: &[u8]) -> Vec<u8> {
-    let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
-    e.write_all(data).expect("compresión en memoria");
-    e.finish().expect("compresión en memoria")
+/// Key in our image dictionaries that identifies the pixels (viewers ignore unknown keys).
+const IMAGE_ID_KEY: &str = "TdImageId";
+
+/// An image this tool already embedded in an earlier revision of the document (the logo of an
+/// earlier page or signer).
+fn existing_image(pdf: &PdfDocument, id: &str) -> Option<ObjectId> {
+    pdf.doc.objects.iter().find_map(|(oid, obj)| {
+        let v = obj
+            .as_stream()
+            .ok()?
+            .dict
+            .get(IMAGE_ID_KEY.as_bytes())
+            .ok()?
+            .as_str()
+            .ok()?;
+        (v == id.as_bytes()).then_some(*oid)
+    })
 }
 
-fn image_object(rev: &mut Revision, img: &Image) -> ObjectId {
+/// Image XObject, reusing the one an earlier revision of the document already embedded.
+fn image_object(rev: &mut Revision, pdf: &PdfDocument, img: &Image) -> ObjectId {
+    let key = img.id();
+    if let Some(id) = existing_image(pdf, &key) {
+        return id;
+    }
     let mut dict = Dictionary::new();
     dict.set("Type", name("XObject"));
     dict.set("Subtype", name("Image"));
@@ -36,15 +53,29 @@ fn image_object(rev: &mut Revision, img: &Image) -> ObjectId {
         sm.set("BitsPerComponent", Object::Integer(8));
         sm.set("Filter", name("FlateDecode"));
         let smask = rev.alloc();
-        rev.put(smask, &Object::Stream(Stream::new(sm, deflate(alpha))));
+        rev.put(
+            smask,
+            &Object::Stream(Stream::new(sm, alpha.deflated().to_vec())),
+        );
         dict.set("SMask", Object::Reference(smask));
     }
+    dict.set(
+        IMAGE_ID_KEY,
+        Object::String(key.into_bytes(), StringFormat::Literal),
+    );
     let id = rev.alloc();
-    rev.put(id, &Object::Stream(Stream::new(dict, deflate(&img.rgb))));
+    rev.put(
+        id,
+        &Object::Stream(Stream::new(dict, img.rgb.deflated().to_vec())),
+    );
     id
 }
 
-pub(super) fn appearance_object(rev: &mut Revision, ap: &Appearance) -> ObjectId {
+pub(super) fn appearance_object(
+    rev: &mut Revision,
+    pdf: &PdfDocument,
+    ap: &Appearance,
+) -> ObjectId {
     let mut fonts = Dictionary::new();
     for f in &ap.fonts {
         let mut fd = Dictionary::new();
@@ -58,7 +89,7 @@ pub(super) fn appearance_object(rev: &mut Revision, ap: &Appearance) -> ObjectId
     }
     let mut xobjects = Dictionary::new();
     for (res, img) in &ap.images {
-        let id = image_object(rev, img);
+        let id = image_object(rev, pdf, img);
         xobjects.set(res.as_str(), Object::Reference(id));
     }
     let mut resources = Dictionary::new();

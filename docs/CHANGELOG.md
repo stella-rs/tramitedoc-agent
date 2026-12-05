@@ -32,6 +32,24 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
   con o sin prefijo `data:image/png;base64,`, hasta 512 KB). Tiene prioridad sobre `logo_url` y
   `logo_path`; si es inválido o supera el límite, la respuesta es un error `invalid_params`.
 
+### Cambiado
+
+- **Firma más rápida** (portado de stella-sign 0.5.0; medido con `cargo test --release -p
+  tramitedoc-agent --test perf -- --ignored --nocapture`): firmar las 3 páginas de un A4 pasa de
+  ~14 a ~10 ms, una firma más sobre un PDF con 12 revisiones de ~23 a ~9 ms y 20 documentos de
+  3 páginas de ~262 a ~200 ms.
+  - Leer un PDF ya no es cuadrático en el número de revisiones: la comprobación de la tabla xref
+    solo decodifica la tabla y su trailer (antes, hasta 1 MB por cada revisión, y cada página
+    firmada agrega una).
+  - El logo se decodifica, reescala y comprime una sola vez y se reutiliza entre páginas,
+    documentos y solicitudes.
+  - El logo se incrusta una sola vez por documento (`/TdImageId`): firmar varias páginas, o
+    varios firmantes con el mismo logo, ya no repite la imagen y el archivo pesa menos.
+- **LTV con menos consultas de red**: las firmas de un mismo documento reutilizan la revocación
+  obtenida para la primera, y los certificados de emisor (AIA) y las CRL descargados se
+  reutilizan durante 10 minutos. El OCSP se pide siempre de nuevo, para que sea posterior a cada
+  firma.
+
 ## 2.0.0-beta.1
 
 Reescritura completa en Rust, compatible con los clientes actuales: mismo protocolo WebSocket,
