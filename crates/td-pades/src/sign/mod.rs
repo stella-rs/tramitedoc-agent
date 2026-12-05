@@ -110,7 +110,7 @@ pub async fn sign_pdf(
     let mut rev = Revision::new(&pdf);
 
     // Appearance, signature and field.
-    let ap_id = appearance_object(&mut rev, &spec.appearance);
+    let ap_id = appearance_object(&mut rev, &pdf, &spec.appearance);
     let sig_id = rev.alloc();
     let field_id = rev.alloc();
 
@@ -254,11 +254,12 @@ pub async fn sign_pdf(
             der.len()
         )));
     }
-    let hex: Vec<u8> = der
-        .iter()
-        .flat_map(|b| format!("{b:02X}").into_bytes())
-        .collect();
-    out[contents_at + 1..contents_at + 1 + hex.len()].copy_from_slice(&hex);
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let slot = &mut out[contents_at + 1..contents_at + 1 + der.len() * 2];
+    for (pair, b) in slot.as_chunks_mut::<2>().0.iter_mut().zip(&der) {
+        pair[0] = HEX[(b >> 4) as usize];
+        pair[1] = HEX[(b & 0x0f) as usize];
+    }
     Ok(out)
 }
 

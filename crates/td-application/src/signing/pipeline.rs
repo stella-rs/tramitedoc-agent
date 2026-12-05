@@ -138,7 +138,7 @@ impl SigningUseCases {
             style: if document { style } else { StampStyle::Firma },
             logo_size: None,
         };
-        let logo = logo.and_then(|bytes| td_stamp::render::Logo::from_png(&bytes).ok());
+        let logo = logo.and_then(|bytes| super::sources::decoded(&bytes).ok());
 
         let (pages, bounds, appearance, prefix) = match kind {
             SignKind::Membrete => {
@@ -150,7 +150,7 @@ impl SigningUseCases {
                 (
                     vec![1],
                     b,
-                    render::render_membrete(&data, &b, logo.as_ref()),
+                    render::render_membrete(&data, &b, logo.as_deref()),
                     "FirmaDigital",
                 )
             }
@@ -185,7 +185,7 @@ impl SigningUseCases {
                 } else {
                     "FirmaDigital"
                 };
-                (pages, b, render::render(&data, &b, logo.as_ref()), prefix)
+                (pages, b, render::render(&data, &b, logo.as_deref()), prefix)
             }
         };
 
