@@ -276,7 +276,7 @@ mod tests {
 
     /// Embedded at compile time: the core crates do no I/O, not even in tests (CI rule).
     fn a4() -> PdfDocument {
-        PdfDocument::parse(include_bytes!("../../../testdata/pdf/a4-1p.pdf")).unwrap()
+        PdfDocument::parse(include_bytes!("../../../test/pdf/a4-1p.pdf")).unwrap()
     }
 
     fn close(a: [f64; 4], b: [f64; 4]) -> bool {

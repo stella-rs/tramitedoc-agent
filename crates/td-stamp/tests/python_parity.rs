@@ -1,4 +1,4 @@
-//! td-stamp against 1.x values (frozen in `testdata/stamp/expected.json`).
+//! td-stamp against 1.x values (frozen in `test/stamp/expected.json`).
 
 use std::path::PathBuf;
 
@@ -9,12 +9,12 @@ use td_stamp::{StampData, calculate, membrete, textwrap};
 /// V°B° width tolerance: 1.x measures with hinted FreeType (PIL), here with TTF metrics (see `metrics.rs`).
 const VB_WIDTH_TOLERANCE_PT: f64 = 1.25;
 
-fn testdata() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata")
+fn test_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test")
 }
 
 fn expected() -> Value {
-    serde_json::from_str(&std::fs::read_to_string(testdata().join("stamp/expected.json")).unwrap())
+    serde_json::from_str(&std::fs::read_to_string(test_dir().join("stamp/expected.json")).unwrap())
         .unwrap()
 }
 
@@ -60,7 +60,7 @@ fn bounds_and_lines_like_python() {
     for case in exp["cases"].as_array().unwrap() {
         let pdf = case["pdf"].as_str().unwrap();
         let doc = docs.entry(pdf.to_string()).or_insert_with(|| {
-            PdfDocument::parse(&std::fs::read(testdata().join(pdf)).unwrap()).unwrap()
+            PdfDocument::parse(&std::fs::read(test_dir().join(pdf)).unwrap()).unwrap()
         });
         let v = &case["variant"];
         let data = StampData {
@@ -152,7 +152,7 @@ fn bounds_and_lines_like_python() {
 fn membrete_bounds_like_python() {
     let exp = expected();
     for (pdf, want) in exp["membrete"].as_object().unwrap() {
-        let doc = PdfDocument::parse(&std::fs::read(testdata().join(pdf)).unwrap()).unwrap();
+        let doc = PdfDocument::parse(&std::fs::read(test_dir().join(pdf)).unwrap()).unwrap();
         let got = membrete(&doc).rect();
         let want: Vec<f64> = want
             .as_array()

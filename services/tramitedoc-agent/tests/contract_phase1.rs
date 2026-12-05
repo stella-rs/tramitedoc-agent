@@ -32,9 +32,9 @@ const PHASE1: &[&str] = &[
     "convert_to_pdf-no-fallback",
 ];
 
-/// Request ready to send: substitutes `<HTTP>` and `<base64:N>` (N = size of testdata/pdf/a4-1p.pdf).
+/// Request ready to send: substitutes `<HTTP>` and `<base64:N>` (N = size of test/pdf/a4-1p.pdf).
 fn materialize(case: &Case, http: &str) -> String {
-    let a4 = std::fs::read(common::repo_root().join("testdata/pdf/a4-1p.pdf")).unwrap();
+    let a4 = std::fs::read(common::repo_root().join("test/pdf/a4-1p.pdf")).unwrap();
     match &case.request {
         Value::String(raw) => raw.clone(),
         req => {
@@ -48,7 +48,7 @@ fn materialize(case: &Case, http: &str) -> String {
 }
 
 fn setup(name: &str, docs: &std::path::Path) {
-    let a4 = std::fs::read(common::repo_root().join("testdata/pdf/a4-1p.pdf")).unwrap();
+    let a4 = std::fs::read(common::repo_root().join("test/pdf/a4-1p.pdf")).unwrap();
     match name {
         "convert_to_pdf-fallback" => {
             std::fs::write(docs.join("2020/informe.docx"), b"PK\x03\x04 docx de prueba").unwrap();
@@ -64,7 +64,7 @@ fn setup(name: &str, docs: &std::path::Path) {
 #[tokio::test]
 async fn phase1_fixtures_match_python_agent() {
     let agent = common::test_agent();
-    let http = common::serve_testdata().await;
+    let http = common::serve_test_files().await;
     let dispatcher = Dispatcher::new(
         agent.app.clone(),
         agent.certs.clone(),

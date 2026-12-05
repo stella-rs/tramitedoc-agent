@@ -1,17 +1,17 @@
-//! The Rust validator against the committed reference (testdata/test/out, signed by 2.x with the test PKI).
+//! The Rust validator against the committed reference (test/test/out, signed by 2.x with the test PKI).
 
 use std::path::PathBuf;
 
 use td_pades::validate::{self, Context, Coverage, Revocation};
 use td_x509::ParsedCert;
 
-fn testdata() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata")
+fn test_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test")
 }
 
 fn root() -> ParsedCert {
     use base64::Engine;
-    let pem = std::fs::read_to_string(testdata().join("test/pki/root-ca.pem")).unwrap();
+    let pem = std::fs::read_to_string(test_dir().join("test/pki/root-ca.pem")).unwrap();
     let b64: String = pem.lines().filter(|l| !l.starts_with("-----")).collect();
     ParsedCert::from_der(
         &base64::engine::general_purpose::STANDARD
@@ -32,7 +32,7 @@ fn ctx() -> Context<'static> {
 #[tokio::test]
 async fn every_reference_signature_is_valid_and_trusted() {
     let mut total = 0;
-    for entry in std::fs::read_dir(testdata().join("test/out"))
+    for entry in std::fs::read_dir(test_dir().join("test/out"))
         .unwrap()
         .flatten()
     {
@@ -74,7 +74,7 @@ async fn every_reference_signature_is_valid_and_trusted() {
 
 #[tokio::test]
 async fn detects_tampering_inside_the_signed_range() {
-    let mut bytes = std::fs::read(testdata().join("test/out/a4-default[F].pdf")).unwrap();
+    let mut bytes = std::fs::read(test_dir().join("test/out/a4-default[F].pdf")).unwrap();
     let i = bytes.windows(8).position(|w| w == b"Pagina 1").unwrap();
     bytes[i..i + 8].copy_from_slice(b"PAGINA 9");
     let r = &validate::validate(&bytes, &ctx()).await.unwrap()[0];
@@ -89,7 +89,7 @@ async fn detects_tampering_inside_the_signed_range() {
 
 #[tokio::test]
 async fn untrusted_without_anchor() {
-    let bytes = std::fs::read(testdata().join("test/out/fau[F].pdf")).unwrap();
+    let bytes = std::fs::read(test_dir().join("test/out/fau[F].pdf")).unwrap();
     let r = &validate::validate(
         &bytes,
         &Context {

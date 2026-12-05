@@ -13,7 +13,7 @@ else
 	ISCC := iscc
 endif
 VERSION := $(shell cargo metadata --no-deps --format-version 1 2>/dev/null | sed -n 's/.*"name":"tramitedoc-agent","version":"\([^"]*\)".*/\1/p')
-.PHONY: help version run build check fmt lint test test-sign test-real \
+.PHONY: help version run build check fmt lint test test-dnie test-keychain test-perf test-sign test-real \
 	installer/windows install/windows uninstall/windows stop/windows cert/windows \
 	install/macos uninstall/macos install/linux uninstall/linux tag clean
 
@@ -42,8 +42,20 @@ fmt:
 lint:
 	cargo clippy --workspace --all-targets --locked -- -D warnings
 
+# Tests (material in test/): `make test`, one crate with PKG=td-dnie, filter by name with T=origin
 test:
-	cargo test --workspace --locked
+	cargo test --locked $(if $(PKG),-p $(PKG),--workspace) $(if $(T),-- $(T))
+
+test-dnie:
+	cargo test --locked -p td-dnie
+
+# macOS: imports the test PKI into a temporary keychain (as the CI does)
+test-keychain:
+	TD_KEYCHAIN_TEST=1 cargo test --locked -p td-certstore-macos --test real_keychain
+
+# Signing times (release build)
+test-perf:
+	cargo test --release --locked -p tramitedoc-agent --test perf -- --ignored --nocapture
 
 # Signing reports
 test-sign:

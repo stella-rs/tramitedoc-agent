@@ -1,4 +1,4 @@
-//! td-x509 against 1.x values (frozen in `testdata/test/pki/expected.json`).
+//! td-x509 against 1.x values (frozen in `test/test/pki/expected.json`).
 
 use std::path::PathBuf;
 
@@ -7,7 +7,7 @@ use td_domain::model::CertificateInfo;
 use td_x509::{ParsedCert, filters, models};
 
 fn pki() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/test/pki")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test/test/pki")
 }
 
 fn der(name: &str) -> Vec<u8> {

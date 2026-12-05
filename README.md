@@ -123,23 +123,34 @@ PAdES funciona igual con el DNIe, el almacén del SO o un `.pfx`.
 
 ## Pruebas
 
-```bash
-cargo test --workspace
-```
+El material de prueba está en [`test/`](test/README.md) (PDF, PKI de prueba y referencia de
+firmas). Todo se corre con `make`:
+
+| Comando | Qué hace |
+| --- | --- |
+| `make test` | Todas las pruebas del workspace, como la CI |
+| `make test PKG=td-dnie` | Las de un crate |
+| `make test T=origin` | Solo las que contienen `origin` en el nombre |
+| `make test-dnie` | DNIe con tarjetas simuladas (v1, v2 y 3.0) |
+| `make test-keychain` | macOS: Keychain temporal con la PKI de prueba |
+| `make test-perf` | Tiempos de firma (compilación release) |
+| `make test-sign` | Reporte de firma con la PKI de prueba; `UPDATE=1` reescribe la referencia |
+| `make test-real` | Reporte con certificados reales (`TD_REAL_PFX_PASSWORD`) |
+| `make check` | Formato, clippy y pruebas, como la CI |
 
 - **Contrato WebSocket**: `contracts/ws/cases/*.json` (65 casos capturados de la 1.x); las
   diferencias intencionales están en su README. El contrato REST vive en `tramitedoc-api`.
-- **Referencia de firmas**: `testdata/test/out/` (los 17 casos firmados con la PKI de prueba de
-  `testdata/test/pki/`); el validador la comprueba en la CI.
+- **Referencia de firmas**: `test/test/out/` (los 17 casos firmados con la PKI de prueba de
+  `test/test/pki/`); el validador la comprueba en la CI.
 - **Almacenes reales** en la CI: Keychain temporal (macOS) y almacén MY con la PKI de prueba
   (Windows).
 - **Reporte de firma** (a pedido, nunca en la CI): `make test-sign` firma los 17 casos con la PKI de
-  prueba y los compara con `testdata/test/out/` (resultado en `target/test-sign/`);
+  prueba y los compara con `test/test/out/` (resultado en `target/test-sign/`);
   `make test-sign UPDATE=1` actualiza la referencia.
 - **Certificados reales** (a pedido, nunca en la CI): `TD_REAL_PFX_PASSWORD=… make test-real` firma todos
-  los casos con los `.pfx` de `testdata/real/certs/` y deja los PDF, el esperado al lado y un
-  `REPORT.md` en `testdata/real/out/` (todo ignorado por git). Ver
-  [`testdata/real/README.md`](testdata/real/README.md).
+  los casos con los `.pfx` de `test/real/certs/` y deja los PDF, el esperado al lado y un
+  `REPORT.md` en `test/real/out/` (todo ignorado por git). Ver
+  [`test/real/README.md`](test/real/README.md).
 
 ## Publicación
 

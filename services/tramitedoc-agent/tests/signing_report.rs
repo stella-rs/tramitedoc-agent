@@ -1,4 +1,4 @@
-//! Signing report (ignored): signs the 17 reference cases (test PKI or real .pfx) and diffs testdata/test/out.
+//! Signing report (ignored): signs the 17 reference cases (test PKI or real .pfx) and diffs test/test/out.
 
 mod common;
 #[path = "signing_report/compare.rs"]
@@ -39,13 +39,13 @@ const CASES: &[&str] = &[
 
 const TSL_URL: &str = "http://iofe.indecopi.gob.pe/TSL/tsl-pe.xml";
 
-fn testdata() -> PathBuf {
-    common::repo_root().join("testdata")
+fn test_dir() -> PathBuf {
+    common::repo_root().join("test")
 }
 
 /// Committed reference: the 17 cases signed with the test PKI, plus manifest.json.
 fn reference_dir() -> PathBuf {
-    testdata().join("test/out")
+    test_dir().join("test/out")
 }
 
 /// One signing run: certificates served as `fir.pfx`/`fau.pfx`, trust mode and output folder.
@@ -58,7 +58,7 @@ struct Run {
     /// INDECOPI TSL + online OCSP/CRL (real certificates) instead of the offline test root.
     online: bool,
     out: PathBuf,
-    /// Rewrite the reference (testdata/test/out) instead of writing a comparison folder.
+    /// Rewrite the reference (test/test/out) instead of writing a comparison folder.
     update: bool,
 }
 
@@ -83,7 +83,7 @@ async fn serve(fir: PathBuf, fau: PathBuf) -> String {
                     "fir.pfx" => Some(fir),
                     "fau.pfx" => Some(fau),
                     "assets/logo.png" => Some(repo.join("configs/assets/logo.png")),
-                    p if !p.contains("..") => Some(repo.join("testdata/pdf").join(p)),
+                    p if !p.contains("..") => Some(repo.join("test/pdf").join(p)),
                     _ => None,
                 };
                 let body = file.and_then(|p| std::fs::read(p).ok());
@@ -239,9 +239,9 @@ async fn run_signing(run: &Run) -> (usize, usize) {
 }
 
 #[tokio::test]
-#[ignore = "on demand: make test-sign (UPDATE=1 rewrites testdata/test/out)"]
+#[ignore = "on demand: make test-sign (UPDATE=1 rewrites test/test/out)"]
 async fn test_pki() {
-    let pki = testdata().join("test/pki");
+    let pki = test_dir().join("test/pki");
     let update = std::env::var("TD_UPDATE_REFERENCE").is_ok_and(|v| v == "1");
     let run = Run {
         title: "PKI de prueba (fir.p12, fau.p12)".into(),
@@ -262,11 +262,11 @@ async fn test_pki() {
 }
 
 #[tokio::test]
-#[ignore = "needs real certificates in testdata/real/certs and TD_REAL_PFX_PASSWORD (make test-real)"]
+#[ignore = "needs real certificates in test/real/certs and TD_REAL_PFX_PASSWORD (make test-real)"]
 async fn real_certificates() {
     let password = std::env::var("TD_REAL_PFX_PASSWORD").expect("TD_REAL_PFX_PASSWORD");
     let tsa = std::env::var("TD_REAL_TSA_URL").unwrap_or_default();
-    let certs = testdata().join("real/certs");
+    let certs = test_dir().join("real/certs");
     let mut pfx: Vec<PathBuf> = std::fs::read_dir(&certs)
         .unwrap_or_else(|_| panic!("crear {} con los .pfx", certs.display()))
         .filter_map(|e| e.ok().map(|e| e.path()))
@@ -283,7 +283,7 @@ async fn real_certificates() {
             password: password.clone(),
             tsa: tsa.clone(),
             online: true,
-            out: testdata().join("real/out").join(&name),
+            out: test_dir().join("real/out").join(&name),
             update: false,
         };
         run_signing(&run).await;

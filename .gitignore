@@ -29,8 +29,8 @@ certs/
 *.cer
 
 # Real-certificate test run (make test-real): certificates and signed outputs stay local
-testdata/real/*
-!testdata/real/README.md
-!testdata/real/certs/
-testdata/real/certs/*
-!testdata/real/certs/.gitkeep
+test/real/*
+!test/real/README.md
+!test/real/certs/
+test/real/certs/*
+!test/real/certs/.gitkeep

@@ -272,9 +272,9 @@ mod tests {
     /// Embedded at compile time: the core crates do no I/O, not even in tests (CI rule).
     fn cert(name: &str) -> ParsedCert {
         let pem: &[u8] = match name {
-            "fir" => include_bytes!("../../../../testdata/test/pki/fir.pem"),
-            "fau" => include_bytes!("../../../../testdata/test/pki/fau.pem"),
-            "noku" => include_bytes!("../../../../testdata/test/pki/noku.pem"),
+            "fir" => include_bytes!("../../../../test/test/pki/fir.pem"),
+            "fau" => include_bytes!("../../../../test/test/pki/fau.pem"),
+            "noku" => include_bytes!("../../../../test/test/pki/noku.pem"),
             other => panic!("certificado de prueba desconocido: {other}"),
         };
         let der = td_pades::validate::certificates_from(pem).remove(0);

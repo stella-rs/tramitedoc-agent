@@ -157,7 +157,7 @@ pub fn test_agent_with_stores(stores: Vec<Arc<dyn CertificateStore>>) -> TestAge
 }
 
 /// Minimal HTTP server with the capture's content: `/*.pdf` (test PDFs), `/fir.pfx`, `/fau.pfx` and `/assets/logo.png`.
-pub async fn serve_testdata() -> String {
+pub async fn serve_test_files() -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
     let repo = repo_root();
@@ -178,10 +178,10 @@ pub async fn serve_testdata() -> String {
                     .trim_start_matches('/')
                     .to_string();
                 let mapped = match path.as_str() {
-                    "fir.pfx" => repo.join("testdata/test/pki/fir.p12"),
-                    "fau.pfx" => repo.join("testdata/test/pki/fau.p12"),
+                    "fir.pfx" => repo.join("test/test/pki/fir.p12"),
+                    "fau.pfx" => repo.join("test/test/pki/fau.p12"),
                     "assets/logo.png" => repo.join("configs/assets/logo.png"),
-                    p => repo.join("testdata/pdf").join(p),
+                    p => repo.join("test/pdf").join(p),
                 };
                 let file = (!path.contains(".."))
                     .then_some(mapped)
@@ -277,7 +277,7 @@ fn is_pdf_date(s: &str) -> bool {
 
 /// Offline validation that trusts only the test CA.
 pub fn test_validation(docs: &Path) -> ValidationUseCases {
-    let pem = std::fs::read(repo_root().join("testdata/test/pki/root-ca.pem")).unwrap();
+    let pem = std::fs::read(repo_root().join("test/test/pki/root-ca.pem")).unwrap();
     ValidationUseCases {
         files: Arc::new(LocalFileStore),
         downloader: Arc::new(td_net::HttpDownloader::new().unwrap()),

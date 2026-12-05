@@ -9,5 +9,5 @@
 
 # Contracts and test PKI: always LF so they are byte-identical on every platform.
 contracts/**  text eol=lf
-testdata/**/*.pem  text eol=lf
-testdata/**/*.json text eol=lf
+test/**/*.pem  text eol=lf
+test/**/*.json text eol=lf

@@ -10,6 +10,7 @@ on:
       - "services/**"
       - "proto/**"
       - "contracts/**"
+      - "test/**"
       - "buf.yaml"
       - "deny.toml"
       - ".github/workflows/rust.yml"
@@ -21,6 +22,7 @@ on:
       - "services/**"
       - "proto/**"
       - "contracts/**"
+      - "test/**"
       - "buf.yaml"
       - "deny.toml"
       - ".github/workflows/rust.yml"
@@ -64,7 +66,7 @@ jobs:
         run: |
           $pw = ConvertTo-SecureString 'prueba123' -AsPlainText -Force
           foreach ($p12 in 'fir-legacy.p12', 'ec256-legacy.p12') {
-            Import-PfxCertificate -FilePath "testdata/test/pki/$p12" -CertStoreLocation Cert:\CurrentUser\My -Password $pw | Out-Null
+            Import-PfxCertificate -FilePath "test/test/pki/$p12" -CertStoreLocation Cert:\CurrentUser\My -Password $pw | Out-Null
           }
           Get-ChildItem Cert:\CurrentUser\My | Select-Object Subject, HasPrivateKey
           "TD_WINDOWS_STORE_TEST=1" >> $env:GITHUB_ENV
