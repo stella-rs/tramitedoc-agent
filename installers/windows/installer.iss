@@ -338,21 +338,18 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// Any HTTP answer on the WebSocket port (a plain GET is refused with 400) means the agent is listening.
-function AgentAnswers(): Boolean;
+// Waits up to 30 s for the agent to listen on 8765. It only speaks WebSocket and drops a plain HTTP
+// request without an answer, so a TCP connection is the check (PowerShell, no extra tools needed).
+function WaitForAgent(): Boolean;
 var
-  Http: Variant;
+  ResultCode: Integer;
 begin
-  Result := False;
-  try
-    Http := CreateOleObject('WinHttp.WinHttpRequest.5.1');
-    Http.SetTimeouts(1000, 1000, 1000, 1000);
-    Http.Open('GET', 'http://127.0.0.1:8765/', False);
-    Http.Send('');
-    Result := Http.Status > 0;
-  except
-    Result := False;
-  end;
+  Result := Exec('powershell.exe',
+    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' +
+    'for ($i = 0; $i -lt 60; $i++) { $c = New-Object Net.Sockets.TcpClient; ' +
+    'try { $c.Connect(''127.0.0.1'', 8765); $c.Close(); exit 0 } catch { $c.Dispose() }; ' +
+    'Start-Sleep -Milliseconds 500 }; exit 1"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
 end;
 
 // Starts the agent through the startup task (in the users' sessions, never as this elevated installer)
@@ -360,7 +357,7 @@ end;
 // first start of a new .exe.
 procedure StartAgent();
 var
-  ResultCode, I: Integer;
+  ResultCode: Integer;
 begin
   WizardForm.StatusLabel.Caption := 'Iniciando el agente de firma...';
   if not Exec('schtasks.exe', '/Run /TN "' + TaskName + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
@@ -369,16 +366,10 @@ begin
     Log(Format('No se pudo iniciar la tarea %s (codigo %d)', [TaskName, ResultCode]));
     Exit;
   end;
-  for I := 1 to 60 do
-  begin
-    if AgentAnswers() then
-    begin
-      Log(Format('El agente responde tras %d ms', [(I - 1) * 500]));
-      Exit;
-    end;
-    Sleep(500);
-  end;
-  Log('El agente no respondio en 30 s (sin sesion de usuario abierta o aun iniciando)');
+  if WaitForAgent() then
+    Log('El agente responde en el puerto 8765')
+  else
+    Log('El agente no respondio en 30 s (sin sesion de usuario abierta o aun iniciando)');
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

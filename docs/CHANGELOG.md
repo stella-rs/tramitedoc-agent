@@ -18,6 +18,9 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ### Corregido
 
+- El instalador de Windows esperaba siempre 30 s y registraba que el agente no respondía: lo
+  comprobaba con una petición HTTP que el agente (solo WebSocket) cierra sin contestar. Ahora
+  comprueba la conexión TCP al puerto 8765.
 - `AUTOUPDATE=0` en `install.sh` no desactivaba las actualizaciones: ahora se escribe en la
   política del equipo (`auto_update`).
 - En Linux, `install.sh` instala `libpcsclite` si falta: sin ella el agente no arrancaba.
