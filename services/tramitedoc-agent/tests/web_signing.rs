@@ -60,7 +60,7 @@ async fn env(yes: bool) -> Env {
         d,
         dialog,
         journal,
-        http: common::serve_testdata().await,
+        http: common::serve_test_files().await,
         _agent: agent,
     }
 }

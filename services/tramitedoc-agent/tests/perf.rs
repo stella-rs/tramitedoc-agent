@@ -16,7 +16,7 @@ fn opts(document: Vec<u8>, page_mode: &str) -> SignOptions {
     SignOptions {
         filename: "oficio.pdf".into(),
         content: Some(document),
-        pfx_content: Some(read("testdata/test/pki/fir.p12")),
+        pfx_content: Some(read("test/test/pki/fir.p12")),
         pfx_password: "prueba123".into(),
         logo_content: Some(read("configs/assets/logo.png")),
         cargo: "Jefe de Oficina".into(),
@@ -55,9 +55,9 @@ async fn timings() {
         ..agent.signing.clone()
     };
     let uc = &uc;
-    let one = read("testdata/pdf/a4-1p.pdf");
-    let three = read("testdata/pdf/a4-3p.pdf");
-    let multi = read("testdata/pdf/sgd-memorandum-multiple.pdf");
+    let one = read("test/pdf/a4-1p.pdf");
+    let three = read("test/pdf/a4-3p.pdf");
+    let multi = read("test/pdf/sgd-memorandum-multiple.pdf");
     let sign =
         |o: SignOptions, kind: SignKind| async move { uc.sign(kind, &o).await.unwrap().bytes };
     // A document that already went through several signers (12 revisions).

@@ -73,7 +73,7 @@ fn materialize(request: &Value, http: &str, docs: &str) -> String {
 #[tokio::test]
 async fn phase3_fixtures_match_python_agent() {
     let agent = common::test_agent();
-    let http = common::serve_testdata().await;
+    let http = common::serve_test_files().await;
     let dispatcher = Dispatcher::new(
         agent.app.clone(),
         agent.certs.clone(),

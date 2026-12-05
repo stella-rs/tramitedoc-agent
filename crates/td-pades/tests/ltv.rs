@@ -1,4 +1,4 @@
-//! Online validation (AIA, OCSP, CRL) and PAdES-B-LT against an in-memory network serving `testdata/test/pki/ltv/`.
+//! Online validation (AIA, OCSP, CRL) and PAdES-B-LT against an in-memory network serving `test/test/pki/ltv/`.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -10,12 +10,12 @@ use td_pades::{Appearance, SignatureSpec, SigningTime, ltv, sign_pdf};
 use td_pkcs12::Pkcs12Signer;
 use td_x509::ParsedCert;
 
-fn testdata() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata")
+fn test_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test")
 }
 
 fn ltv_file(name: &str) -> Vec<u8> {
-    std::fs::read(testdata().join("test/pki/ltv").join(name)).unwrap()
+    std::fs::read(test_dir().join("test/pki/ltv").join(name)).unwrap()
 }
 
 fn root() -> ParsedCert {
@@ -73,7 +73,7 @@ async fn signed_with(p12: &str) -> Vec<u8> {
         },
     };
     sign_pdf(
-        &std::fs::read(testdata().join("pdf/a4-1p.pdf")).unwrap(),
+        &std::fs::read(test_dir().join("pdf/a4-1p.pdf")).unwrap(),
         &spec,
         &signer,
         None,

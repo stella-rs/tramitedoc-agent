@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PKI="$ROOT/testdata/test/pki"
+PKI="$ROOT/test/test/pki"
 OUT="${1:-$ROOT/target/test-pfx}"
 PASS="${2:-prueba123}"
 DAYS="${DAYS:-730}"

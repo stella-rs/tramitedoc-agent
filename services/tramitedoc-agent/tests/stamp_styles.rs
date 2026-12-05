@@ -22,7 +22,7 @@ async fn env() -> Env {
     );
     Env {
         d,
-        http: common::serve_testdata().await,
+        http: common::serve_test_files().await,
         _agent: agent,
     }
 }

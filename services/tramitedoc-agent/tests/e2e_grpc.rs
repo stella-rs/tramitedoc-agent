@@ -119,7 +119,7 @@ async fn certificate_service_with_simulated_dnie() {
     use td_proto::v1::certificate_service_client::CertificateServiceClient;
     use td_proto::v1::{CertificateSource, GetCertificateRequest, ListCertificatesRequest};
 
-    let pki = common::repo_root().join("testdata/test/pki");
+    let pki = common::repo_root().join("test/test/pki");
     let key = rsa::RsaPrivateKey::from_pkcs8_pem(
         &std::fs::read_to_string(pki.join("fir.key.pem")).unwrap(),
     )
@@ -200,8 +200,8 @@ async fn signing_service_signs_and_lists() {
     use td_proto::v1::*;
 
     let (addr, agent) = start().await;
-    let http = common::serve_testdata().await;
-    let pdf = std::fs::read(common::repo_root().join("testdata/pdf/a4-3p.pdf")).unwrap();
+    let http = common::serve_test_files().await;
+    let pdf = std::fs::read(common::repo_root().join("test/pdf/a4-3p.pdf")).unwrap();
     let mut signing = SigningServiceClient::connect(addr.clone()).await.unwrap();
     let resp = signing
         .sign_document(authed(SignDocumentRequest {

@@ -35,7 +35,7 @@ impl CertificateStore for FakeDnie {
             if id != "dnie-fir" {
                 return Ok(None);
             }
-            let p12 = std::fs::read(common::repo_root().join("testdata/test/pki/fir.p12")).unwrap();
+            let p12 = std::fs::read(common::repo_root().join("test/test/pki/fir.p12")).unwrap();
             td_pkcs12::Pkcs12Files.open(&p12, "prueba123").map(Some)
         })
     }
@@ -61,7 +61,7 @@ impl SignSessionClient for FakeApi {
             if ticket != "tds_ok" {
                 return Err(DomainError::unauthenticated("Ticket de firma inválido"));
             }
-            let pdf = std::fs::read(common::repo_root().join("testdata/pdf/a4-1p.pdf")).unwrap();
+            let pdf = std::fs::read(common::repo_root().join("test/pdf/a4-1p.pdf")).unwrap();
             Ok(SessionDocument {
                 session_id: id.into(),
                 filename: "a4-1p.pdf".into(),
