@@ -50,7 +50,8 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "
 Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon; IconFilename: "{app}\{#MyIcon}"
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+; With the startup task the installer already starts the agent (StartAgent) in the open sessions.
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent; Check: not IsTaskSelected('startup')
 
 [Registry]
 ; Old installers wrote this HKCU Run key for the admin user, pinning the agent to that user's folders/cert store.
@@ -337,6 +338,49 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
+// Any HTTP answer on the WebSocket port (a plain GET is refused with 400) means the agent is listening.
+function AgentAnswers(): Boolean;
+var
+  Http: Variant;
+begin
+  Result := False;
+  try
+    Http := CreateOleObject('WinHttp.WinHttpRequest.5.1');
+    Http.SetTimeouts(1000, 1000, 1000, 1000);
+    Http.Open('GET', 'http://127.0.0.1:8765/', False);
+    Http.Send('');
+    Result := Http.Status > 0;
+  except
+    Result := False;
+  end;
+end;
+
+// Starts the agent through the startup task (in the users' sessions, never as this elevated installer)
+// and waits up to 30 s until it answers, so the SGD page finds it right away. Defender may delay the
+// first start of a new .exe.
+procedure StartAgent();
+var
+  ResultCode, I: Integer;
+begin
+  WizardForm.StatusLabel.Caption := 'Iniciando el agente de firma...';
+  if not Exec('schtasks.exe', '/Run /TN "' + TaskName + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+    or (ResultCode <> 0) then
+  begin
+    Log(Format('No se pudo iniciar la tarea %s (codigo %d)', [TaskName, ResultCode]));
+    Exit;
+  end;
+  for I := 1 to 60 do
+  begin
+    if AgentAnswers() then
+    begin
+      Log(Format('El agente responde tras %d ms', [(I - 1) * 500]));
+      Exit;
+    end;
+    Sleep(500);
+  end;
+  Log('El agente no respondio en 30 s (sin sesion de usuario abierta o aun iniciando)');
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
@@ -350,6 +394,8 @@ begin
     LockDownAppDir();
     WritePolicy();
     RegisterUpdateTask();
+    if IsTaskSelected('startup') then
+      StartAgent();
   end;
 end;
 
