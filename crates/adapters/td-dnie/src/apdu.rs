@@ -4,6 +4,9 @@ use td_domain::model::DigestAlgorithm;
 use td_domain::{DomainError, Result};
 use tracing::{debug, info};
 
+mod v3;
+pub use v3::DNIE_V3_UNSUPPORTED;
+
 /// Channel to the card; `transmit` returns (data, SW).
 pub trait CardTransport {
     fn atr(&self) -> Vec<u8>;
@@ -27,7 +30,7 @@ pub const ATR_V2: &[u8] = &[
     0x03, 0x63, 0x51, 0x00, 0x02, 0x50,
 ];
 const ATR_V2B: &[u8] = &[0x3b, 0x80, 0x80, 0x01, 0x01];
-const ATR_V3: &[u8] = &[
+pub const ATR_V3: &[u8] = &[
     0x3b, 0xdf, 0x96, 0x00, 0x81, 0x31, 0xfe, 0x45, 0x80, 0x73, 0x84, 0x21, 0xe0, 0x55, 0x69, 0x78,
     0x54, 0x00, 0x01, 0x83, 0x0f, 0x90, 0x00, 0xf9,
 ];
@@ -137,9 +140,7 @@ pub fn read_certificate(card: &mut dyn CardTransport, version: DnieVersion) -> R
             )?;
             read_records(card)
         }
-        DnieVersion::V3 => Err(DomainError::unavailable(
-            "DNIe V3 requiere controladores RENIEC. Use Windows o DNIe V2",
-        )),
+        DnieVersion::V3 => v3::read_certificate(card),
         DnieVersion::Unknown => Err(DomainError::unavailable(
             "Tarjeta no reconocida como DNIe peruano",
         )),
@@ -147,13 +148,24 @@ pub fn read_certificate(card: &mut dyn CardTransport, version: DnieVersion) -> R
 }
 
 fn verify_pin(card: &mut dyn CardTransport, pin: &str, p2: u8) -> Result<()> {
-    let pin_bytes: Vec<u8> = if p2 == 0x04 {
-        // V1: 8 bytes, padded with 0xFF.
-        let mut b = [0xffu8; 8];
+    let padded = |len: usize| {
+        let mut b = vec![0xffu8; len];
         for (dst, src) in b.iter_mut().zip(pin.bytes()) {
             *dst = src;
         }
-        b.to_vec()
+        b
+    };
+    let pin_bytes: Vec<u8> = if p2 == 0x04 {
+        // V1: 8 bytes, padded with 0xFF.
+        padded(8)
+    } else if p2 == v3::PIN_REF {
+        // V3: 12 bytes, padded with 0xFF.
+        if pin.len() > 12 {
+            return Err(DomainError::InvalidPin(
+                "El PIN del DNIe tiene como máximo 12 caracteres".into(),
+            ));
+        }
+        padded(12)
     } else {
         pin.as_bytes().to_vec()
     };
@@ -166,6 +178,9 @@ fn verify_pin(card: &mut dyn CardTransport, pin: &str, p2: u8) -> Result<()> {
     match sw {
         0x9000 => Ok(()),
         0x6983 => Err(DomainError::InvalidPin("Tarjeta bloqueada".into())),
+        sw if p2 == v3::PIN_REF && v3::needs_secure_channel(sw) => {
+            Err(DomainError::unavailable(DNIE_V3_UNSUPPORTED))
+        }
         // 1.x used `sw >= 0x63C0`, which also caught non-PIN errors.
         sw if sw & 0xfff0 == 0x63c0 => Err(DomainError::InvalidPin(format!(
             "PIN incorrecto, intentos restantes: {}",
@@ -227,19 +242,15 @@ pub fn sign(
             verify_pin(card, pin, 0x04)?;
             mse_set(card, &[0x80, 0x01, 0x11, 0x84, 0x01, 0x02], "V1")?;
         }
-        DnieVersion::V2 | DnieVersion::V3 => {
+        DnieVersion::V2 => {
             let (_, sw) = card.transmit(&select_aid_apdu())?;
             if sw != 0x9000 {
                 debug!("Selección de AID falló: {sw:04X}");
             }
             verify_pin(card, pin, 0x81)?;
-            let label = if version == DnieVersion::V2 {
-                "V2"
-            } else {
-                "V3"
-            };
-            mse_set(card, &[0x80, 0x01, 0x8a, 0x84, 0x01, 0x81], label)?;
+            mse_set(card, &[0x80, 0x01, 0x8a, 0x84, 0x01, 0x81], "V2")?;
         }
+        DnieVersion::V3 => return v3::sign(card, pin, algorithm, digest),
         DnieVersion::Unknown => {
             return Err(DomainError::unavailable(
                 "Versión DNIe no soportada para firma: UNKNOWN",

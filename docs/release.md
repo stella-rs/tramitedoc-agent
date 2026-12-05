@@ -110,7 +110,8 @@ En equipos reales del grupo piloto, con la 1.x como referencia:
 - [ ] **Instalar encima de la 1.x** y comprobar que arranca sola al iniciar
       sesión, al desbloquear y con cambio rápido de usuario (dos usuarios).
 - [ ] Firmar desde el **SGD web** (WebSocket) con certificado del almacén de
-      Windows, con **DNIe** (v2 y v3 con CAN) y con `.pfx`.
+      Windows, con **DNIe** (v2 y v3) y con `.pfx`.
+- [ ] **DNIe 3.0 en macOS y Linux** (lector PC/SC): aparece en `list_certificates` y firma.
 - [ ] Visto bueno, membrete y numerador: el sello coincide con el de la 1.x.
 - [ ] Las firmas validan en **Adobe Acrobat** y **FirmaPerú**.
 - [ ] Con TSA acreditada: PAdES-B-T y, con revocación disponible, B-LT.

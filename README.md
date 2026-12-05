@@ -38,8 +38,13 @@ clientes no cambian.
 - **Linux**: `libpcsclite-dev` (DNIe por PC/SC) para compilar el agente; `pcscd` para usarlo.
 - **macOS**: nada adicional (PC/SC y Keychain vienen con el sistema).
 - **Windows**: Windows SDK (lo trae Visual Studio Build Tools) para el icono del `.exe`, e
-  [Inno Setup 6](https://jrsoftware.org/isdl.php) para el instalador. DNIe v3 requiere los
-  controladores de RENIEC.
+  [Inno Setup 6](https://jrsoftware.org/isdl.php) para el instalador. En Windows el DNIe 3.0
+  usa los controladores de RENIEC (almacén de Windows).
+
+**DNIe 3.0 en macOS y Linux:** el agente lo usa por PC/SC con los comandos del manual de APDUs
+de RENIEC (applet IAS, PIN de 12 bytes, llave `0x82`, RSA PKCS#1 v1.5 con SHA-256), sin
+controlador adicional. Si una tarjeta exige canal seguro (PACE con el CAN), el agente no la
+lista y al firmar responde con un mensaje que indica usar Windows.
 
 ## Uso
 
@@ -81,7 +86,7 @@ crates/
     ├── td-grpc/                entrada: gRPC local del escritorio
     ├── td-certstore-windows/   salida: almacén MY (CNG/CAPI)
     ├── td-certstore-macos/     salida: Keychain
-    ├── td-dnie/                salida: DNIe por PC/SC (v1/v2 y v3 con CAN)
+    ├── td-dnie/                salida: DNIe por PC/SC (v1, v2 y v3 sin canal seguro)
     ├── td-pkcs12/              salida: .pfx/.p12 en memoria
     ├── td-net/                 salida: descargas, TSA, OCSP/CRL/AIA, TSL
     └── td-os/                  salida: archivos, abrir con el SO, LibreOffice/Word, sesión de Windows, aleatoriedad

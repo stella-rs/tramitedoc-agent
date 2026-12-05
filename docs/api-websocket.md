@@ -155,7 +155,7 @@ Lista los certificados de firma disponibles en el sistema (almacén nativo en Wi
 
 | Campo | Tipo   | Requerido | Descripción                                                         |
 | ----- | ------ | --------- | ------------------------------------------------------------------- |
-| `can` | string | No        | CAN (Card Access Number) para tarjetas DNIe v3. Vacío si no aplica. |
+| `can` | string | No        | CAN (Card Access Number). Se acepta por compatibilidad; el agente no abre canal seguro (PACE), así que no se usa. |
 
 **Response:**
 
