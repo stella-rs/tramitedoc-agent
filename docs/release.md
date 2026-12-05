@@ -32,7 +32,7 @@ Para rehacer la release de un tag ya publicado:
 Instalar la beta:
 
 - **Windows**: el instalador de `beta.json` → `downloads.windows`.
-- **macOS / Linux**: `curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta bash`.
+- **macOS / Linux**: `curl -fsSL <R2>/install.sh | TRAMITEDOC_CHANNEL=beta sh`.
 - **tramitedoc-gui**: `$env:AGENT_VERSION="2.0.0-beta.2"` antes de `fetch-agent.ps1`.
 
 ## Publicar

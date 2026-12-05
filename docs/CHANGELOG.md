@@ -15,6 +15,8 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 - `uninstall.sh` dice si el agente no estaba instalado y dónde quedan la configuración, el registro
   de firmas y los documentos.
 - La CI instala y desinstala con los scripts en macOS y Linux en cada PR que los toca.
+- `install.sh` y `uninstall.sh` son `sh` POSIX, como los de stella-sign: se instala con
+  `curl -fsSL https://sign.stella.org.pe/install.sh | sh` (con `| bash` también funciona).
 - Releases de GitHub como las de stella-sign: título «Tramitedoc Agent <versión>», notas del
   CHANGELOG y archivos con la versión en el nombre, más `SHA256SUMS.txt`.
 

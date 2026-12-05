@@ -47,7 +47,7 @@ done <"$root/scripts/release/files.txt"
     /^## / { if (on) exit; on = ($2 == v) ; next }
     on' "$root/docs/CHANGELOG.md" | sed -e '/./,$!d'
   printf '\n---\n\n'
-  printf 'Instalar en macOS o Linux:\n\n```sh\ncurl -fsSL https://sign.stella.org.pe/install.sh | %sbash\n```\n\n' "$channel"
+  printf 'Instalar en macOS o Linux:\n\n```sh\ncurl -fsSL https://sign.stella.org.pe/install.sh | %ssh\n```\n\n' "$channel"
   printf 'En Windows, `tramitedoc-agent-%s-windows-x64-setup.exe`. Verificar las descargas con `SHA256SUMS.txt`.\n' "$VERSION"
 } >"$out/NOTES.md"
 grep -q . "$out/NOTES.md" || { echo "::error::CHANGELOG sin sección $VERSION" >&2; exit 1; }

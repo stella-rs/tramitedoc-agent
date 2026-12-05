@@ -1,17 +1,19 @@
-#!/bin/bash
+#!/bin/sh
 # Installs the latest Tramitedoc signing agent on macOS or Linux:
 #
-#   curl -fsSL https://sign.stella.org.pe/install.sh | bash
+#   curl -fsSL https://sign.stella.org.pe/install.sh | sh
 #
 # Downloads the binary listed in <channel>.json, checks its SHA-256 against the version's SHA256SUMS,
 # installs it in /usr/local/bin and starts it at every login (LaunchAgent / systemd user unit).
 # A file downloaded by curl carries no quarantine flag, so macOS shows no Gatekeeper warning.
+# POSIX sh, so `| sh` and `| bash` both work.
 #
-#   TRAMITEDOC_CHANNEL=beta   newest version including pre-releases (default: latest)
+#   TRAMITEDOC_CHANNEL=beta   newest version including pre-releases (default: latest):
+#                             curl -fsSL https://sign.stella.org.pe/install.sh | TRAMITEDOC_CHANNEL=beta sh
 #   ORIGINS, APIS, CONFIRM=0|1, CONTACT, AUTOUPDATE=0|1   machine policy (policy.json); any page may use
 #                             the agent unless ORIGINS restricts it, e.g. ORIGINS="https://*.example.gob.pe"
 #   TRAMITEDOC_URL            download server; NO_COLOR turns colors off
-set -euo pipefail
+set -eu
 
 base="${TRAMITEDOC_URL:-https://sign.stella.org.pe}"
 base="${base%/}"
@@ -22,8 +24,8 @@ port=8765
 
 # Colors and the progress bar only on a terminal.
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
-  tty=1 b=$'\033[1m' d=$'\033[2m' r=$'\033[0m'
-  red=$'\033[31m' green=$'\033[32m' yellow=$'\033[33m' cyan=$'\033[36m'
+  tty=1 b=$(printf '\033[1m') d=$(printf '\033[2m') r=$(printf '\033[0m')
+  red=$(printf '\033[31m') green=$(printf '\033[32m') yellow=$(printf '\033[33m') cyan=$(printf '\033[36m')
 else
   tty= b= d= r= red= green= yellow= cyan=
 fi
@@ -75,16 +77,18 @@ url=$(printf '%s\n' "$manifest" | sed -n "s/.*\"$platform\": *\"\([^\"]*\)\".*/\
 file="${url##*/}"
 case "$file" in "" | */* | .*) fail "invalid file name in $channel.json: $file" ;; esac
 
-printf '\n  %sTramitedoc signing agent%s %s%s%s for %s%s\n\n' "$b" "$r" "$cyan" "$version" "$r" "$label" "$channel_label"
+printf '\n  %sTramitedoc digital signature agent%s %s%s%s for %s%s\n\n' "$b" "$r" "$cyan" "$version" "$r" "$label" "$channel_label"
 
 # Progress bar: "  ██████████░░░░░░░░░░  52%  5.1 / 9.9 MB"
+# Braces in "${done}█": the macOS sh takes UTF-8 bytes after $name as part of the name.
 mb() { awk -v n="$1" 'BEGIN { printf "%.1f", n / 1048576 }'; }
 bar() {
-  local now=$1 total=$2 width=28 pct full i done= left=
+  now=$1 total=$2 width=28
   pct=$((now * 100 / total)); [ "$pct" -le 100 ] || pct=100
-  full=$((pct * width / 100))
-  for ((i = 0; i < width; i++)); do
+  full=$((pct * width / 100)) i=0 done= left=
+  while [ $i -lt $width ]; do
     if [ $i -lt $full ]; then done="${done}█"; else left="${left}░"; fi
+    i=$((i + 1))
   done
   printf '\r  %s%s%s%s%s%s %3d%%  %s / %s MB ' "$cyan" "$done" "$r" "$d" "$left" "$r" "$pct" "$(mb "$now")" "$(mb "$total")"
 }
@@ -119,27 +123,27 @@ else
   note "Installing in $install_dir needs administrator rights."
   command sudo -p "  Password for $(id -un): " -v || fail "administrator rights are required"
 fi
+
 # Linux: the agent links libpcsclite (smart card readers, DNIe); without it it does not start.
 if [ "$os" = linux ] && ! { ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null; } | grep -q 'libpcsclite\.so\.1'; then
   note "Installing the smart card library (PC/SC) the agent needs."
   if command -v apt-get >/dev/null 2>&1; then
-    sudo apt-get install -y -qq libpcsclite1 pcscd >/dev/null
+    sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y -qq libpcsclite1 pcscd >/dev/null 2>&1
   elif command -v dnf >/dev/null 2>&1; then
-    sudo dnf install -y -q pcsc-lite pcsc-lite-libs >/dev/null
+    sudo dnf install -y -q pcsc-lite pcsc-lite-libs >/dev/null 2>&1
   elif command -v zypper >/dev/null 2>&1; then
-    sudo zypper --non-interactive install pcsc-lite >/dev/null
+    sudo zypper --non-interactive install pcsc-lite >/dev/null 2>&1
   elif command -v pacman >/dev/null 2>&1; then
-    sudo pacman -S --noconfirm --needed pcsclite >/dev/null
+    sudo pacman -S --noconfirm --needed pcsclite >/dev/null 2>&1
   else
     fail "install libpcsclite (pcsc-lite) with your package manager and run this again"
-  fi
-  ok "PC/SC library installed"
+  fi || fail "could not install libpcsclite (pcsc-lite): install it and run this again"
 fi
+
 chmod 755 "$tmp/$file"
 sudo mkdir -p "$install_dir"
 sudo mv "$tmp/$file" "$bin"
 [ "$os" = darwin ] && sudo xattr -d com.apple.quarantine "$bin" 2>/dev/null || true
-ok "Installed in ${d}$bin${r}"
 
 if [ "$os" = darwin ]; then
   config_dir="$HOME/Library/Application Support/tramitedoc"
@@ -152,36 +156,36 @@ mkdir -p "$config_dir/assets" "$log_dir" "$HOME/Documents/TDOCUMENTOS"
 
 # Machine policy (same fields as installers/policy.sh). Without any of these variables an existing policy
 # is kept; with any of them it is rewritten.
+json_str() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
 json_list() {
-  local out="" item items
-  IFS=',' read -ra items <<<"$1"
-  for item in "${items[@]}"; do
-    item="${item#"${item%%[![:space:]]*}"}"
-    item="${item%"${item##*[![:space:]]}"}"
-    [ -z "$item" ] && continue
-    item="${item//\\/\\\\}"
-    item="${item//\"/\\\"}"
-    out="${out:+$out, }\"$item\""
+  out= old_ifs=$IFS
+  set -f
+  IFS=,
+  for item in $1; do
+    item=$(printf '%s' "$item" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    [ -z "$item" ] || out="${out:+$out, }$(json_str "$item")"
   done
+  IFS=$old_ifs
+  set +f
   printf '[%s]' "$out"
 }
-json_bool() { [ "$1" = 0 ] && printf false || printf true; }
+json_bool() { if [ "$1" = 0 ]; then printf false; else printf true; fi; }
 if [ -n "${ORIGINS:-}${APIS:-}${CONFIRM:-}${CONTACT:-}${AUTOUPDATE:-}" ]; then
   if [ "$os" = darwin ]; then policy="/Library/Application Support/tramitedoc/policy.json"; else policy=/etc/tramitedoc/policy.json; fi
   fields="\"update_channel\": \"$channel\""
-  [ -n "${ORIGINS:-}" ] && fields="$fields, \"allowed_origins\": $(json_list "$ORIGINS")"
-  [ -n "${APIS:-}" ] && fields="$fields, \"trusted_apis\": $(json_list "$APIS")"
-  [ -n "${CONFIRM:-}" ] && fields="$fields, \"confirm_signing\": $(json_bool "$CONFIRM")"
-  [ -n "${CONTACT:-}" ] && fields="$fields, \"contact_email\": $(json_list "$CONTACT" | sed 's/^\[\(.*\)\]$/\1/')"
-  [ -n "${AUTOUPDATE:-}" ] && fields="$fields, \"auto_update\": $(json_bool "$AUTOUPDATE")"
-  sudo install -d -m 755 "$(dirname "$policy")"
+  [ -z "${ORIGINS:-}" ] || fields="$fields, \"allowed_origins\": $(json_list "$ORIGINS")"
+  [ -z "${APIS:-}" ] || fields="$fields, \"trusted_apis\": $(json_list "$APIS")"
+  [ -z "${CONFIRM:-}" ] || fields="$fields, \"confirm_signing\": $(json_bool "$CONFIRM")"
+  [ -z "${CONTACT:-}" ] || fields="$fields, \"contact_email\": $(json_str "$CONTACT")"
+  [ -z "${AUTOUPDATE:-}" ] || fields="$fields, \"auto_update\": $(json_bool "$AUTOUPDATE")"
+  sudo mkdir -p "${policy%/*}"
   printf '{%s}\n' "$fields" | sudo tee "$policy" >/dev/null
   sudo chmod 644 "$policy"
   ok "Machine policy written ${d}$policy${r}"
   [ -z "${ORIGINS:-}" ] || note "Allowed web systems: $ORIGINS"
 fi
 
-step "Starting the agent"
+# Start at every login.
 if [ "$os" = darwin ]; then
   plist="$HOME/Library/LaunchAgents/pe.tramitedoc.agent.plist"
   # Pre-rename label: remove it so the old agent does not keep port $port.
@@ -213,7 +217,6 @@ if [ "$os" = darwin ]; then
 EOF
   launchctl unload "$plist" 2>/dev/null || true
   launchctl load "$plist"
-  ok "Starts by itself at every login ${d}(LaunchAgent)${r}"
 else
   unit="$HOME/.config/systemd/user/tramitedoc.service"
   mkdir -p "${unit%/*}"
@@ -234,14 +237,13 @@ EOF
   if systemctl --user daemon-reload 2>/dev/null; then
     systemctl --user enable tramitedoc.service >/dev/null 2>&1
     systemctl --user restart tramitedoc.service
-    ok "Starts by itself at every login ${d}(systemd user unit)${r}"
   else
     warn "No systemd user session: it will start at the next login ($unit)"
   fi
 fi
 
 # Root job that installs new versions (same as installers/update-task.sh, which this script cannot
-# source: it runs from curl | bash). The agent skips it when the policy sets auto_update to false.
+# source: it runs from curl | sh). The agent skips it when the policy sets auto_update to false.
 update_label=pe.tramitedoc.update
 if [ "$os" = darwin ]; then
   daemon="/Library/LaunchDaemons/$update_label.plist"
@@ -298,16 +300,19 @@ EOF
   sudo systemctl enable --now tramitedoc-update.timer >/dev/null 2>&1
 fi
 if [ "${AUTOUPDATE:-1}" = 0 ]; then
-  ok "Automatic updates off ${d}(AUTOUPDATE=0)${r}"
+  ok "Installed; it starts by itself at every login ${d}(automatic updates off)${r}"
 else
-  ok "Automatic updates every 6 hours ${d}(turn off with AUTOUPDATE=0)${r}"
+  ok "Installed; it starts by itself at every login and keeps itself up to date"
 fi
 
-# The agent only speaks WebSocket: a plain HTTP GET gets the connection closed. A TCP connection
-# to the port is enough to know it is listening.
-running=
-for _ in $(seq 1 60); do
-  if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then running=1; break; fi
+# The agent only speaks WebSocket and closes a plain HTTP request without an answer: curl then fails
+# with "empty reply" (52) instead of "could not connect" (7), which is enough to know it is listening.
+i=0 running=
+while [ $i -lt 60 ]; do
+  rc=0
+  curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$port/" 2>/dev/null || rc=$?
+  case "$rc" in 7 | 28) ;; *) running=1; break ;; esac
+  i=$((i + 1))
   sleep 0.5
 done
 if [ -n "$running" ]; then
@@ -316,4 +321,4 @@ else
   warn "The agent does not answer on ws://127.0.0.1:$port yet: log out and back in (log: $log_dir/agent.log)"
 fi
 
-printf '\n  %sUninstall:%s curl -fsSL %s/uninstall.sh | bash\n\n' "$d" "$r" "$base"
+printf '\n  %sUninstall:%s curl -fsSL %s/uninstall.sh | sh\n\n' "$d" "$r" "$base"
