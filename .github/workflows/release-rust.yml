@@ -288,15 +288,7 @@ jobs:
           aws s3 cp scripts/uninstall.sh "s3://$BUCKET/uninstall.sh" --endpoint-url "$ENDPOINT" --cache-control "no-cache"
 
       - name: Release de GitHub
-        uses: softprops/action-gh-release@v2
-        with:
-          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
-          generate_release_notes: true
-          files: |
-            artifacts/tramitedoc-agent-windows-setup.exe
-            artifacts/tramitedoc-agent.exe
-            artifacts/tramitedoc-agent-darwin-arm64
-            artifacts/tramitedoc-agent-darwin-amd64
-            artifacts/tramitedoc-agent-linux-amd64
-            artifacts/tramitedoc-agent-linux-arm64
-            artifacts/SHA256SUMS
+        # "Tramitedoc Agent X": the CHANGELOG section as notes and the files with the version in the name.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/release/github.sh "$VERSION" artifacts
