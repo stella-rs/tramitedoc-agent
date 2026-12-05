@@ -1,0 +1,44 @@
+name: Scripts de instalación
+
+# Installs from R2 with scripts/install.sh (beta channel) and uninstalls with scripts/uninstall.sh on
+# real macOS and Linux runners (passwordless sudo), on every PR that touches them.
+on:
+  pull_request:
+    paths:
+      - "scripts/install.sh"
+      - "scripts/uninstall.sh"
+      - ".github/workflows/install-scripts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Instalar y desinstalar (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: No instalado
+        run: bash scripts/uninstall.sh | tee out.txt && grep -q "is not installed" out.txt
+      - name: Instalar
+        env:
+          TRAMITEDOC_CHANNEL: beta
+          AUTOUPDATE: "0"
+        run: |
+          bash scripts/install.sh | tee out.txt
+          grep -q "SHA-256 verified" out.txt
+          /usr/local/bin/tramitedoc-agent --version
+      - name: El agente responde (macOS)
+        if: runner.os == 'macOS'
+        run: grep -q "is running" out.txt
+      - name: Desinstalar
+        run: |
+          bash scripts/uninstall.sh | tee out.txt
+          grep -q "Stopped and removed" out.txt
+          test ! -e /usr/local/bin/tramitedoc-agent
+          if pgrep -x tramitedoc-agent; then echo "::error::el agente sigue corriendo"; exit 1; fi

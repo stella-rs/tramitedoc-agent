@@ -4,6 +4,23 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ## Sin publicar
 
+### Cambiado
+
+- **Scripts de instalación más claros** (`install.sh` / `uninstall.sh`), como los de stella-sign:
+  colores (salvo `NO_COLOR` o salida redirigida), pasos `==>`, barra de progreso con porcentaje y
+  MB, contraseña pedida con `Password for <usuario>:` y, al terminar, el comando para desinstalar
+  (o para volver a instalar). Mensajes en inglés.
+- `install.sh` verifica el SHA-256 del binario contra el `SHA256SUMS` de la versión y comprueba
+  que el agente responda en el puerto 8765.
+- `uninstall.sh` dice si el agente no estaba instalado y dónde quedan la configuración, el registro
+  de firmas y los documentos.
+- La CI instala y desinstala con los scripts en macOS y Linux en cada PR que los toca.
+
+### Corregido
+
+- `AUTOUPDATE=0` en `install.sh` no desactivaba las actualizaciones: ahora se escribe en la
+  política del equipo (`auto_update`).
+
 ## 2.0.0-beta.2 - 2026-12-05
 
 Un único instalador para todas las entidades, DNIe 3.0 en macOS y Linux y firma más rápida.
