@@ -21,6 +21,8 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 - `AUTOUPDATE=0` en `install.sh` no desactivaba las actualizaciones: ahora se escribe en la
   política del equipo (`auto_update`).
 - En Linux, `install.sh` instala `libpcsclite` si falta: sin ella el agente no arrancaba.
+- «Promover versión» genera el `SHA256SUMS` de las versiones 1.x, que no lo tenían, para que
+  `install.sh` pueda instalarlas en un rollback.
 
 ## 2.0.0-beta.2 - 2026-12-05
 

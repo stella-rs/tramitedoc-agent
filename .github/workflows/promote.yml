@@ -46,11 +46,27 @@ jobs:
           # 1.x only requires the files in latest.json; the standalone .exe isn't in every release.
           FILES=$(grep -v '^tramitedoc-agent.exe$' scripts/release/files.txt)
           [[ "$VERSION" == 1.* ]] || FILES=$(cat scripts/release/files.txt)
+          echo "FILES=$(echo $FILES)" >> "$GITHUB_ENV"
           for f in $FILES; do
             aws s3api head-object --bucket "$BUCKET" --key "v$VERSION/$f" --endpoint-url "$ENDPOINT" >/dev/null \
               || { echo "::error::no existe v$VERSION/$f"; exit 1; }
             echo "ok v$VERSION/$f"
           done
+      - name: SHA256SUMS
+        # install.sh checks every download against it; 1.x releases were published without one.
+        run: |
+          if aws s3api head-object --bucket "$BUCKET" --key "v$VERSION/SHA256SUMS" --endpoint-url "$ENDPOINT" >/dev/null 2>&1; then
+            echo "ok v$VERSION/SHA256SUMS"
+            exit 0
+          fi
+          mkdir sums && cd sums
+          for f in $FILES; do
+            aws s3 cp "s3://$BUCKET/v$VERSION/$f" "$f" --endpoint-url "$ENDPOINT" --only-show-errors
+          done
+          sha256sum $FILES | tee SHA256SUMS
+          aws s3 cp SHA256SUMS "s3://$BUCKET/v$VERSION/SHA256SUMS" --endpoint-url "$ENDPOINT" \
+            --content-type text/plain
+          echo "### v$VERSION/SHA256SUMS generado" >> "$GITHUB_STEP_SUMMARY"
       - name: Actualizar ${{ inputs.channel }}.json
         run: |
           if aws s3api head-object --bucket "$BUCKET" --key "v$VERSION/manifest.json" --endpoint-url "$ENDPOINT" >/dev/null 2>&1; then
