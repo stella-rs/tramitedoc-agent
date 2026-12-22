@@ -105,7 +105,7 @@ async fn real_pfx_sign_and_validate() {
             let file = format!("real-{i}-{label}.pdf");
             let req = json!({"action": "sign_document", "url": format!("{http}/a4.pdf"), "filename": file,
                 "pfx_url": format!("{http}/pfx/{i}"), "pfx_password": password, "tsa_url": tsa,
-                "cargo": "Prueba", "motivo": "Prueba de firma", "lugar": "Ayacucho, Peru"});
+                "cargo": "Prueba", "motivo": "Prueba de firma", "lugar": "Lima, Peru"});
             let signed: Value =
                 serde_json::from_str(&dispatcher.handle(&req.to_string()).await).unwrap();
             println!(

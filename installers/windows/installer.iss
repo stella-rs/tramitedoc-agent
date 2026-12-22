@@ -1,7 +1,7 @@
 ; Same AppId as 1.x: 2.x installs over it (cleaning its firewall rule and AV exclusion) and 1.x can roll back.
 #define MyAppName "Tramitedoc Agent"
 #define MyAppVersion "PLACEHOLDER_VERSION"
-#define MyAppPublisher "Gobierno Regional de Ayacucho - OTIC"
+#define MyAppPublisher "Stella"
 #define MyAppURL "https://github.com/stella-rs/tramitedoc-agent"
 #define MyAppExeName "tramitedoc-agent.exe"
 #define MyIcon "icon.ico"

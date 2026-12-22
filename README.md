@@ -2,7 +2,7 @@
 
 # tramitedoc-agent
 
-Firma digital de documentos PDF (PAdES) para el SGD del Gobierno Regional de Ayacucho: el
+Firma digital de documentos PDF (PAdES) para el SGD de Stella y de cada entidad que lo use: el
 **agente de escritorio** y el **motor de firma** en Rust.
 
 - **`tramitedoc-agent`**: se instala en cada PC. Lo usan el SGD y los demás sistemas web por

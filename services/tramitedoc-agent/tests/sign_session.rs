@@ -206,8 +206,8 @@ async fn session_stamp_style_and_inline_logo() {
 async fn letterhead_session_signs_page_one_with_the_letterhead() {
     let (d, api, _agent) = dispatcher_full("12345678", &[API], (String::new(), None), |doc| {
         doc.membrete = true;
-        doc.lugar_y_fecha = "Ayacucho, 21 de diciembre del 2026".into();
-        doc.nombre_doc = "OFICIO N° 000123-2026-GRA/GG".into();
+        doc.lugar_y_fecha = "Lima, 21 de diciembre del 2026".into();
+        doc.nombre_doc = "OFICIO N° 000123-2026-ENT/GG".into();
     });
     let v = sign(&d, API, "tds_ok").await;
     assert_eq!(v["status"], "success", "{v}");

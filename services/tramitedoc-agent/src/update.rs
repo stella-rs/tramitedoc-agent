@@ -282,7 +282,7 @@ mod tests {
 
     #[test]
     fn only_the_same_publisher_can_update() {
-        let p = Some("Gobierno Regional de Ayacucho");
+        let p = Some("Stella");
         assert!(signature_allowed(p, p, false).is_ok());
         assert!(signature_allowed(p, Some("Otro"), true).is_err());
         assert!(signature_allowed(p, None, true).is_err());

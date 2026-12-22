@@ -237,7 +237,7 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
   "cargo": "Gerente Regional",
   "ruc": "20452393493",
   "motivo": "Aprobación",
-  "lugar": "Ayacucho, Peru",
+  "lugar": "Lima, Peru",
   "logo_path": "",
   "logo_url": "",
   "visto_bueno": false,
@@ -260,7 +260,7 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 | `cargo`          | string | No                  | `""`               | Cargo del firmante (aparece en el stamp).                                                                                                                                                   |
 | `ruc`            | string | No                  | `""`               | RUC de la entidad.                                                                                                                                                                          |
 | `motivo`         | string | No                  | `"Firma Digital"`  | Motivo de la firma.                                                                                                                                                                         |
-| `lugar`          | string | No                  | `"Ayacucho, Peru"` | Lugar de la firma.                                                                                                                                                                          |
+| `lugar`          | string | No                  | `""`               | Lugar de la firma.                                                                                                                                                                          |
 | `logo_path`      | string | No                  | `""`               | Ruta local al logo PNG. Usa el logo de assets si vacío.                                                                                                                                     |
 | `logo_url`       | string | No                  | `""`               | URL al logo PNG. Alternativa a `logo_path`.                                                                                                                                                 |
 | `logo_base64`    | string | No                  | `""`               | Logo PNG en base64 (acepta el prefijo `data:image/png;base64,`), máximo 512 KB decodificado. Si viene, tiene prioridad: `logo_url` y `logo_path` se ignoran. Base64 inválido o más de 512 KB → error `invalid_params`. |
@@ -270,8 +270,8 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 | `stamp_x`        | float  | No                  | `0.0`              | Posición X del stamp (0.0–1.0, fracción del ancho). `0.0` usa el default.                                                                                                                   |
 | `stamp_y`        | float  | No                  | `0.0`              | Posición Y del stamp (0.0–1.0, fracción del alto). `0.0` usa el default.                                                                                                                    |
 | `membrete_solo`  | bool   | No                  | `false`            | Firma del **Numerador**: la apariencia es SOLO `nombre_doc` + `lugar_y_fecha` (sin logo ni bloque de firma). Sigue siendo firma PAdES real e incremental. Ubicable con `stamp_x`/`stamp_y`. |
-| `nombre_doc`     | string | Con `membrete_solo` | `""`               | Línea superior del sello (p.ej. el N° de documento completo `000123-2026-GRA/GG-OTIC`).                                                                                                     |
-| `lugar_y_fecha`  | string | Con `membrete_solo` | `""`               | Línea inferior del sello (p.ej. `Ayacucho, 10 de Setiembre del 2026`).                                                                                                                      |
+| `nombre_doc`     | string | Con `membrete_solo` | `""`               | Línea superior del sello (p.ej. el N° de documento completo `000123-2026-ENT/GG-OTIC`).                                                                                                     |
+| `lugar_y_fecha`  | string | Con `membrete_solo` | `""`               | Línea inferior del sello (p.ej. `Lima, 10 de Setiembre del 2026`).                                                                                                                      |
 
 | `vb_orden` | int | No | `0` | Posición (base 1) del revisor en la lista de V°B°: su sello va a un slot fijo. `0` = se apila sobre el más alto. |
 | `stamp_style` | string | No | `""` | Estilo del sello: `firma`, `visto_bueno` (igual a `visto_bueno: true`), `solo_logo` (solo el logo, 40 pt de alto; sin logo usa `firma`) o `recibido` (logo, `RECIBIDO`, fecha, firmante y cargo). `""` sigue a `visto_bueno`. Otro valor es error. No aplica al numerador ni al membrete. |
@@ -331,11 +331,11 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
   "cargo": "Gerente Regional",
   "ruc": "20452393493",
   "motivo": "Soy el autor del documento",
-  "lugar": "Ayacucho, Peru",
+  "lugar": "Lima, Peru",
   "logo_path": "",
   "logo_url": "",
-  "lugar_y_fecha": "Ayacucho, 04 de junio del 2025",
-  "nombre_doc": "CARTA N° 000078-2025-GRA/GG-ORADM"
+  "lugar_y_fecha": "Lima, 04 de junio del 2025",
+  "nombre_doc": "CARTA N° 000078-2025-ENT/GG-ORADM"
 }
 ```
 
@@ -350,12 +350,12 @@ Se requiere `certificate_id` (DNIe/Windows) **o** `pfx_url` (archivo PFX remoto)
 | `cargo`          | string | No        | `""`               | Cargo del firmante.                                                            |
 | `ruc`            | string | No        | `""`               | RUC de la entidad.                                                             |
 | `motivo`         | string | No        | `"Firma Digital"`  | Motivo.                                                                        |
-| `lugar`          | string | No        | `"Ayacucho, Peru"` | Lugar de la firma.                                                             |
+| `lugar`          | string | No        | `""`               | Lugar de la firma.                                                             |
 | `logo_path`      | string | No        | `""`               | Ruta local al logo PNG.                                                        |
 | `logo_url`       | string | No        | `""`               | URL al logo PNG.                                                               |
 | `logo_base64`    | string | No        | `""`               | Logo PNG en base64 (acepta el prefijo `data:image/png;base64,`), máximo 512 KB decodificado. Si viene, tiene prioridad: `logo_url` y `logo_path` se ignoran. Base64 inválido o más de 512 KB → error `invalid_params`. |
-| `lugar_y_fecha`  | string | **Sí**    | —                  | Texto de lugar y fecha del documento (ej. `"Ayacucho, 04 de junio del 2025"`). |
-| `nombre_doc`     | string | **Sí**    | —                  | Título/número del documento (ej. `"CARTA N° 000078-2025-GRA/GG-ORADM"`).       |
+| `lugar_y_fecha`  | string | **Sí**    | —                  | Texto de lugar y fecha del documento (ej. `"Lima, 04 de junio del 2025"`). |
+| `nombre_doc`     | string | **Sí**    | —                  | Título/número del documento (ej. `"CARTA N° 000078-2025-ENT/GG-ORADM"`).       |
 
 \* Se requiere `certificate_id` **o** `pfx_url`.
 
@@ -660,7 +660,7 @@ Lista todas las firmas digitales presentes en un PDF (descargándolo por URL o l
       "subject": "Common Name: ...",
       "issuer": "Common Name: ECEP-RENIEC CA Class 3, ...",
       "serial": "25928880873522805214790",
-      "location": "Ayacucho",
+      "location": "Lima",
       "reason": "Doy V° B°",
       "date": "20260506155357-05'00'",
       "rect": [5, 50, 90, 125],
@@ -726,7 +726,7 @@ Raíces de confianza: las CAs de la TSL de INDECOPI más las de `trust_anchors`.
       "field_name": "FirmaDigital1",
       "name": "GIL GUILLEN Roni Efrain",
       "dni": "28269279",
-      "location": "Ayacucho",
+      "location": "Lima",
       "reason": "Soy el autor del documento",
       "date": "20260506150047-05'00'",
       "is_visto_bueno": false,

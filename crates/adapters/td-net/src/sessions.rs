@@ -211,12 +211,12 @@ mod tests {
     #[test]
     fn reads_protocol_2_letterhead_and_placements() {
         let d = session(
-            json!({"kind": "membrete", "lugar_y_fecha": "Ayacucho", "nombre_doc": "OFICIO N° 1"}),
+            json!({"kind": "membrete", "lugar_y_fecha": "Lima", "nombre_doc": "OFICIO N° 1"}),
         );
         assert!(d.membrete && d.placements.is_empty());
         assert_eq!(
             (d.lugar_y_fecha.as_str(), d.nombre_doc.as_str()),
-            ("Ayacucho", "OFICIO N° 1")
+            ("Lima", "OFICIO N° 1")
         );
         let d = session(json!({"placements": [
             {"page_mode": "list", "pages": [1, 2], "stamp_x": 0.1, "stamp_y": 0.8},

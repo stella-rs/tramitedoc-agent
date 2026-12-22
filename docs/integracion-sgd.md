@@ -82,7 +82,7 @@ const handleSign = () => {
     pin: pinInput,
     cargo: usuario.cargo,
     motivo: "Aprobación",
-    lugar: "Ayacucho, Peru",
+    lugar: "Lima, Peru",
     logo_url: institucion.logoUrl, // URL del logo institucional
     page_mode: "first",
     visto_bueno: false,
@@ -118,8 +118,8 @@ signMembretoDocument({
   pin: pinInput,
   cargo: usuario.cargo,
   logo_url: institucion.logoUrl,
-  lugar_y_fecha: "Ayacucho, 29 de Mayo del 2026",
-  nombre_doc: "OFICIO N° 000123-2026-GRA/GG",
+  lugar_y_fecha: "Lima, 29 de Mayo del 2026",
+  nombre_doc: "OFICIO N° 000123-2026-ENT/GG",
 });
 // El resultado llega igual por signingStatus / signResponse
 ```
@@ -238,7 +238,7 @@ async function firmarDocumento(params: { pdfUrl: string; filename: string; pfxUr
       pfx_password: params.pfxPassword,
       cargo: params.cargo,
       motivo: params.motivo,
-      lugar: "Ayacucho, Peru",
+      lugar: "Lima, Peru",
       logo_url: params.logoUrl,
       page_mode: params.pageMode ?? "first",
       visto_bueno: params.vistosBueno ?? false,
@@ -270,8 +270,8 @@ async function firmarMembrete(params: {
   pfxPassword: string;
   cargo: string;
   logoUrl: string;
-  lugarYFecha: string; // "Ayacucho, 29 de Mayo del 2026"
-  nombreDoc: string; // "OFICIO N° 000123-2026-GRA/GG"
+  lugarYFecha: string; // "Lima, 29 de Mayo del 2026"
+  nombreDoc: string; // "OFICIO N° 000123-2026-ENT/GG"
 }): Promise<{ blob: Blob; filename: string }> {
   const response = await fetch(`${TRAMITEDOC_API_URL}/api/sign-membrete`, {
     method: "POST",
@@ -287,7 +287,7 @@ async function firmarMembrete(params: {
       cargo: params.cargo,
       logo_url: params.logoUrl,
       motivo: "Firma Digital",
-      lugar: "Ayacucho, Peru",
+      lugar: "Lima, Peru",
       lugar_y_fecha: params.lugarYFecha,
       nombre_doc: params.nombreDoc,
     }),
