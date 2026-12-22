@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::{Value, json};
 use td_application::SessionSigning;
-use td_domain::model::{CertificateDer, CertificateInfo, SessionDocument};
+use td_domain::model::{CertificateDer, CertificateInfo, SessionDocument, SessionPlacement};
 use td_domain::ports::{BoxFuture, CertificateStore, Pkcs12Opener, SignSessionClient, Signer};
 use td_domain::{DomainError, Result};
 use td_ws::Dispatcher;
@@ -46,6 +46,8 @@ struct FakeApi {
     dni: String,
     /// `stamp_style` and inline logo of the session options.
     style: (String, Option<Vec<u8>>),
+    /// Protocol 2 additions to the session (letterhead, several positions).
+    tweak: fn(&mut SessionDocument),
     received: Mutex<Option<Vec<u8>>>,
 }
 
@@ -61,10 +63,10 @@ impl SignSessionClient for FakeApi {
             if ticket != "tds_ok" {
                 return Err(DomainError::unauthenticated("Ticket de firma inválido"));
             }
-            let pdf = std::fs::read(common::repo_root().join("test/pdf/a4-1p.pdf")).unwrap();
-            Ok(SessionDocument {
+            let pdf = std::fs::read(common::repo_root().join("test/pdf/a4-3p.pdf")).unwrap();
+            let mut doc = SessionDocument {
                 session_id: id.into(),
-                filename: "a4-1p.pdf".into(),
+                filename: "a4-3p.pdf".into(),
                 expected_dni: self.dni.clone(),
                 signer_name: "Juan Prueba".into(),
                 content: pdf,
@@ -73,7 +75,9 @@ impl SignSessionClient for FakeApi {
                 stamp_style: self.style.0.clone(),
                 logo_content: self.style.1.clone(),
                 ..Default::default()
-            })
+            };
+            (self.tweak)(&mut doc);
+            Ok(doc)
         })
     }
     fn complete<'a>(
@@ -97,10 +101,20 @@ fn dispatcher_with(
     trusted: &[&str],
     style: (String, Option<Vec<u8>>),
 ) -> (Dispatcher, Arc<FakeApi>, common::TestAgent) {
+    dispatcher_full(dni, trusted, style, |_| {})
+}
+
+fn dispatcher_full(
+    dni: &str,
+    trusted: &[&str],
+    style: (String, Option<Vec<u8>>),
+    tweak: fn(&mut SessionDocument),
+) -> (Dispatcher, Arc<FakeApi>, common::TestAgent) {
     let agent = common::test_agent_with_stores(vec![Arc::new(FakeDnie)]);
     let api = Arc::new(FakeApi {
         dni: dni.into(),
         style,
+        tweak,
         received: Mutex::new(None),
     });
     let d = Dispatcher::new(
@@ -186,4 +200,55 @@ async fn session_stamp_style_and_inline_logo() {
         .rect
         .clone();
     assert!((rect[3] - rect[1] - 40.0).abs() < 0.01, "{rect:?}");
+}
+
+#[tokio::test]
+async fn letterhead_session_signs_page_one_with_the_letterhead() {
+    let (d, api, _agent) = dispatcher_full("12345678", &[API], (String::new(), None), |doc| {
+        doc.membrete = true;
+        doc.lugar_y_fecha = "Ayacucho, 21 de diciembre del 2026".into();
+        doc.nombre_doc = "OFICIO N° 000123-2026-GRA/GG".into();
+    });
+    let v = sign(&d, API, "tds_ok").await;
+    assert_eq!(v["status"], "success", "{v}");
+    let pdf = api.received.lock().unwrap().clone().unwrap();
+    let list = td_application::signatures::list(&pdf).unwrap();
+    assert_eq!(list.len(), 1);
+    assert_eq!((list[0].dni.as_str(), list[0].valid), ("12345678", true));
+}
+
+#[tokio::test]
+async fn several_positions_are_signed_in_turn_and_handed_back_once() {
+    let (d, api, _agent) = dispatcher_full("12345678", &[API], (String::new(), None), |doc| {
+        doc.placements = vec![
+            SessionPlacement {
+                page_mode: "list".into(),
+                pages: vec![1, 2],
+                stamp_x: 0.05,
+                stamp_y: 0.8,
+            },
+            SessionPlacement {
+                page_mode: "last".into(),
+                pages: vec![],
+                stamp_x: 0.6,
+                stamp_y: 0.1,
+            },
+        ];
+    });
+    let v = sign(&d, API, "tds_ok").await;
+    assert_eq!(v["status"], "success", "{v}");
+    assert_eq!(v["pages_stamped"], 3);
+    let pdf = api.received.lock().unwrap().clone().unwrap();
+    // Two on the left (pages 1 and 2), one at 0.6 of the width (last page); all from the session's DNI.
+    let list = td_application::signatures::list(&pdf).unwrap();
+    assert_eq!(list.len(), 3);
+    assert!(list.iter().all(|s| s.dni == "12345678" && s.valid));
+    let left = list.iter().filter(|s| s.rect[0] < 100.0).count();
+    let right = list.iter().filter(|s| s.rect[0] > 300.0).count();
+    assert_eq!(
+        (left, right),
+        (2, 1),
+        "{:?}",
+        list.iter().map(|s| &s.rect).collect::<Vec<_>>()
+    );
 }

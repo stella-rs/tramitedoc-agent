@@ -4,6 +4,14 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ## Sin publicar
 
+### Agregado
+
+- **Sesiones de firma, protocolo 2** (`sign_session`): el agente declara
+  `X-Tramitedoc-Session-Protocol: 2` y firma las sesiones con **membrete** (`kind: "membrete"`,
+  una firma en la página 1) y con **varias posiciones** (`placements`: cada una sobre el resultado
+  de la anterior, un solo PDF y una sola aprobación). Requiere tramitedoc-api con sesiones de
+  protocolo 2.
+
 ### Cambiado
 
 - **Scripts de instalación más claros** (`install.sh` / `uninstall.sh`), como los de stella-sign:
