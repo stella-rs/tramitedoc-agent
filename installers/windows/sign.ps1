@@ -1,7 +1,7 @@
 # Signs a file with the SSL.com eSigner EV cert via eSignerCKA (local TOTP, no .pfx/prompt); needs signtool.exe.
 param(
     [Parameter(Mandatory = $true)][string]$FilePath,
-    [string]$CertSubjectName = "Gobierno Regional Ayacucho"
+    [string]$CertSubjectName = "Stella"
 )
 
 if (-not (Test-Path $FilePath)) {

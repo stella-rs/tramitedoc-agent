@@ -9,7 +9,7 @@ fn main() {
             .join("../../installers/windows/icon.ico");
         let mut res = winresource::WindowsResource::new();
         res.set_icon(icon.to_str().expect("ruta UTF-8"))
-            .set("CompanyName", "Gobierno Regional de Ayacucho - OTIC")
+            .set("CompanyName", "Stella")
             .set(
                 "FileDescription",
                 "Tramitedoc Agent - agente de firma digital de documentos",
@@ -17,7 +17,7 @@ fn main() {
             .set("ProductName", "Tramitedoc Agent")
             .set("InternalName", "tramitedoc-agent")
             .set("OriginalFilename", "tramitedoc-agent.exe")
-            .set("LegalCopyright", "Gobierno Regional de Ayacucho - OTIC");
+            .set("LegalCopyright", "Stella");
         res.compile()
             .expect("recursos de Windows (rc.exe del Windows SDK)");
     }

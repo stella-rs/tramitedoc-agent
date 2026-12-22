@@ -1,6 +1,6 @@
 # Self-signed internal code-signing cert (make cert/windows); .pfx password is prompted, never a param or env var.
 param(
-    [string]$Subject = "CN=Gobierno Regional de Ayacucho - OTIC, O=Gobierno Regional de Ayacucho, C=PE",
+    [string]$Subject = "CN=Stella, O=Stella, C=PE",
     [string]$OutDir = "certs",
     [int]$ValidYears = 5
 )

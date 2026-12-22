@@ -16,8 +16,8 @@ websocket:
           "pin": "769770",                            
           "cargo": "Director Regional",                             
           "motivo": "Firma Digital",                                 
-          "lugar_y_fecha": "Ayacucho, 05 de Mayo del 2026",                            
-          "nombre_doc": "CARTA N° 000078-2025-GRA/GG-ORADM"                             
+          "lugar_y_fecha": "Lima, 05 de Mayo del 2026",                            
+          "nombre_doc": "CARTA N° 000078-2025-ENT/GG-ORADM"                             
         }
   auth: inherit
 
