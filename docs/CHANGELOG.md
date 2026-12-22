@@ -2,7 +2,7 @@
 
 Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-agent-py`.
 
-## Sin publicar
+## 2.0.0-beta.3 - 2026-12-22
 
 ### Agregado
 
@@ -14,6 +14,11 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ### Cambiado
 
+- **Marca Stella:** el editor del instalador de Windows, `CompanyName` y `LegalCopyright` del
+  `.exe`, el certificado de firma de código por defecto (`sign.ps1` y `generate-cert.ps1`) y la
+  documentación pasan de «Gobierno Regional de Ayacucho - OTIC» a «Stella». Los ejemplos usan
+  `Lima, Peru`; las grabaciones de la 1.x (`contracts/`) y las salidas esperadas del sello no cambian.
+- Documentación: `lugar` no tiene valor por defecto (es `""`); decía `"Ayacucho, Peru"`.
 - **Cualquier dominio, siempre:** el agente atiende páginas web de cualquier dominio sin
   configurar nada por entidad. `allowed_origins` deja de existir: si un `config.json` o una política del
   equipo anterior lo trae (por ejemplo de una instalación con `ORIGINS`), se ignora (la política lo

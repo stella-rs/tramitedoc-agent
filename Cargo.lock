@@ -2850,7 +2850,7 @@ dependencies = [
 
 [[package]]
 name = "td-application"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "sha2 0.10.9",
  "td-domain",
@@ -2864,7 +2864,7 @@ dependencies = [
 
 [[package]]
 name = "td-certstore-macos"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "p256",
  "rsa",
@@ -2879,7 +2879,7 @@ dependencies = [
 
 [[package]]
 name = "td-certstore-windows"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "p256",
  "rsa",
@@ -2893,7 +2893,7 @@ dependencies = [
 
 [[package]]
 name = "td-dnie"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "base64 0.22.1",
  "pcsc",
@@ -2908,14 +2908,14 @@ dependencies = [
 
 [[package]]
 name = "td-domain"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "td-grpc"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "prost-types",
  "td-application",
@@ -2933,7 +2933,7 @@ dependencies = [
 
 [[package]]
 name = "td-legacy-json"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "serde_json",
  "td-application",
@@ -2942,7 +2942,7 @@ dependencies = [
 
 [[package]]
 name = "td-net"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
@@ -2960,7 +2960,7 @@ dependencies = [
 
 [[package]]
 name = "td-os"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "getrandom 0.3.4",
  "jiff",
@@ -2975,7 +2975,7 @@ dependencies = [
 
 [[package]]
 name = "td-pades"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -2991,7 +2991,7 @@ dependencies = [
 
 [[package]]
 name = "td-pkcs12"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "p12-keystore",
  "p256",
@@ -3005,7 +3005,7 @@ dependencies = [
 
 [[package]]
 name = "td-proto"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "prost",
  "prost-types",
@@ -3017,7 +3017,7 @@ dependencies = [
 
 [[package]]
 name = "td-stamp"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "png",
  "serde_json",
@@ -3028,7 +3028,7 @@ dependencies = [
 
 [[package]]
 name = "td-ws"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -3047,7 +3047,7 @@ dependencies = [
 
 [[package]]
 name = "td-x509"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "base64 0.22.1",
  "p256",
@@ -3490,7 +3490,7 @@ dependencies = [
 
 [[package]]
 name = "tramitedoc-agent"
-version = "2.0.0-beta.2"
+version = "2.0.0-beta.3"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
