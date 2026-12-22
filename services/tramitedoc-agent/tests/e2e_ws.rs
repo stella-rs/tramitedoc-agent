@@ -10,9 +10,7 @@ use td_ws::{Dispatcher, ServerConfig, WsServer};
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
-async fn start(
-    origins: &[&str],
-) -> (
+async fn start() -> (
     SocketAddr,
     tokio::sync::oneshot::Sender<()>,
     common::TestAgent,
@@ -20,7 +18,6 @@ async fn start(
     let agent = common::test_agent();
     let cfg = ServerConfig {
         addresses: vec!["127.0.0.1:0".parse().unwrap()],
-        allowed_origins: origins.iter().map(|s| s.to_string()).collect(),
         local_only: false,
         bind_attempts: 1,
         bind_retry_delay: Duration::ZERO,
@@ -63,7 +60,7 @@ async fn connect(
 
 #[tokio::test]
 async fn health_check_over_socket_uses_python_json_format() {
-    let (addr, _stop, agent) = start(&["https://sgd.example"]).await;
+    let (addr, _stop, agent) = start().await;
     let mut ws = connect(addr, Some("https://sgd.example")).await.unwrap();
     let _ = ws
         .send(Message::text(r#"{"action": "health_check"}"#))
@@ -83,7 +80,7 @@ async fn health_check_over_socket_uses_python_json_format() {
 
 #[tokio::test]
 async fn responses_keep_request_order_on_a_connection() {
-    let (addr, _stop, _agent) = start(&[]).await;
+    let (addr, _stop, _agent) = start().await;
     let mut ws = connect(addr, None).await.unwrap();
     for i in 0..20 {
         let _ = ws
@@ -102,23 +99,8 @@ async fn responses_keep_request_order_on_a_connection() {
 }
 
 #[tokio::test]
-async fn origin_allowlist() {
-    let (addr, _stop, _agent) = start(&["https://sgd.example"]).await;
-    let denied = connect(addr, Some("https://evil.example"))
-        .await
-        .err()
-        .expect("debe rechazarse");
-    assert!(denied.contains("403"), "{denied}");
-    assert!(connect(addr, Some("https://sgd.example")).await.is_ok());
-    assert!(
-        connect(addr, None).await.is_ok(),
-        "clientes sin Origin (no navegadores) se aceptan"
-    );
-}
-
-#[tokio::test]
-async fn empty_allowlist_admits_any_domain() {
-    let (addr, _stop, _agent) = start(&[]).await;
+async fn any_domain_is_admitted() {
+    let (addr, _stop, _agent) = start().await;
     assert!(
         connect(addr, Some("https://sgd.unsch.edu.pe"))
             .await
@@ -129,25 +111,18 @@ async fn empty_allowlist_admits_any_domain() {
             .await
             .is_ok()
     );
+    assert!(
+        connect(addr, Some("https://sgd.pesasercorp.com"))
+            .await
+            .is_ok()
+    );
     assert!(connect(addr, Some("http://localhost:1420")).await.is_ok());
     assert!(connect(addr, None).await.is_ok());
 }
 
 #[tokio::test]
-async fn subdomain_wildcard() {
-    let (addr, _stop, _agent) = start(&["https://*.unsch.edu.pe"]).await;
-    assert!(
-        connect(addr, Some("https://sgd.unsch.edu.pe"))
-            .await
-            .is_ok()
-    );
-    let denied = connect(addr, Some("https://evil.example")).await.err();
-    assert!(denied.expect("debe rechazarse").contains("403"));
-}
-
-#[tokio::test]
 async fn accepts_large_messages_up_to_20_mib() {
-    let (addr, _stop, agent) = start(&[]).await;
+    let (addr, _stop, agent) = start().await;
     let mut ws = connect(addr, None).await.unwrap();
     // ~15 MiB of base64 (≈11 MiB PDF), below the 20 MiB limit.
     use base64::Engine;
@@ -174,7 +149,7 @@ async fn accepts_large_messages_up_to_20_mib() {
 
 #[tokio::test]
 async fn rejects_path_traversal() {
-    let (addr, _stop, _agent) = start(&[]).await;
+    let (addr, _stop, _agent) = start().await;
     let mut ws = connect(addr, None).await.unwrap();
     let _ = ws
         .send(Message::text(

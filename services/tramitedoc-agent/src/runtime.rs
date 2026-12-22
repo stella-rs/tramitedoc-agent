@@ -189,7 +189,6 @@ pub async fn run(cfg: AgentConfig, uc: UseCases) -> Result<(), RunError> {
     }
 
     let mut ws_cfg = ServerConfig::loopback(cfg.websocket_port);
-    ws_cfg.allowed_origins = cfg.allowed_origins.clone();
     ws_cfg.local_only = cfg.local_only;
     let ws = WsServer::bind(&ws_cfg).await.map_err(RunError::Bind)?;
 

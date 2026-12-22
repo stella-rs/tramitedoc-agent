@@ -32,7 +32,6 @@ fn set(cfg: &mut AgentConfig, key: &str, v: &str) -> Result<(), String> {
         "SERVER__WS_PORT" => cfg.websocket_port = port(v)?,
         "SERVER__GRPC_PORT" => cfg.grpc_port = port(v)?,
         // Who may use the agent.
-        "SECURITY__ALLOWED_ORIGINS" => cfg.allowed_origins = list(v),
         "SECURITY__TRUSTED_APIS" => cfg.trusted_apis = list(v),
         "SECURITY__CONFIRM_SIGNING" => cfg.confirm_signing = boolean(v)?,
         // Documents folder.
@@ -120,7 +119,7 @@ mod tests {
                 ("APP__SERVER__WS_PORT", "9000"),
                 ("APP__SERVER__GRPC_PORT", "0"),
                 (
-                    "APP__SECURITY__ALLOWED_ORIGINS",
+                    "APP__SECURITY__TRUSTED_APIS",
                     " https://a.gob.pe , https://b.gob.pe ,",
                 ),
                 ("APP__SECURITY__CONFIRM_SIGNING", "off"),
@@ -132,10 +131,7 @@ mod tests {
         );
         assert!(warnings.is_empty(), "{warnings:?}");
         assert_eq!((cfg.websocket_port, cfg.grpc_port), (9000, 0));
-        assert_eq!(
-            cfg.allowed_origins,
-            ["https://a.gob.pe", "https://b.gob.pe"]
-        );
+        assert_eq!(cfg.trusted_apis, ["https://a.gob.pe", "https://b.gob.pe"]);
         assert!(!cfg.confirm_signing);
         assert_eq!(cfg.cleanup_time(), Some((3, 15)));
         assert!(cfg.trust_anchors.is_empty());

@@ -1,4 +1,4 @@
-//! Agent `config.json`: same paths and fields as 1.x plus the Rust-only ones (`grpc_port`, `allowed_origins`, `trusted_apis`).
+//! Agent `config.json`: same paths and fields as 1.x plus the Rust-only ones (`grpc_port`, `trusted_apis`).
 
 use std::path::{Path, PathBuf};
 
@@ -20,10 +20,7 @@ pub struct AgentConfig {
     pub tsa_url: String,
     /// Local gRPC (127.0.0.1); 0 = disabled.
     pub grpc_port: u16,
-    /// Web pages that may use the agent: empty or `*` = any domain (the default, one installer for every institution);
-    /// `https://sgd.example.gob.pe` or `https://*.gob.pe` restrict them.
-    pub allowed_origins: Vec<String>,
-    /// Only local apps, whatever `allowed_origins` says (unreadable machine policy); never saved.
+    /// Only local apps (unreadable machine policy); never saved. Otherwise web pages of any domain may use the agent.
     #[serde(skip)]
     pub local_only: bool,
     /// Signature `/ContactInfo`; empty = omitted.
@@ -63,7 +60,6 @@ impl Default for AgentConfig {
             logo_url: String::new(),
             tsa_url: String::new(),
             grpc_port: DEFAULT_GRPC_PORT,
-            allowed_origins: Vec::new(),
             local_only: false,
             contact_email: String::new(),
             trust_anchors: Vec::new(),
@@ -199,7 +195,6 @@ mod tests {
         );
         assert_eq!(cfg.cleanup_time(), Some((3, 30)));
         assert_eq!(cfg.grpc_port, DEFAULT_GRPC_PORT);
-        assert!(cfg.allowed_origins.is_empty());
     }
 
     #[test]

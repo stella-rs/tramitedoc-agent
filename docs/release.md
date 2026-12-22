@@ -108,9 +108,9 @@ R2 usa los secretos y variables del entorno `cloudflare` (`R2_ACCESS_KEY_ID`,
 - Ya no se excluye `C:\Tramitedoc` del antivirus (la 1.x lo hacía por su
   empaquetado de un solo archivo). Se mantiene el permiso de "Acceso controlado
   a carpetas" para el agente, ONLYOFFICE y Word.
-- `allowed_origins` vacío = cualquier dominio, como en la 1.x: el mismo
-  instalador sirve a todas las entidades. Para restringirlo, usar `ORIGINS`
-  en el instalador (admite `https://*.dominio`).
+- Páginas de cualquier dominio, como en la 1.x: el mismo instalador sirve a
+  todas las entidades. Desde la 2.0.0 no hay lista de dominios (`ORIGINS` y
+  `allowed_origins` ya no existen; una política anterior que lo traiga se ignora).
 
 ## Beta: qué probar antes de promover
 
