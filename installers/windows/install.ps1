@@ -27,14 +27,13 @@ if (Test-Path $BinarySource) {
     exit 1
 }
 
-# Machine policy from ORIGINS="https://a,https://b", APIS="https://api", CONFIRM=0|1 (make install/windows ORIGINS=...)
+# Machine policy from APIS="https://a,https://b", CONFIRM=0|1 (make install/windows APIS=...); any web domain may use the agent
 function JsonList($csv) {
     $items = $csv.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ }
     return "[" + (($items | ForEach-Object { '"' + $_.Replace('\', '\\').Replace('"', '\"') + '"' }) -join ", ") + "]"
 }
-if ($env:ORIGINS -or $env:APIS -or $env:CONFIRM) {
+if ($env:APIS -or $env:CONFIRM) {
     $fields = @()
-    if ($env:ORIGINS) { $fields += '"allowed_origins": ' + (JsonList $env:ORIGINS) }
     if ($env:APIS) { $fields += '"trusted_apis": ' + (JsonList $env:APIS) }
     if ($env:CONFIRM -eq "0") { $fields += '"confirm_signing": false' } elseif ($env:CONFIRM) { $fields += '"confirm_signing": true' }
     $PolicyPath = "$BaseDir\policy.json"

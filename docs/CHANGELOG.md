@@ -14,6 +14,13 @@ Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-a
 
 ### Cambiado
 
+- **Cualquier dominio, siempre:** el agente atiende páginas web de cualquier dominio sin
+  configurar nada por entidad. `allowed_origins` deja de existir: si un `config.json` o una política del
+  equipo anterior lo trae (por ejemplo de una instalación con `ORIGINS`), se ignora (la política lo
+  avisa en el registro), en lugar de rechazar con 403 a los SGD que no estaban en la lista. Los
+  instaladores ya no aceptan `ORIGINS` (`/ORIGINS=` en Windows). La firma sigue pidiendo
+  confirmación al usuario (`confirm_signing`), y si la política no se puede leer el agente solo
+  atiende apps locales.
 - **Scripts de instalación más claros** (`install.sh` / `uninstall.sh`), como los de stella-sign:
   colores (salvo `NO_COLOR` o salida redirigida), pasos `==>`, barra de progreso con porcentaje y
   MB, contraseña pedida con `Password for <usuario>:` y, al terminar, el comando para desinstalar

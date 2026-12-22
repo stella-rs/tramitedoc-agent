@@ -10,8 +10,8 @@
 #
 #   TRAMITEDOC_CHANNEL=beta   newest version including pre-releases (default: latest):
 #                             curl -fsSL https://sign.stella.org.pe/install.sh | TRAMITEDOC_CHANNEL=beta sh
-#   ORIGINS, APIS, CONFIRM=0|1, CONTACT, AUTOUPDATE=0|1   machine policy (policy.json); any page may use
-#                             the agent unless ORIGINS restricts it, e.g. ORIGINS="https://*.example.gob.pe"
+#   APIS, CONFIRM=0|1, CONTACT, AUTOUPDATE=0|1   machine policy (policy.json); web pages of any domain may
+#                             use the agent (since 2.0.0 there is no per-domain list)
 #   TRAMITEDOC_URL            download server; NO_COLOR turns colors off
 set -eu
 
@@ -170,10 +170,9 @@ json_list() {
   printf '[%s]' "$out"
 }
 json_bool() { if [ "$1" = 0 ]; then printf false; else printf true; fi; }
-if [ -n "${ORIGINS:-}${APIS:-}${CONFIRM:-}${CONTACT:-}${AUTOUPDATE:-}" ]; then
+if [ -n "${APIS:-}${CONFIRM:-}${CONTACT:-}${AUTOUPDATE:-}" ]; then
   if [ "$os" = darwin ]; then policy="/Library/Application Support/tramitedoc/policy.json"; else policy=/etc/tramitedoc/policy.json; fi
   fields="\"update_channel\": \"$channel\""
-  [ -z "${ORIGINS:-}" ] || fields="$fields, \"allowed_origins\": $(json_list "$ORIGINS")"
   [ -z "${APIS:-}" ] || fields="$fields, \"trusted_apis\": $(json_list "$APIS")"
   [ -z "${CONFIRM:-}" ] || fields="$fields, \"confirm_signing\": $(json_bool "$CONFIRM")"
   [ -z "${CONTACT:-}" ] || fields="$fields, \"contact_email\": $(json_str "$CONTACT")"
@@ -182,7 +181,6 @@ if [ -n "${ORIGINS:-}${APIS:-}${CONFIRM:-}${CONTACT:-}${AUTOUPDATE:-}" ]; then
   printf '{%s}\n' "$fields" | sudo tee "$policy" >/dev/null
   sudo chmod 644 "$policy"
   ok "Machine policy written ${d}$policy${r}"
-  [ -z "${ORIGINS:-}" ] || note "Allowed web systems: $ORIGINS"
 fi
 
 # Start at every login.

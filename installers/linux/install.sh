@@ -23,7 +23,7 @@ else
     exit 1
 fi
 
-# Machine policy: ORIGINS="https://a,https://b" APIS="https://api" CONFIRM=0|1 (make install/linux ORIGINS=...)
+# Machine policy: APIS="https://api" CONFIRM=0|1 (make install/linux APIS=...); any web domain may use the agent
 source "$(dirname "$0")/../policy.sh"
 write_policy "/etc/tramitedoc/policy.json"
 

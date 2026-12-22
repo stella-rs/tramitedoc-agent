@@ -39,6 +39,11 @@ fn load_config(log_file: &Path) -> AgentConfig {
     }
     match machine_policy {
         Ok(Some(p)) => {
+            if p.allowed_origins.is_some() {
+                tracing::warn!(
+                    "allowed_origins de la política ya no se usa: se aceptan páginas web de cualquier dominio"
+                );
+            }
             p.apply(&mut cfg);
             tracing::info!(
                 "Política del equipo aplicada: {}",

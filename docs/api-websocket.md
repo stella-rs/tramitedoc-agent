@@ -7,9 +7,9 @@ El agente expone un servidor WebSocket en `ws://localhost:8765` (puerto configur
 
 - Escucha **solo en loopback** (`127.0.0.1` y `::1`): no es accesible desde otros equipos.
 - **Atiende a páginas web de cualquier dominio** (por defecto): un mismo instalador sirve a
-  todas las entidades, sin configurar el dominio de cada SGD. Para restringirlo, `allowed_origins`
-  (ver [Configuración](#configuración)) acepta orígenes exactos (`https://sgd.example.gob.pe`) o
-  subdominios (`https://*.example.gob.pe`); las demás páginas reciben HTTP 403. Siempre se aceptan
+  todas las entidades, sin configurar el dominio de cada SGD. Desde la 2.0.0 no hay lista de dominios:
+  `allowed_origins` de una configuración o política anterior se ignora (el agente lo avisa en el
+  registro). Solo se limita a las apps locales si la política del equipo no se puede leer. Siempre se aceptan
   las apps locales (`tauri://localhost`, `http://localhost:*`, `127.0.0.1`, `[::1]`) y los
   clientes sin `Origin` (programas locales).
   Con el acceso abierto, cualquier página que visite el usuario puede usar los comandos del agente
@@ -790,7 +790,6 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
   "logo_url": "",
   "tsa_url": "",
   "grpc_port": 8766,
-  "allowed_origins": [],
   "contact_email": "",
   "trust_anchors": [],
   "ltv": true,
@@ -806,7 +805,6 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
 | Campo               | Descripción                                                                                                           |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `grpc_port`         | gRPC local en `127.0.0.1`. `0` lo desactiva.                                                                          |
-| `allowed_origins`   | Páginas web que pueden usar el agente. Vacío o `"*"` = cualquier dominio (por defecto). Para restringir: `"https://sgd.example.gob.pe"` o `"https://*.example.gob.pe"` (subdominios; no el dominio raíz, otro esquema ni otro puerto). |
 | `tsa_url`           | TSA RFC 3161 por defecto (vacío = PAdES-B-B).                                                                         |
 | `trust_anchors`     | Certificados raíz adicionales a la TSL (rutas PEM o DER).                                                             |
 | `ltv`               | Con TSA, incrustar cadenas y revocación (PAdES-B-LT).                                                                 |
@@ -828,7 +826,6 @@ Cada campo se puede sobrescribir con `APP__SECCION__CLAVE` (prioridad:
 | ------------ | ------------------------------------------------- | -------------------------- |
 | `SERVER`     | `APP__SERVER__WS_PORT`               | `websocket_port`           |
 |              | `APP__SERVER__GRPC_PORT`             | `grpc_port`                |
-| `SECURITY`   | `APP__SECURITY__ALLOWED_ORIGINS`     | `allowed_origins`          |
 |              | `APP__SECURITY__TRUSTED_APIS`        | `trusted_apis`             |
 |              | `APP__SECURITY__CONFIRM_SIGNING`     | `confirm_signing`          |
 | `DOCUMENTS`  | `APP__DOCUMENTS__PATH`               | `documents_path`           |
@@ -848,34 +845,33 @@ Cada campo se puede sobrescribir con `APP__SECCION__CLAVE` (prioridad:
 
 ### Política del equipo
 
-El administrador puede fijar `allowed_origins`, `trusted_apis`, `confirm_signing`, `contact_email`, `update_url`,
+El administrador puede fijar `trusted_apis`, `confirm_signing`, `contact_email`, `update_url`,
 `update_channel`, `auto_update` y `allow_unsigned_updates` para todos los
 usuarios del equipo en un `policy.json` que **reemplaza** esos campos del `config.json` de cada
 usuario (los que no trae se dejan como estén). Si existe pero no se puede leer, el agente solo
-atiende apps locales. Sin `allowed_origins` en la política, el agente acepta cualquier dominio.
+atiende apps locales. `allowed_origins` ya no se usa: si una política anterior lo trae, se ignora.
 
 - **Windows:** `C:\Tramitedoc\policy.json` (solo Administradores y SYSTEM pueden escribirlo)
 - **macOS:** `/Library/Application Support/tramitedoc/policy.json`
 - **Linux:** `/etc/tramitedoc/policy.json`
 
 ```json
-{"allowed_origins": ["https://sgd.example.gob.pe"], "trusted_apis": ["https://firma-api.example.gob.pe"], "confirm_signing": true}
+{"trusted_apis": ["https://firma-api.example.gob.pe"], "confirm_signing": true}
 ```
 
 Los instaladores lo escriben con estos parámetros (sin ellos se conserva la política existente; si
 se pasa alguno, la política se reescribe solo con los que se pasan):
 
 ```bat
-tramitedoc-agent-setup-windows.exe /VERYSILENT /ORIGINS="https://sgd.example.gob.pe,https://consola.example.gob.pe" /CONTACT="oti@example.gob.pe" /APIS="https://firma-api.example.gob.pe" /CONFIRM=1 /CHANNEL=latest /AUTOUPDATE=1
+tramitedoc-agent-setup-windows.exe /VERYSILENT /CONTACT="oti@example.gob.pe" /APIS="https://firma-api.example.gob.pe" /CONFIRM=1 /CHANNEL=latest /AUTOUPDATE=1
 ```
 
 ```bash
-make install/macos ORIGINS="https://sgd.example.gob.pe" APIS="https://firma-api.example.gob.pe" CONFIRM=1 CHANNEL=beta
+make install/macos APIS="https://firma-api.example.gob.pe" CONFIRM=1 CHANNEL=beta
 ```
 
 | Parámetro (Inno `/X=`, scripts `X=`) | Campo                    |
 | ------------------------------------ | ------------------------ |
-| `ORIGINS`                            | `allowed_origins`        |
 | `APIS`                               | `trusted_apis`           |
 | `CONFIRM` (`0`/`1`)                  | `confirm_signing`        |
 | `CONTACT`                            | `contact_email`          |
