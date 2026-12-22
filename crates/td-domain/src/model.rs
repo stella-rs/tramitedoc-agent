@@ -190,7 +190,26 @@ pub struct SessionDocument {
     pub stamp_style: String,
     /// Logo PNG sent inline by the API (`logo_png_base64`); takes precedence over `logo_url`.
     pub logo_content: Option<Vec<u8>>,
+    /// Protocol 2: a letterhead signature (`kind: "membrete"`) instead of a stamp.
+    pub membrete: bool,
+    pub lugar_y_fecha: String,
+    pub nombre_doc: String,
+    /// Protocol 2: several stamp positions, signed one after another; empty = the single position above.
+    pub placements: Vec<SessionPlacement>,
 }
+
+/// One stamp position of a session with several (protocol 2).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SessionPlacement {
+    pub page_mode: String,
+    pub pages: Vec<i64>,
+    pub stamp_x: f64,
+    pub stamp_y: f64,
+}
+
+/// Sign-session protocol this agent speaks (`X-Tramitedoc-Session-Protocol`): 2 adds the letterhead
+/// and several positions; tramitedoc-api refuses those sessions to agents that do not declare it.
+pub const SESSION_PROTOCOL: u32 = 2;
 
 /// What the user is asked to approve before a web page signs with their certificate.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

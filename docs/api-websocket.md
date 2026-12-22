@@ -417,6 +417,18 @@ El PDF firmado lo descarga el sistema con su API key (`GET /api/sign-sessions/{i
 navegador no lo recibe. Errores: API no confiable, ticket inválido o vencido, certificado de otro
 DNI (no se llega a firmar) o rechazo de la API.
 
+**Protocolo 2 (membrete y varias posiciones).** El agente pide el documento con
+`X-Tramitedoc-Session-Protocol: 2`, así tramitedoc-api le entrega también:
+
+- Sesiones con **membrete** (`options.kind: "membrete"`, `lugar_y_fecha`, `nombre_doc`): se firman
+  como `sign_membrete_document` (una firma en la página 1).
+- Sesiones con **varias posiciones** (`options.placements`): el agente firma cada posición sobre el
+  resultado de la anterior y devuelve un solo PDF; `pages_stamped` es el total. El usuario aprueba
+  una vez.
+
+Los agentes anteriores no envían la cabecera: la API les responde 409 (actualizar el agente) en esas
+sesiones y les sigue entregando las simples.
+
 ---
 
 ### `download_and_open`

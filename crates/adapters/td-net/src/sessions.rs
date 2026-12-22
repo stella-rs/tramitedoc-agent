@@ -5,7 +5,7 @@ use std::time::Duration;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde_json::{Value, json};
-use td_domain::model::SessionDocument;
+use td_domain::model::{SESSION_PROTOCOL, SessionDocument, SessionPlacement};
 use td_domain::ports::{BoxFuture, SignSessionClient};
 use td_domain::{DomainError, Result};
 
@@ -95,10 +95,7 @@ fn document(v: &Value) -> Result<SessionDocument> {
         cargo: opt("cargo"),
         lugar: opt("lugar"),
         page_mode: opt("page_mode"),
-        pages: o["pages"]
-            .as_array()
-            .map(|a| a.iter().filter_map(Value::as_i64).collect())
-            .unwrap_or_default(),
+        pages: int_list(&o["pages"]),
         stamp_x: o["stamp_x"].as_f64().unwrap_or(0.0),
         stamp_y: o["stamp_y"].as_f64().unwrap_or(0.0),
         vb_orden: o["vb_orden"].as_u64().unwrap_or(0) as u32,
@@ -106,7 +103,29 @@ fn document(v: &Value) -> Result<SessionDocument> {
         logo_url: opt("logo_url"),
         stamp_style: opt("stamp_style"),
         logo_content: inline_logo(o),
+        membrete: o["kind"].as_str() == Some("membrete"),
+        lugar_y_fecha: opt("lugar_y_fecha"),
+        nombre_doc: opt("nombre_doc"),
+        placements: o["placements"]
+            .as_array()
+            .map(|a| a.iter().map(placement).collect())
+            .unwrap_or_default(),
     })
+}
+
+fn int_list(v: &Value) -> Vec<i64> {
+    v.as_array()
+        .map(|a| a.iter().filter_map(Value::as_i64).collect())
+        .unwrap_or_default()
+}
+
+fn placement(p: &Value) -> SessionPlacement {
+    SessionPlacement {
+        page_mode: p["page_mode"].as_str().unwrap_or_default().to_string(),
+        pages: int_list(&p["pages"]),
+        stamp_x: p["stamp_x"].as_f64().unwrap_or(0.0),
+        stamp_y: p["stamp_y"].as_f64().unwrap_or(0.0),
+    }
 }
 
 /// `logo_png_base64`; invalid base64 is ignored so the signature uses the normal logo.
@@ -137,6 +156,10 @@ impl SignSessionClient for HttpSessionClient {
                 .client
                 .get(url)
                 .bearer_auth(ticket)
+                .header(
+                    "X-Tramitedoc-Session-Protocol",
+                    SESSION_PROTOCOL.to_string(),
+                )
                 .send()
                 .await
                 .map_err(send_err)?;
@@ -183,6 +206,32 @@ mod tests {
         assert_eq!(d.stamp_style, "recibido");
         assert_eq!(d.logo_content.as_deref(), Some(&b"\x89PNG\r\n"[..]));
         assert_eq!(d.content, b"%PDF");
+    }
+
+    #[test]
+    fn reads_protocol_2_letterhead_and_placements() {
+        let d = session(
+            json!({"kind": "membrete", "lugar_y_fecha": "Ayacucho", "nombre_doc": "OFICIO N° 1"}),
+        );
+        assert!(d.membrete && d.placements.is_empty());
+        assert_eq!(
+            (d.lugar_y_fecha.as_str(), d.nombre_doc.as_str()),
+            ("Ayacucho", "OFICIO N° 1")
+        );
+        let d = session(json!({"placements": [
+            {"page_mode": "list", "pages": [1, 2], "stamp_x": 0.1, "stamp_y": 0.8},
+            {"page_mode": "last", "stamp_x": 0.6, "stamp_y": 0.1},
+        ]}));
+        assert!(!d.membrete);
+        assert_eq!(d.placements.len(), 2);
+        assert_eq!(d.placements[0].pages, [1, 2]);
+        assert_eq!(
+            (d.placements[1].page_mode.as_str(), d.placements[1].stamp_x),
+            ("last", 0.6)
+        );
+        // Protocol 1 sessions: none of it.
+        let d = session(json!({"page_mode": "first"}));
+        assert!(!d.membrete && d.placements.is_empty());
     }
 
     #[test]

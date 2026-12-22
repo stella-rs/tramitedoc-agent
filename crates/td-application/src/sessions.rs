@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
-use td_domain::model::SignApproval;
+use td_domain::model::{SessionPlacement, SignApproval};
 use td_domain::ports::{SignConfirmer, SignSessionClient};
 use td_domain::{DomainError, Result};
 use tracing::info;
 
-use crate::{SignKind, SignOptions, SigningUseCases};
+use crate::{SignKind, SignOptions, SignedDocument, SigningUseCases};
 
 /// What the browser asks the agent to sign: a session id and ticket from a trusted API, and the user's certificate.
 #[derive(Debug, Clone, Default)]
@@ -63,6 +63,32 @@ impl SessionSigning {
         }
     }
 
+    /// One position, or each of several in turn on the previous output (one approval, one PDF).
+    async fn sign_placements(
+        &self,
+        mut opts: SignOptions,
+        placements: &[SessionPlacement],
+    ) -> Result<SignedDocument> {
+        if placements.is_empty() {
+            return self.signing.sign(SignKind::Document, &opts).await;
+        }
+        let mut pages_stamped = 0;
+        let mut last = None;
+        for p in placements {
+            opts.page_mode = p.page_mode.clone();
+            opts.pages = p.pages.clone();
+            opts.stamp_x = p.stamp_x;
+            opts.stamp_y = p.stamp_y;
+            let signed = self.signing.sign(SignKind::Document, &opts).await?;
+            pages_stamped += signed.pages_stamped;
+            opts.content = Some(signed.bytes.clone());
+            last = Some(signed);
+        }
+        let mut signed = last.expect("placements no vacío");
+        signed.pages_stamped = pages_stamped;
+        Ok(signed)
+    }
+
     pub async fn sign(&self, req: &SessionRequest) -> Result<SessionOutcome> {
         self.check_api(&req.api_url)?;
         if req.ticket.is_empty() || req.certificate_id.is_empty() {
@@ -71,7 +97,7 @@ impl SessionSigning {
             ));
         }
         let api = req.api_url.trim().trim_end_matches('/');
-        let doc = self.client.fetch(api, &req.session_id, &req.ticket).await?;
+        let mut doc = self.client.fetch(api, &req.session_id, &req.ticket).await?;
         if doc.expected_dni.trim().is_empty() {
             return Err(DomainError::forbidden(
                 "La sesión no indica el DNI del firmante",
@@ -95,6 +121,7 @@ impl SessionSigning {
                 return Err(DomainError::forbidden("El usuario no autorizó la firma"));
             }
         }
+        let (membrete, placements) = (doc.membrete, std::mem::take(&mut doc.placements));
         let opts = SignOptions {
             filename: doc.filename.clone(),
             content: Some(doc.content),
@@ -114,9 +141,15 @@ impl SessionSigning {
             logo_content: doc.logo_content,
             stamp_style: doc.stamp_style,
             expected_dni: doc.expected_dni,
+            lugar_y_fecha: doc.lugar_y_fecha,
+            nombre_doc: doc.nombre_doc,
             ..Default::default()
         };
-        let signed = self.signing.sign(SignKind::Document, &opts).await?;
+        let signed = if membrete {
+            self.signing.sign(SignKind::Membrete, &opts).await?
+        } else {
+            self.sign_placements(opts, &placements).await?
+        };
         let status = self
             .client
             .complete(api, &req.session_id, &req.ticket, &signed.bytes)
