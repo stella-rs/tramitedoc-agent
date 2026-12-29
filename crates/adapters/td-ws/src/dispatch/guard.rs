@@ -2,6 +2,7 @@
 
 use sha2::{Digest, Sha256};
 use td_domain::model::{JournalEntry, SignApproval};
+use td_domain::paths::is_inside;
 use td_domain::{DomainError, Result};
 use tracing::warn;
 
@@ -14,6 +15,20 @@ fn remote(origin: Option<&str>) -> Option<&str> {
 }
 
 impl Dispatcher {
+    /// Path of a file on this PC sent by the page. A web page only reaches what the agent keeps in its
+    /// documents folder (where it downloads and signs); local apps may use the whole disk, as the user does.
+    pub(super) fn disk_path(&self, path: String, origin: Option<&str>) -> Result<String> {
+        if path.is_empty()
+            || remote(origin).is_none()
+            || is_inside(self.app.documents_path(), &path)
+        {
+            return Ok(path);
+        }
+        Err(DomainError::forbidden(
+            "Una página web solo puede usar archivos de la carpeta de documentos del agente",
+        ))
+    }
+
     /// The certificate as the user knows it: its subject, or where the `.pfx` comes from.
     pub(super) async fn certificate_label(&self, certificate_id: &str, pfx_url: &str) -> String {
         if !certificate_id.is_empty() {

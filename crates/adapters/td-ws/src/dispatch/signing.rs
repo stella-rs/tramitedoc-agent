@@ -37,11 +37,14 @@ impl Dispatcher {
         let logo_content = inline_logo(p)?;
         let (logo_url, logo_path) = match logo_content {
             Some(_) => (String::new(), String::new()),
-            None => (p.text("logo_url"), p.text("logo_path")),
+            None => (
+                p.text("logo_url"),
+                self.disk_path(p.text("logo_path"), origin)?,
+            ),
         };
         let opts = SignOptions {
             url: p.text("url"),
-            local_path: p.text("local_path"),
+            local_path: self.disk_path(p.text("local_path"), origin)?,
             filename: p.text("filename"),
             certificate_id: p.text("certificate_id"),
             pin: p.text("pin"),
@@ -141,8 +144,13 @@ impl Dispatcher {
         })))
     }
 
-    pub(super) async fn list_signatures(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
-        let doc = document_ref(p);
+    pub(super) async fn list_signatures(
+        &self,
+        p: &Payload<'_>,
+        origin: Option<&str>,
+    ) -> Result<Map<String, Value>> {
+        let mut doc = document_ref(p);
+        doc.local_path = self.disk_path(doc.local_path, origin)?;
         let bytes = signatures::load(
             &self.signing.files,
             &self.signing.downloader,
@@ -154,8 +162,13 @@ impl Dispatcher {
     }
 
     /// Same shape as 1.x, but `crypto_valid` requires an unaltered document and `trust_chain_verified` is real.
-    pub(super) async fn validate(&self, p: &Payload<'_>) -> Result<Map<String, Value>> {
-        let doc = document_ref(p);
+    pub(super) async fn validate(
+        &self,
+        p: &Payload<'_>,
+        origin: Option<&str>,
+    ) -> Result<Map<String, Value>> {
+        let mut doc = document_ref(p);
+        doc.local_path = self.disk_path(doc.local_path, origin)?;
         Ok(td_legacy_json::validation(
             &self.validation.validate(&doc).await?,
         ))

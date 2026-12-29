@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use td_domain::model::{ConvertedPdf, FileContent, SavedFile};
-use td_domain::paths::join_inside;
+use td_domain::paths::{check_document_type, join_inside};
 use td_domain::{DomainError, Result};
 use tracing::{info, warn};
 
@@ -29,6 +29,7 @@ impl DesktopUseCases {
         filename: &str,
         open: bool,
     ) -> Result<SavedFile> {
+        check_document_type(filename)?;
         self.ensure_folder(folder).await?;
         let path = self.file_path(folder, filename)?;
         self.download_into(url, &path).await?;
@@ -49,6 +50,7 @@ impl DesktopUseCases {
         filename: &str,
         open: bool,
     ) -> Result<SavedFile> {
+        check_document_type(filename)?;
         self.ensure_folder(folder).await?;
         let path = self.file_path(folder, filename)?;
         if let Some(parent) = path.parent() {

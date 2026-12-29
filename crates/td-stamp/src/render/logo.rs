@@ -8,6 +8,9 @@ use td_pades::Image;
 /// Embedded logo resolution: 6 px per point (like `_LOGO_HIRES`).
 const LOGO_HIRES: f64 = 6.0;
 
+/// Largest logo decoded: a few KB of PNG can declare gigabytes of pixels.
+const MAX_LOGO_PIXELS: u64 = 25_000_000;
+
 /// Sizes of one logo kept ready to embed (firma, V°B°, solo_logo and membrete boxes, typically).
 const KEPT_SIZES: usize = 8;
 
@@ -32,6 +35,12 @@ impl Logo {
         let mut reader = decoder
             .read_info()
             .map_err(|e| DomainError::invalid(format!("logo PNG inválido: {e}")))?;
+        let (width, height) = reader.info().size();
+        if u64::from(width) * u64::from(height) > MAX_LOGO_PIXELS {
+            return Err(DomainError::invalid(format!(
+                "logo PNG demasiado grande: {width}×{height} píxeles"
+            )));
+        }
         let mut buf = vec![0; reader.output_buffer_size().unwrap_or(0)];
         let info = reader
             .next_frame(&mut buf)
@@ -135,5 +144,31 @@ impl Logo {
             rgb: rgb.into(),
             alpha: alpha.map(Into::into),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn png(width: u32, height: u32) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut encoder = png::Encoder::new(&mut out, width, height);
+        encoder.set_color(png::ColorType::Grayscale);
+        encoder.set_depth(png::BitDepth::One);
+        let mut writer = encoder.write_header().unwrap();
+        let rows = vec![0u8; width.div_ceil(8) as usize * height as usize];
+        writer.write_image_data(&rows).unwrap();
+        writer.finish().unwrap();
+        out
+    }
+
+    #[test]
+    fn a_small_file_with_too_many_pixels_is_rejected() {
+        assert_eq!(Logo::from_png(&png(400, 200)).unwrap().width, 400);
+        let bomb = png(20_000, 20_000);
+        assert!(bomb.len() < 512 * 1024, "cabe en el límite de tamaño");
+        let error = Logo::from_png(&bomb).unwrap_err().to_string();
+        assert!(error.contains("demasiado grande"), "{error}");
     }
 }
