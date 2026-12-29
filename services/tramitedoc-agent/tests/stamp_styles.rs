@@ -194,3 +194,21 @@ async fn the_logo_is_embedded_once_for_every_page() {
         .count();
     assert_eq!(logos, 1, "un solo XObject del logo para las tres firmas");
 }
+
+#[tokio::test]
+async fn logo_label_widens_only_the_firma_stamp() {
+    let e = env().await;
+    let rect = |v: &Value| fields(v)[0].1.clone();
+    let plain = rect(&e.sign(json!({"logo_url": e.logo()})).await);
+    let v = e
+        .sign(json!({"logo_url": e.logo(), "logo_label": true}))
+        .await;
+    let label = rect(&v);
+    assert!((label[2] - plain[2]).abs() < 0.01, "{label:?} {plain:?}");
+    assert!(label[0] < plain[0] - 25.0, "{label:?} {plain:?}");
+
+    let vb = json!({"logo_url": e.logo(), "stamp_style": "visto_bueno"});
+    let mut vb_label = vb.clone();
+    vb_label["logo_label"] = json!(true);
+    assert_eq!(rect(&e.sign(vb).await), rect(&e.sign(vb_label).await));
+}

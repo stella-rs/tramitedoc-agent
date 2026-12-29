@@ -137,6 +137,7 @@ impl SigningUseCases {
             membrete_solo: document && opts.membrete_solo,
             style: if document { style } else { StampStyle::Firma },
             logo_size: None,
+            logo_label: opts.logo_label,
         };
         let logo = logo.and_then(|bytes| super::sources::decoded(&bytes).ok());
 

@@ -11,6 +11,7 @@ use crate::bounds::{
     recibido_title_width,
 };
 use crate::data::{RECIBIDO_TITLE, StampData, StampStyle};
+use crate::label;
 use content::Builder;
 pub use logo::Logo;
 
@@ -26,6 +27,21 @@ fn logical(bounds: &StampBounds) -> (f64, f64) {
 /// Line height like pyHanko: `max(size + 1, round(size * 1.15))`.
 fn leading(size: f64) -> f64 {
     (size + 1.0).max((size * 1.15).round())
+}
+
+/// Bar and «Firma Digital», centered on the stamp height.
+fn draw_label(b: &mut Builder, l: &label::LogoLabel, h: f64) {
+    b.bar(
+        l.bar_x,
+        (h - label::BAR_H_PT) / 2.0,
+        label::BAR_W_PT,
+        label::BAR_H_PT,
+    );
+    let top = (h + label::LABEL_LINES.len() as f64 * label::LABEL_LEAD_PT) / 2.0;
+    for (i, line) in label::LABEL_LINES.iter().enumerate() {
+        let y = top - (i + 1) as f64 * label::LABEL_LEAD_PT + 0.25 * label::LABEL_FONT_PT;
+        b.text(label::LABEL_FONT, label::LABEL_FONT_PT, l.label_x, y, line);
+    }
 }
 
 /// Standard (logo left), V°B° (logo above), logo only, reception stamp or counter (`membrete_solo`).
@@ -100,10 +116,14 @@ pub fn render(data: &StampData, bounds: &StampBounds, logo: Option<&Logo>) -> Ap
             b.text("Helvetica", size, 0.0, baseline, line);
         }
     } else {
-        let size = 6.0;
+        let size = label::FIRMA_FONT_PT;
         let lead = leading(size);
         let mut text_left = LOGO_GAP.trunc();
-        if let Some(logo) = logo {
+        if let (Some(logo), Some(l)) = (logo, label::logo_label(data)) {
+            b.image(logo, 0.0, (h - l.logo.1) / 2.0, l.logo.0, l.logo.1);
+            draw_label(&mut b, &l, h);
+            text_left = l.text_x;
+        } else if let Some(logo) = logo {
             let lh = logo.height as f64 * LOGO_W_PT / logo.width as f64;
             b.image(logo, 0.0, (h - lh) / 2.0, LOGO_W_PT, lh);
             text_left = (LOGO_W_PT + LOGO_GAP).trunc();
