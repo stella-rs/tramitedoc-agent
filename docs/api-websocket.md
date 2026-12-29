@@ -12,9 +12,16 @@ El agente expone un servidor WebSocket en `ws://localhost:8765` (puerto configur
   registro). Solo se limita a las apps locales si la política del equipo no se puede leer. Siempre se aceptan
   las apps locales (`tauri://localhost`, `http://localhost:*`, `127.0.0.1`, `[::1]`) y los
   clientes sin `Origin` (programas locales).
-  Con el acceso abierto, cualquier página que visite el usuario puede usar los comandos del agente
-  (listar certificados, abrir y leer documentos de su carpeta); la firma sigue pidiendo
-  confirmación con `confirm_signing`, que conviene no desactivar.
+- **Permiso por página:** con `confirm_sites` (activo por defecto), la primera vez que una página web
+  usa el agente, un diálogo del sistema pregunta al usuario si la permite. Hasta que acepte, todo
+  comando salvo `health_check` responde el error `site_not_allowed`, y `health_check` no trae
+  `documents_path`. El comando espera la respuesta (hasta 60 s): conviene que el cliente tenga un
+  tiempo de espera mayor la primera vez.
+  - El permiso vale para esa dirección exacta (protocolo, dominio y puerto) y ese usuario del equipo.
+    Se guarda en `sites.txt`, junto a `config.json`; al borrar la línea, el agente vuelve a preguntar.
+  - Si el usuario rechaza o no contesta, no se vuelve a preguntar por esa página en 5 minutos.
+  - Las páginas sin dirección propia (`Origin: null`) no pueden recibir permiso.
+  - Las apps locales y los clientes sin `Origin` no lo necesitan. La firma se confirma aparte.
 - **Límites para las páginas web:** el agente solo guarda y abre documentos (`pdf`, `doc`, `docx`,
   `xls`, `xlsx`, `ppt`, `pptx`, `odt`, `ods`, `odp`, `rtf`, `txt`, `csv`, `png`, `jpg`, `jpeg`), y
   `local_path` y `logo_path` deben estar en su carpeta de documentos (la ruta que devuelve
@@ -801,6 +808,7 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
   "validation_online": true,
   "trusted_apis": [],
   "confirm_signing": true,
+  "confirm_sites": true,
   "update_url": "https://sign.stella.org.pe",
   "update_channel": "latest",
   "auto_update": true
@@ -815,6 +823,7 @@ Archivo `config.json` (por usuario; si no existe se crea con los valores por def
 | `ltv`               | Con TSA, incrustar cadenas y revocación (PAdES-B-LT).                                                                 |
 | `validation_online` | Al validar, consultar AIA, OCSP y CRL en línea. En `false` solo se usa lo que trae el PDF.                            |
 | `confirm_signing`   | Pedir confirmación en un diálogo del sistema antes de que una página web firme. Por defecto `true`.                  |
+| `confirm_sites`     | Pedir permiso al usuario, una vez por página, antes de que una página web use el agente. Por defecto `true`.          |
 | `trusted_apis`      | URLs base de `tramitedoc-api` cuyas sesiones de firma (`sign_session`) acepta el agente. Vacío = ninguna.              |
 | `update_url`        | Servidor de versiones (dominio del bucket de R2): `<update_url>/<canal>.json` y `v<versión>/`.                        |
 | `update_channel`    | `latest` (todos) o `beta` (grupo piloto).                                                                             |
@@ -833,6 +842,7 @@ Cada campo se puede sobrescribir con `APP__SECCION__CLAVE` (prioridad:
 |              | `APP__SERVER__GRPC_PORT`             | `grpc_port`                |
 |              | `APP__SECURITY__TRUSTED_APIS`        | `trusted_apis`             |
 |              | `APP__SECURITY__CONFIRM_SIGNING`     | `confirm_signing`          |
+|              | `APP__SECURITY__CONFIRM_SITES`       | `confirm_sites`            |
 | `DOCUMENTS`  | `APP__DOCUMENTS__PATH`               | `documents_path`           |
 |              | `APP__DOCUMENTS__AUTO_CREATE_YEAR_FOLDERS` | `auto_create_year_folders` |
 |              | `APP__DOCUMENTS__TEMP_CLEANUP_HOUR`  | `temp_cleanup_hour`        |
@@ -850,7 +860,7 @@ Cada campo se puede sobrescribir con `APP__SECCION__CLAVE` (prioridad:
 
 ### Política del equipo
 
-El administrador puede fijar `trusted_apis`, `confirm_signing`, `contact_email`, `update_url`,
+El administrador puede fijar `trusted_apis`, `confirm_signing`, `confirm_sites`, `contact_email`, `update_url`,
 `update_channel`, `auto_update` y `allow_unsigned_updates` para todos los
 usuarios del equipo en un `policy.json` que **reemplaza** esos campos del `config.json` de cada
 usuario (los que no trae se dejan como estén). Si existe pero no se puede leer, el agente solo

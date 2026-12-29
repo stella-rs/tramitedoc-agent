@@ -35,6 +35,8 @@ pub struct AgentConfig {
     pub trusted_apis: Vec<String>,
     /// Ask the user in a native dialog before a web page (not a local app) signs.
     pub confirm_signing: bool,
+    /// Ask the user, once per page, before a web page (not a local app) uses the agent.
+    pub confirm_sites: bool,
     /// Update server: `<update_url>/<update_channel>.json` and `v<version>/` (the R2 bucket's domain).
     pub update_url: String,
     /// `latest` (everyone) or `beta` (pilot group).
@@ -67,6 +69,7 @@ impl Default for AgentConfig {
             validation_online: true,
             trusted_apis: Vec::new(),
             confirm_signing: true,
+            confirm_sites: true,
             update_url: DEFAULT_UPDATE_URL.into(),
             update_channel: "latest".into(),
             auto_update: true,
@@ -153,6 +156,11 @@ pub fn log_path() -> PathBuf {
     } else {
         state_dir().join("logs").join("agent.log")
     }
+}
+
+/// Web pages the user allowed.
+pub fn sites_path() -> PathBuf {
+    state_dir().join("sites.txt")
 }
 
 /// File holding the local gRPC token.

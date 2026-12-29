@@ -115,7 +115,8 @@ PAdES funciona igual con el DNIe, el almacén del SO o un `.pfx`.
 ### Seguridad
 
 - El agente escucha **solo en loopback** y atiende páginas de cualquier dominio (un único
-  instalador para todas las entidades, sin lista de dominios que configurar). Antes de que una página web firme, pide confirmación en un diálogo del
+  instalador para todas las entidades, sin lista de dominios que configurar). La primera vez que una página web usa el agente, pide permiso al usuario
+  (`confirm_sites`) y lo recuerda en `sites.txt`. Antes de que una página web firme, pide confirmación en un diálogo del
   sistema (`confirm_signing`) y registra cada intento en `signatures.jsonl`. gRPC local exige un
   token de sesión que solo el usuario puede leer.
 - `read_file`, `open_folder` y demás operaciones de archivos quedan dentro de `documents_path`.

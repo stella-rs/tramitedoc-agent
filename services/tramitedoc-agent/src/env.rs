@@ -34,6 +34,7 @@ fn set(cfg: &mut AgentConfig, key: &str, v: &str) -> Result<(), String> {
         // Who may use the agent.
         "SECURITY__TRUSTED_APIS" => cfg.trusted_apis = list(v),
         "SECURITY__CONFIRM_SIGNING" => cfg.confirm_signing = boolean(v)?,
+        "SECURITY__CONFIRM_SITES" => cfg.confirm_sites = boolean(v)?,
         // Documents folder.
         "DOCUMENTS__PATH" => cfg.documents_path = non_empty(v)?,
         "DOCUMENTS__AUTO_CREATE_YEAR_FOLDERS" => cfg.auto_create_year_folders = boolean(v)?,
@@ -123,6 +124,7 @@ mod tests {
                     " https://a.gob.pe , https://b.gob.pe ,",
                 ),
                 ("APP__SECURITY__CONFIRM_SIGNING", "off"),
+                ("APP__SECURITY__CONFIRM_SITES", "0"),
                 ("APP__DOCUMENTS__TEMP_CLEANUP_HOUR", "03:15"),
                 ("APP__VALIDATION__TRUST_ANCHORS", ""),
                 ("APP__log__level", "debug"),
@@ -132,7 +134,7 @@ mod tests {
         assert!(warnings.is_empty(), "{warnings:?}");
         assert_eq!((cfg.websocket_port, cfg.grpc_port), (9000, 0));
         assert_eq!(cfg.trusted_apis, ["https://a.gob.pe", "https://b.gob.pe"]);
-        assert!(!cfg.confirm_signing);
+        assert!(!cfg.confirm_signing && !cfg.confirm_sites);
         assert_eq!(cfg.cleanup_time(), Some((3, 15)));
         assert!(cfg.trust_anchors.is_empty());
         assert_eq!(cfg.log_level, "debug");

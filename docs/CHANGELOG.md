@@ -2,6 +2,17 @@
 
 Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-agent-py`.
 
+## Sin publicar
+
+### Seguridad
+
+- **Permiso por página web:** la primera vez que una página usa el agente, el usuario decide en un diálogo del
+  sistema si la permite. Hasta entonces la página solo sabe que hay un agente: no ve certificados, datos del
+  equipo ni documentos. El permiso se recuerda en `sites.txt`; si se rechaza, no se vuelve a preguntar en
+  5 minutos. Las apps locales no lo necesitan y cada firma se sigue confirmando aparte. Se controla con
+  `confirm_sites` (activo por defecto).
+- Los diálogos muestran completa la dirección de la página.
+
 ## 2.0.0-beta.6 - 2026-12-29
 
 El agente funciona igual que en la beta.5; cambia cómo se compila y se prueba.

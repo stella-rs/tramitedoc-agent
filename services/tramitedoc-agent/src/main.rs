@@ -57,6 +57,7 @@ fn load_config(log_file: &Path) -> AgentConfig {
             cfg.local_only = true;
             cfg.trusted_apis.clear();
             cfg.confirm_signing = true;
+            cfg.confirm_sites = true;
             cfg.auto_update = false;
         }
     }

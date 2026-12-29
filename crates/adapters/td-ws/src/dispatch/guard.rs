@@ -10,7 +10,7 @@ use super::Dispatcher;
 use crate::server::is_local_origin;
 
 /// Remote page asking: needs approval when a confirmer is configured.
-fn remote(origin: Option<&str>) -> Option<&str> {
+pub(super) fn remote(origin: Option<&str>) -> Option<&str> {
     origin.filter(|o| !is_local_origin(o))
 }
 

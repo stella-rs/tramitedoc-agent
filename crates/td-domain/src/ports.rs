@@ -171,6 +171,15 @@ pub trait SignConfirmer: Send + Sync {
     fn confirm<'a>(&'a self, approval: &'a SignApproval) -> BoxFuture<'a, Result<bool>>;
 }
 
+/// Web pages (origins) the user lets use the agent.
+pub trait SitePermissions: Send + Sync {
+    fn is_allowed<'a>(&'a self, site: &'a str) -> BoxFuture<'a, Result<bool>>;
+    /// Asks the user outside the browser; false = rejected or no answer.
+    fn ask<'a>(&'a self, site: &'a str) -> BoxFuture<'a, Result<bool>>;
+    /// Remembers the permission.
+    fn allow<'a>(&'a self, site: &'a str) -> BoxFuture<'a, Result<()>>;
+}
+
 /// Append-only local record of every signature attempt.
 pub trait SignatureJournal: Send + Sync {
     fn record(&self, entry: JournalEntry) -> BoxFuture<'_, Result<()>>;
