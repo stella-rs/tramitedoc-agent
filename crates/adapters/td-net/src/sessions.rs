@@ -102,6 +102,7 @@ fn document(v: &Value) -> Result<SessionDocument> {
         tsa_url: opt("tsa_url"),
         logo_url: opt("logo_url"),
         stamp_style: opt("stamp_style"),
+        logo_label: o["logo_label"].as_bool().unwrap_or(false),
         logo_content: inline_logo(o),
         membrete: o["kind"].as_str() == Some("membrete"),
         lugar_y_fecha: opt("lugar_y_fecha"),
@@ -202,7 +203,10 @@ mod tests {
 
     #[test]
     fn reads_stamp_style_and_inline_logo() {
-        let d = session(json!({"stamp_style": "recibido", "logo_png_base64": "iVBORw0K"}));
+        let d = session(
+            json!({"stamp_style": "recibido", "logo_png_base64": "iVBORw0K", "logo_label": true}),
+        );
+        assert!(d.logo_label);
         assert_eq!(d.stamp_style, "recibido");
         assert_eq!(d.logo_content.as_deref(), Some(&b"\x89PNG\r\n"[..]));
         assert_eq!(d.content, b"%PDF");
@@ -237,6 +241,7 @@ mod tests {
     #[test]
     fn missing_or_invalid_inline_logo_is_ignored() {
         let d = session(json!({}));
+        assert!(!d.logo_label);
         assert_eq!((d.stamp_style.as_str(), d.logo_content), ("", None));
         assert_eq!(
             session(json!({"logo_png_base64": "no es base64!"})).logo_content,

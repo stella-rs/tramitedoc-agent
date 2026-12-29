@@ -45,6 +45,7 @@ pub fn sign_options(
         client_name: req.client_name,
         client_version: req.client_version,
         stamp_style: req.stamp_style,
+        logo_label: req.logo_label,
         page_mode: "all".into(),
         ..Default::default()
     };

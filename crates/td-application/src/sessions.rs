@@ -140,6 +140,7 @@ impl SessionSigning {
             logo_url: doc.logo_url,
             logo_content: doc.logo_content,
             stamp_style: doc.stamp_style,
+            logo_label: doc.logo_label,
             expected_dni: doc.expected_dni,
             lugar_y_fecha: doc.lugar_y_fecha,
             nombre_doc: doc.nombre_doc,

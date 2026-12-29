@@ -2,6 +2,13 @@
 
 Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-agent-py`.
 
+## Sin publicar
+
+### Agregado
+
+- **Rótulo «Firma Digital» junto al logo** (`logo_label`, en `sign_document`, en las sesiones de firma y en gRPC): el
+  sello `firma` dibuja una barra y «Firma Digital» a la derecha del logo, como texto. Sin la opción el sello no cambia.
+
 ## 2.0.0-beta.3 - 2026-12-22
 
 ### Agregado
