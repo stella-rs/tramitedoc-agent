@@ -2,7 +2,7 @@
 
 Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-agent-py`.
 
-## Sin publicar
+## 2.0.0-beta.7 - 2026-12-29
 
 ### Seguridad
 
