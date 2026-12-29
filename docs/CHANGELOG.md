@@ -2,6 +2,16 @@
 
 Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-agent-py`.
 
+## 2.0.0-beta.6 - 2026-12-29
+
+El agente funciona igual que en la beta.5; cambia cómo se compila y se prueba.
+
+### Cambiado
+
+- El binario para Mac Intel se compila en una máquina Intel y se ejecuta antes de publicarse.
+- Las pruebas de macOS corren en Intel, y los trabajos que GitHub cancela por falta de máquina se
+  relanzan solos.
+
 ## 2.0.0-beta.5 - 2026-12-29
 
 Reemplaza a la beta.4, que no llegó a publicarse: incluye también sus cambios.
