@@ -2,6 +2,31 @@
 
 Versiones 2.x (este repositorio). El historial de las 1.x está en `tramitedoc-agent-py`.
 
+## 2.0.0-beta.5 - 2026-12-29
+
+Reemplaza a la beta.4, que no llegó a publicarse: incluye también sus cambios.
+
+### Seguridad
+
+- **Una página web ya no puede hacer que el agente abra un programa:** `open_base64_doc`,
+  `download_and_open` y `download_to_temp` solo aceptan documentos (PDF, Word, Excel, PowerPoint,
+  OpenDocument, RTF, TXT, CSV, PNG y JPG). Antes aceptaban cualquier tipo, también `.exe` o `.bat`.
+- **`local_path` y `logo_path` de una página web** solo pueden apuntar a la carpeta de documentos
+  del agente. Las apps locales siguen usando todo el disco.
+- Un PDF con un `ByteRange` malicioso se informa como firma no válida; antes interrumpía la validación.
+- El diálogo de confirmación muestra el nombre del archivo en una sola línea y recortado: ya no
+  puede alterar el resto del mensaje.
+- Límites para logos (25 megapíxeles) y descargas (200 MB), que antes podían agotar la memoria.
+
+### Cambiado
+
+- Nuevo logo de Stella en el instalador de Windows y la documentación.
+- **Firma de muchas páginas:** el PDF se lee una sola vez y no una por página. En un escaneado de 40
+  páginas y 20 MB, firmar todas baja de 5 s a 0,07 s. Los bytes del resultado son los mismos.
+- La validación calcula una sola vez la parte común a todas las firmas del documento.
+- `make test-perf` tiene un tiempo máximo por caso y corre en la CI.
+- El material de `test/test/` pasa a `test/`, y se retira la colección Bruno (`docs/bruno`).
+
 ## 2.0.0-beta.4 - 2026-12-29
 
 ### Agregado
