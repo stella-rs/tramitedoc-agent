@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex};
 
 use rsa::pkcs8::{DecodePrivateKey, DecodePublicKey};
-use sha2::Digest;
+use sha2_rsa::Digest;
 use td_dnie::sim::SimulatedCard;
 use td_dnie::{CardTransport, DnieStore};
 use td_domain::model::DigestAlgorithm;
@@ -12,7 +12,7 @@ use td_domain::{DomainError, Result};
 
 fn pki(name: &str) -> String {
     std::fs::read_to_string(format!(
-        "{}/../../../test/test/pki/{name}",
+        "{}/../../../test/pki/{name}",
         env!("CARGO_MANIFEST_DIR")
     ))
     .unwrap()
@@ -64,7 +64,7 @@ fn verify(sig: &[u8], digest: &[u8]) {
     let cert = td_x509::ParsedCert::from_der(&fir_der()).unwrap();
     let public = rsa::RsaPublicKey::from_public_key_der(&cert.spki_der()).unwrap();
     public
-        .verify(rsa::Pkcs1v15Sign::new::<sha2::Sha256>(), digest, sig)
+        .verify(rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha256>(), digest, sig)
         .expect("firma verificable");
 }
 
@@ -88,7 +88,7 @@ async fn v2_lists_and_signs_with_at_fallback() {
         .await
         .unwrap()
         .unwrap();
-    let digest = sha2::Sha256::digest(b"atributos firmados");
+    let digest = sha2_rsa::Sha256::digest(b"atributos firmados");
     let sig = signer
         .sign_digest(DigestAlgorithm::Sha256, &digest)
         .await
@@ -112,7 +112,7 @@ async fn v1_reads_binary_and_pads_pin() {
     let (store, apdus) = sim_store(true, false, true);
     assert_eq!(store.list("").await.unwrap()[0].source, "dnie-v1-native");
     let signer = store.signer("x", "1234").await.unwrap().unwrap();
-    let digest = sha2::Sha256::digest(b"v1");
+    let digest = sha2_rsa::Sha256::digest(b"v1");
     verify(
         &signer
             .sign_digest(DigestAlgorithm::Sha256, &digest)
@@ -183,7 +183,7 @@ async fn v3_lists_and_signs_with_the_reniec_apdus() {
     assert_eq!(certs[0].der.0, fir_der());
 
     let signer = store.signer("x", "1234").await.unwrap().unwrap();
-    let digest = sha2::Sha256::digest(b"v3");
+    let digest = sha2_rsa::Sha256::digest(b"v3");
     verify(
         &signer
             .sign_digest(DigestAlgorithm::Sha256, &digest)

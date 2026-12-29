@@ -110,7 +110,11 @@ pub async fn load(
 
 /// PDF signatures in `/AcroForm /Fields` order.
 pub fn list(bytes: &[u8]) -> Result<Vec<SignatureListing>> {
-    let pdf = PdfDocument::parse(bytes)?;
+    Ok(list_pdf(&PdfDocument::parse(bytes)?))
+}
+
+/// Like [`list`], for a document already read.
+pub fn list_pdf(pdf: &PdfDocument) -> Vec<SignatureListing> {
     let mut out = Vec::new();
     for field in pdf.signature_fields() {
         let Some(sig) = field.value else { continue };
@@ -140,8 +144,10 @@ pub fn list(bytes: &[u8]) -> Result<Vec<SignatureListing>> {
             .and_then(|o| o.as_array().ok())
             .map(|a| a.iter().filter_map(|v| v.as_i64().ok()).collect())
             .unwrap_or_default();
-        let valid =
-            byte_range.len() == 4 && (byte_range[2] + byte_range[3]) as usize <= bytes.len();
+        let valid = byte_range.len() == 4
+            && byte_range[2]
+                .checked_add(byte_range[3])
+                .is_some_and(|end| end as usize <= pdf.bytes.len());
         let reason = get_text(b"Reason");
         out.push(SignatureListing {
             is_visto_bueno: is_visto_bueno(&rect, &field.name, reason.as_deref()),
@@ -160,7 +166,7 @@ pub fn list(bytes: &[u8]) -> Result<Vec<SignatureListing>> {
             valid,
         });
     }
-    Ok(out)
+    out
 }
 
 #[cfg(test)]

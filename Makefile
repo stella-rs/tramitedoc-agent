@@ -53,7 +53,7 @@ test-dnie:
 test-keychain:
 	TD_KEYCHAIN_TEST=1 cargo test --locked -p td-certstore-macos --test real_keychain
 
-# Signing times (release build)
+# Signing and validation times, with a maximum each (release build; also in CI)
 test-perf:
 	cargo test --release --locked -p tramitedoc-agent --test perf -- --ignored --nocapture
 

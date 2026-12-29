@@ -1,8 +1,9 @@
 //! Incremental PAdES signing with a classic `/Prev` xref (as 1.x: Firma ONPE broke on chained xref streams).
 
+mod prepare;
 mod xobject;
 
-use lopdf::{Dictionary, Object, ObjectId, StringFormat};
+use lopdf::ObjectId;
 use sha2::{Digest, Sha256};
 use td_domain::model::DigestAlgorithm;
 use td_domain::ports::{Signer, Timestamper};
@@ -12,9 +13,8 @@ use crate::appearance::Appearance;
 use crate::cms::PreparedCms;
 use crate::der::civil;
 use crate::document::PdfDocument;
-use crate::objects::{self, text_string};
-use crate::revision::{self, Revision};
-use xobject::{appearance_object, name};
+use crate::revision;
+use prepare::{BYTE_RANGE_PLACEHOLDER, Prepared, prepare};
 
 /// Signing time with its UTC offset (Peru: -300 minutes).
 #[derive(Debug, Clone, Copy)]
@@ -54,213 +54,128 @@ pub struct SignatureSpec {
     pub time: SigningTime,
 }
 
-const BYTE_RANGE_PLACEHOLDER: &str = "[0 0000000000 0000000000 0000000000]";
-
 /// Bytes reserved for the CMS: chain + signature + timestamp, with slack.
 fn reserved_bytes(chain_len: usize, with_timestamp: bool) -> usize {
     8192 + chain_len + if with_timestamp { 12_288 } else { 0 }
 }
 
-/// Appends `field` to an array: returns it if inline, rewrites it in the revision if indirect.
-fn append_ref(
-    pdf: &PdfDocument,
-    rev: &mut Revision,
-    value: Option<&Object>,
-    field: ObjectId,
-) -> Result<Option<Object>> {
-    match value {
-        None => Ok(Some(Object::Array(vec![Object::Reference(field)]))),
-        Some(Object::Reference(id)) => {
-            let arr = pdf
-                .doc
-                .get_object(*id)
-                .and_then(|o| o.as_array())
-                .map_err(|e| DomainError::UnsupportedDocument(e.to_string()))?;
-            let mut arr = arr.clone();
-            arr.push(Object::Reference(field));
-            rev.put(*id, &Object::Array(arr));
-            Ok(None)
+/// A document being signed: it is parsed and hashed once, however many signatures it gets
+/// (each one only adds its own revision).
+pub struct SigningSession {
+    pdf: PdfDocument,
+    pages: Vec<ObjectId>,
+    /// SHA-256 state after `pdf.bytes`.
+    file_hash: Sha256,
+}
+
+impl SigningSession {
+    pub fn new(pdf: PdfDocument) -> Self {
+        Self {
+            pages: pdf.page_ids(),
+            file_hash: Sha256::new_with_prefix(&pdf.bytes),
+            pdf,
         }
-        Some(Object::Array(arr)) => {
-            let mut arr = arr.clone();
-            arr.push(Object::Reference(field));
-            Ok(Some(Object::Array(arr)))
+    }
+
+    /// The document with every signature added so far.
+    pub fn into_bytes(self) -> Vec<u8> {
+        self.pdf.bytes
+    }
+
+    /// Adds one signature. Takes the session by value: after an error there is no half-signed document.
+    pub async fn sign(
+        self,
+        spec: &SignatureSpec,
+        signer: &dyn Signer,
+        timestamper: Option<&dyn Timestamper>,
+    ) -> Result<Self> {
+        let Self {
+            mut pdf,
+            pages,
+            file_hash,
+        } = self;
+        let page_id = *pages.get(spec.page_index).ok_or_else(|| {
+            DomainError::invalid(format!("El PDF no tiene la página {}", spec.page_index + 1))
+        })?;
+        let chain = signer.certificate_chain().to_vec();
+        let chain_len: usize = chain.iter().map(|c| c.0.len()).sum();
+        let reserved = reserved_bytes(chain_len, timestamper.is_some());
+
+        let Prepared {
+            rev,
+            sig_id,
+            contents_rel,
+        } = prepare(&pdf, page_id, spec, reserved)?;
+        let seed = [spec.field_name.as_bytes(), &spec.time.unix.to_be_bytes()].concat();
+        let signed_len = pdf.bytes.len();
+        let body = revision::append(&mut pdf, rev, file_hash.clone(), &seed)[&sig_id];
+        let out = &mut pdf.bytes;
+        let contents_at = body + contents_rel;
+        let byte_range_at = body + b"<</ByteRange ".len();
+
+        // ByteRange and digest
+        let contents_end = contents_at + reserved * 2 + 2; // `<` + hex + `>`
+        let byte_range = format!(
+            "[0 {contents_at} {contents_end} {}",
+            out.len() - contents_end
+        );
+        if byte_range.len() + 1 > BYTE_RANGE_PLACEHOLDER.len() {
+            return Err(DomainError::internal("ByteRange no cabe en el marcador"));
         }
-        Some(_) => Err(DomainError::UnsupportedDocument(
-            "/Annots o /Fields con un tipo inesperado".into(),
-        )),
+        let padded = format!(
+            "{byte_range}{}]",
+            " ".repeat(BYTE_RANGE_PLACEHOLDER.len() - byte_range.len() - 1)
+        );
+        out[byte_range_at..byte_range_at + padded.len()].copy_from_slice(padded.as_bytes());
+
+        let content_digest = file_hash
+            .clone()
+            .chain_update(&out[signed_len..contents_at])
+            .chain_update(&out[contents_end..])
+            .finalize();
+
+        // CMS
+        let cms = PreparedCms::new(&chain, &content_digest)?;
+        let (alg, to_sign) = cms.digest_to_sign();
+        let signature = signer.sign_digest(alg, &to_sign).await?;
+        let token = match timestamper {
+            Some(tsa) => Some(
+                tsa.timestamp(DigestAlgorithm::Sha256, &Sha256::digest(&signature))
+                    .await?,
+            ),
+            None => None,
+        };
+        let der = cms.finish(&signature, token.as_deref())?;
+        if der.len() > reserved {
+            return Err(DomainError::internal(format!(
+                "La firma ({} bytes) no cabe en el espacio reservado ({reserved})",
+                der.len()
+            )));
+        }
+        const HEX: &[u8; 16] = b"0123456789ABCDEF";
+        let slot = &mut out[contents_at + 1..contents_at + 1 + der.len() * 2];
+        for (pair, b) in slot.as_chunks_mut::<2>().0.iter_mut().zip(&der) {
+            pair[0] = HEX[(b >> 4) as usize];
+            pair[1] = HEX[(b & 0x0f) as usize];
+        }
+        let file_hash = file_hash.chain_update(&pdf.bytes[signed_len..]);
+        Ok(Self {
+            pdf,
+            pages,
+            file_hash,
+        })
     }
 }
 
-/// Signs `pdf` and returns the PDF with the new revision.
+/// Signs `pdf` once and returns the PDF with the new revision.
 pub async fn sign_pdf(
     pdf_bytes: &[u8],
     spec: &SignatureSpec,
     signer: &dyn Signer,
     timestamper: Option<&dyn Timestamper>,
 ) -> Result<Vec<u8>> {
-    let pdf = PdfDocument::parse(pdf_bytes)?;
-    let page_id = *pdf.page_ids().get(spec.page_index).ok_or_else(|| {
-        DomainError::invalid(format!("El PDF no tiene la página {}", spec.page_index + 1))
-    })?;
-    let chain = signer.certificate_chain().to_vec();
-    let chain_len: usize = chain.iter().map(|c| c.0.len()).sum();
-    let reserved = reserved_bytes(chain_len, timestamper.is_some());
-
-    let mut rev = Revision::new(&pdf);
-
-    // Appearance, signature and field.
-    let ap_id = appearance_object(&mut rev, &pdf, &spec.appearance);
-    let sig_id = rev.alloc();
-    let field_id = rev.alloc();
-
-    let mut sig_dict = Dictionary::new();
-    sig_dict.set("Type", name("Sig"));
-    sig_dict.set("Filter", name("Adobe.PPKLite"));
-    sig_dict.set("SubFilter", name("ETSI.CAdES.detached"));
-    sig_dict.set(
-        "M",
-        Object::String(spec.time.pdf_date().into_bytes(), StringFormat::Literal),
-    );
-    sig_dict.set("Reason", text_string(&spec.reason));
-    sig_dict.set("Location", text_string(&spec.location));
-    if !spec.contact_info.is_empty() {
-        sig_dict.set("ContactInfo", text_string(&spec.contact_info));
-    }
-    // ByteRange and Contents are written by hand to know their offsets.
-    let mut sig_body = b"<</ByteRange ".to_vec();
-    sig_body.extend_from_slice(BYTE_RANGE_PLACEHOLDER.as_bytes());
-    sig_body.extend_from_slice(b"/Contents <");
-    let contents_rel = sig_body.len() - 1;
-    sig_body.extend(std::iter::repeat_n(b'0', reserved * 2));
-    sig_body.push(b'>');
-    let mut rest = Vec::new();
-    objects::dict(&sig_dict, &mut rest);
-    sig_body.extend_from_slice(&rest[2..]); // without the leading `<<`
-    rev.put_raw(sig_id, sig_body);
-
-    let [llx, lly, urx, ury] = spec.rect;
-    let mut ap = Dictionary::new();
-    ap.set("N", Object::Reference(ap_id));
-    let mut field = Dictionary::new();
-    field.set("Type", name("Annot"));
-    field.set("Subtype", name("Widget"));
-    field.set("FT", name("Sig"));
-    field.set("T", text_string(&spec.field_name));
-    field.set("V", Object::Reference(sig_id));
-    field.set(
-        "Rect",
-        Object::Array(
-            [llx, lly, urx, ury]
-                .iter()
-                .map(|v| Object::Real(*v as f32))
-                .collect(),
-        ),
-    );
-    field.set("F", Object::Integer(132)); // print + locked
-    field.set("P", Object::Reference(page_id));
-    field.set("AP", Object::Dictionary(ap));
-    rev.put(field_id, &Object::Dictionary(field));
-
-    // Page: /Annots += field.
-    let mut page = pdf
-        .doc
-        .get_dictionary(page_id)
-        .map_err(|e| DomainError::UnsupportedDocument(e.to_string()))?
-        .clone();
-    if let Some(inline) = append_ref(&pdf, &mut rev, page.get(b"Annots").ok(), field_id)? {
-        page.set("Annots", inline);
-    }
-    rev.put(page_id, &Object::Dictionary(page));
-
-    // AcroForm: /Fields += field, /SigFlags 3.
-    let (catalog_id, catalog) = pdf.catalog()?;
-    let mut catalog = catalog.clone();
-    match catalog.get(b"AcroForm").ok().cloned() {
-        Some(Object::Reference(acro_id)) => {
-            let mut acro = pdf
-                .doc
-                .get_dictionary(acro_id)
-                .map_err(|e| DomainError::UnsupportedDocument(e.to_string()))?
-                .clone();
-            if let Some(inline) = append_ref(&pdf, &mut rev, acro.get(b"Fields").ok(), field_id)? {
-                acro.set("Fields", inline);
-            }
-            acro.set("SigFlags", Object::Integer(3));
-            rev.put(acro_id, &Object::Dictionary(acro));
-        }
-        Some(Object::Dictionary(mut acro)) => {
-            if let Some(inline) = append_ref(&pdf, &mut rev, acro.get(b"Fields").ok(), field_id)? {
-                acro.set("Fields", inline);
-            }
-            acro.set("SigFlags", Object::Integer(3));
-            catalog.set("AcroForm", Object::Dictionary(acro));
-            rev.put(catalog_id, &Object::Dictionary(catalog));
-        }
-        _ => {
-            let acro_id = rev.alloc();
-            let mut acro = Dictionary::new();
-            acro.set("Fields", Object::Array(vec![Object::Reference(field_id)]));
-            acro.set("SigFlags", Object::Integer(3));
-            rev.put(acro_id, &Object::Dictionary(acro));
-            catalog.set("AcroForm", Object::Reference(acro_id));
-            rev.put(catalog_id, &Object::Dictionary(catalog));
-        }
-    }
-
-    // Write the revision
-    let seed = [spec.field_name.as_bytes(), &spec.time.unix.to_be_bytes()].concat();
-    let written = revision::write(&pdf, &rev, &seed);
-    let mut out = written.bytes;
-    let body = written.body_offsets[&sig_id];
-    let contents_at = body + contents_rel;
-    let byte_range_at = body + b"<</ByteRange ".len();
-
-    // ByteRange and digest
-    let contents_end = contents_at + reserved * 2 + 2; // `<` + hex + `>`
-    let byte_range = format!(
-        "[0 {contents_at} {contents_end} {}",
-        out.len() - contents_end
-    );
-    if byte_range.len() + 1 > BYTE_RANGE_PLACEHOLDER.len() {
-        return Err(DomainError::internal("ByteRange no cabe en el marcador"));
-    }
-    let padded = format!(
-        "{byte_range}{}]",
-        " ".repeat(BYTE_RANGE_PLACEHOLDER.len() - byte_range.len() - 1)
-    );
-    out[byte_range_at..byte_range_at + padded.len()].copy_from_slice(padded.as_bytes());
-
-    let mut hasher = Sha256::new();
-    hasher.update(&out[..contents_at]);
-    hasher.update(&out[contents_end..]);
-    let content_digest = hasher.finalize();
-
-    // CMS
-    let cms = PreparedCms::new(&chain, &content_digest)?;
-    let (alg, to_sign) = cms.digest_to_sign();
-    let signature = signer.sign_digest(alg, &to_sign).await?;
-    let token = match timestamper {
-        Some(tsa) => Some(
-            tsa.timestamp(DigestAlgorithm::Sha256, &Sha256::digest(&signature))
-                .await?,
-        ),
-        None => None,
-    };
-    let der = cms.finish(&signature, token.as_deref())?;
-    if der.len() > reserved {
-        return Err(DomainError::internal(format!(
-            "La firma ({} bytes) no cabe en el espacio reservado ({reserved})",
-            der.len()
-        )));
-    }
-    const HEX: &[u8; 16] = b"0123456789ABCDEF";
-    let slot = &mut out[contents_at + 1..contents_at + 1 + der.len() * 2];
-    for (pair, b) in slot.as_chunks_mut::<2>().0.iter_mut().zip(&der) {
-        pair[0] = HEX[(b >> 4) as usize];
-        pair[1] = HEX[(b & 0x0f) as usize];
-    }
-    Ok(out)
+    let session = SigningSession::new(PdfDocument::parse(pdf_bytes)?);
+    Ok(session.sign(spec, signer, timestamper).await?.into_bytes())
 }
 
 #[cfg(test)]

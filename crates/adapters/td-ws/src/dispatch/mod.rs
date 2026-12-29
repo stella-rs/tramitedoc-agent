@@ -150,8 +150,8 @@ impl Dispatcher {
                 return Some(self.sign(SignKind::Membrete, p, origin).await);
             }
             "sign_session" => self.sign_session(p, origin).await,
-            "list_document_signatures" => self.list_signatures(p).await,
-            "validate_document" => self.validate(p).await,
+            "list_document_signatures" => self.list_signatures(p, origin).await,
+            "validate_document" => self.validate(p, origin).await,
             "certificate_details" => return Some(self.certificate_details(p).await),
             a if LATER_PHASES.contains(&a) => Err(DomainError::unavailable(format!(
                 "El comando '{a}' todavía no está disponible en el agente Rust (llega en una fase posterior)"

@@ -1,4 +1,4 @@
-//! Layout comparison against the reference PDFs (test/test/out) and the validation summary for REPORT.md.
+//! Layout comparison against the reference PDFs (test/out) and the validation summary for REPORT.md.
 
 use std::path::Path;
 

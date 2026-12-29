@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use p256::pkcs8::DecodePublicKey as _;
 use rsa::pkcs8::DecodePublicKey;
-use sha2::Digest;
+use sha2_rsa::Digest;
 use td_certstore_macos::KeychainStore;
 use td_domain::model::DigestAlgorithm;
 use td_domain::ports::{CertificateStore, Clock};
@@ -51,7 +51,7 @@ impl TempKeychain {
         args.extend(original.iter().map(String::as_str));
         security(&args);
         security(&["unlock-keychain", "-p", "td-test", path.to_str().unwrap()]);
-        let pki = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../test/test/pki");
+        let pki = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../test/pki");
         for p12 in ["fir-legacy.p12", "ec256-legacy.p12"] {
             security(&[
                 "import",
@@ -101,7 +101,7 @@ async fn lists_and_signs_with_a_real_keychain() {
             .all(|c| c.source == "macos-keychain" && c.id.starts_with("keychain-"))
     );
 
-    let digest = sha2::Sha256::digest(b"atributos firmados");
+    let digest = sha2_rsa::Sha256::digest(b"atributos firmados");
     for cert in &certs {
         let parsed = td_x509::ParsedCert::from_der(&cert.der.0).unwrap();
         let signer = store.signer(&cert.id, "").await.unwrap().expect("signer");
@@ -113,7 +113,7 @@ async fn lists_and_signs_with_a_real_keychain() {
             td_x509::cert::KeyKind::Rsa => {
                 rsa::RsaPublicKey::from_public_key_der(&parsed.spki_der())
                     .unwrap()
-                    .verify(rsa::Pkcs1v15Sign::new::<sha2::Sha256>(), &digest, &sig)
+                    .verify(rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha256>(), &digest, &sig)
                     .expect("RSA")
             }
             _ => {

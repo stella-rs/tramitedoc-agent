@@ -15,6 +15,10 @@ El agente expone un servidor WebSocket en `ws://localhost:8765` (puerto configur
   Con el acceso abierto, cualquier página que visite el usuario puede usar los comandos del agente
   (listar certificados, abrir y leer documentos de su carpeta); la firma sigue pidiendo
   confirmación con `confirm_signing`, que conviene no desactivar.
+- **Límites para las páginas web:** el agente solo guarda y abre documentos (`pdf`, `doc`, `docx`,
+  `xls`, `xlsx`, `ppt`, `pptx`, `odt`, `ods`, `odp`, `rtf`, `txt`, `csv`, `png`, `jpg`, `jpeg`), y
+  `local_path` y `logo_path` deben estar en su carpeta de documentos (la ruta que devuelve
+  `download_to_temp`). Las apps locales pueden usar cualquier ruta.
 - **Confirmación (2.x):** con `confirm_signing` (activo por defecto), cuando una página web pide
   `sign_document`, `sign_membrete_document` o `sign_session`, el agente muestra un diálogo del
   sistema operativo con la página, el documento y el certificado; si el usuario no acepta en 60 s

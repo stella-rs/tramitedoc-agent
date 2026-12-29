@@ -11,14 +11,26 @@ con `make test-sign UPDATE=1`.
 
 ```
 pdf/          PDFs a firmar (los mismos para la PKI de prueba y los certificados reales)
+pki/          certificados de prueba (fir, fau, ltv…)
+out/          referencia: los 17 casos firmados con la PKI de prueba, y manifest.json
 stamp/        valores de la 1.x para los sellos
-test/         PKI de prueba: se sube al repositorio
-  pki/        certificados de prueba (fir, fau, ltv…)
-  out/        referencia: los 17 casos firmados con la PKI de prueba, y manifest.json
 real/         certificados reales: ignorado, salvo README.md y certs/.gitkeep
   certs/      los .pfx de cada colaborador
   out/        resultado de `make test-real`
 ```
+
+## Qué comprueba cada prueba
+
+| Orden              | Qué garantiza                                                                    | CI  |
+| ------------------ | -------------------------------------------------------------------------------- | --- |
+| `make test`        | Todo lo que no necesita hardware ni red: contratos, sellos, firma y validación.  | sí  |
+| `make test-perf`   | Que firmar y validar no se vuelva lento: cada caso tiene un tiempo máximo.       | sí  |
+| `make test-sign`   | Los 17 casos contra la referencia, con un reporte para mirarlos.                 | no  |
+| `make test-real`   | Los mismos casos con certificados reales, TSL y OCSP/CRL en línea.               | no  |
+| `make test-keychain` | Firma con el Keychain de macOS.                                                | sí  |
+
+`crates/td-pades/tests/session.rs` asegura que firmar varias páginas de una vez da **los mismos
+bytes** que firmarlas una por una.
 
 Los 17 casos de `test/out/manifest.json` (firma, visto bueno, numerador y membrete):
 
@@ -72,7 +84,7 @@ PDFs sintéticos escritos a mano (xref clásica, contenido sin comprimir): `a4-1
 
 Además, las **plantillas reales del SGD** (`sgd-*.pdf`: carta, informe, informe técnico,
 memorándum, memorándum múltiple, oficio, oficio múltiple, proveído y solicitud), exportadas a PDF
-desde `sgd/docs/templates/*.docx` con el conversor de ONLYOFFICE (`x2t`). Son A4, de 1 página salvo
+desde los `.docx` del SGD con el conversor de ONLYOFFICE (`x2t`). Son A4, de 1 página salvo
 los «múltiple» (2), y conservan el membrete, el escudo de fondo (marca de agua al 25 % de opacidad
 como máximo) y los campos `${...}` sin llenar:
 sirven para ver dónde cae el sello sobre un documento real. No forman parte de la referencia de

@@ -54,7 +54,10 @@ pub(super) fn coverage(bytes: &[u8], br: &[i64]) -> Coverage {
     if br.len() != 4 || br[0] != 0 || br[1] < 0 || br[2] < br[1] || br[3] < 0 {
         return Coverage::Partial;
     }
-    let (a, b, end) = (br[1] as usize, br[2] as usize, (br[2] + br[3]) as usize);
+    let Some(end) = br[2].checked_add(br[3]) else {
+        return Coverage::Partial;
+    };
+    let (a, b, end) = (br[1] as usize, br[2] as usize, end as usize);
     // The unsigned gap must be exactly the `/Contents <…>`.
     if bytes.get(a) != Some(&b'<') || bytes.get(b.wrapping_sub(1)) != Some(&b'>') {
         return Coverage::Partial;

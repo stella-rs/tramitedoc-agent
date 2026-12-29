@@ -14,6 +14,8 @@ use td_domain::{DomainError, Result};
 
 pub const USER_AGENT: &str = "tramitedoc-agent/1.0";
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(60);
+/// Largest document downloaded.
+const MAX_DOWNLOAD_BYTES: usize = 200 * 1024 * 1024;
 
 #[derive(Debug, Clone)]
 pub struct HttpDownloader {
@@ -72,15 +74,31 @@ impl Downloader for HttpDownloader {
                     reason(status)
                 )));
             }
-            let body = resp.bytes().await.map_err(|e| {
-                DomainError::unavailable(format!(
-                    "No se pudo descargar {raw_url}: {}",
-                    root_cause(&e)
-                ))
-            })?;
-            Ok(body.to_vec())
+            read_body(resp, MAX_DOWNLOAD_BYTES).await.map_err(|e| {
+                DomainError::unavailable(format!("No se pudo descargar {raw_url}: {e}"))
+            })
         })
     }
+}
+
+/// Body of at most `max` bytes: it stops reading there instead of filling the memory first.
+pub(crate) async fn read_body(
+    mut resp: reqwest::Response,
+    max: usize,
+) -> std::result::Result<Vec<u8>, String> {
+    let too_large = || format!("respuesta demasiado grande (máximo {} MB)", max >> 20);
+    let announced = resp.content_length().unwrap_or(0);
+    if announced > max as u64 {
+        return Err(too_large());
+    }
+    let mut body = Vec::with_capacity(announced as usize);
+    while let Some(chunk) = resp.chunk().await.map_err(|e| root_cause(&e))? {
+        if body.len() + chunk.len() > max {
+            return Err(too_large());
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(body)
 }
 
 fn reason(status: StatusCode) -> &'static str {
@@ -98,6 +116,37 @@ pub(crate) fn root_cause(e: &(dyn std::error::Error + 'static)) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One response of `n` bytes, with or without announcing its size.
+    async fn body_of(n: usize, announce: bool, max: usize) -> std::result::Result<usize, String> {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        tokio::spawn(async move {
+            let (mut sock, _) = listener.accept().await.unwrap();
+            let _ = sock.read(&mut [0u8; 2048]).await;
+            let length = if announce {
+                format!("Content-Length: {n}\r\n")
+            } else {
+                String::new()
+            };
+            let head = format!("HTTP/1.1 200 OK\r\n{length}Connection: close\r\n\r\n");
+            let _ = sock.write_all(head.as_bytes()).await;
+            let _ = sock.write_all(&vec![b'x'; n]).await;
+        });
+        let client = reqwest::Client::builder().no_proxy().build().unwrap();
+        let resp = client.get(url).send().await.unwrap();
+        read_body(resp, max).await.map(|b| b.len())
+    }
+
+    #[tokio::test]
+    async fn bodies_are_bounded() {
+        for announce in [true, false] {
+            assert_eq!(body_of(5000, announce, 5000).await, Ok(5000));
+            let error = body_of(5001, announce, 5000).await.unwrap_err();
+            assert!(error.contains("demasiado grande"), "{error}");
+        }
+    }
 
     #[test]
     fn scheme_messages_match_python() {

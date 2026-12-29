@@ -78,16 +78,9 @@ impl HttpRevocation {
                 resp.status().as_u16()
             )));
         }
-        let bytes = resp
-            .bytes()
+        crate::read_body(resp, MAX_BYTES)
             .await
-            .map_err(|e| DomainError::unavailable(format!("{url}: {e}")))?;
-        if bytes.len() > MAX_BYTES {
-            return Err(DomainError::unavailable(format!(
-                "{url}: respuesta demasiado grande"
-            )));
-        }
-        Ok(bytes.to_vec())
+            .map_err(|e| DomainError::unavailable(format!("{url}: {e}")))
     }
 }
 

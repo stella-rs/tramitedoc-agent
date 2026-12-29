@@ -42,6 +42,7 @@ jobs:
   check:
     name: Check (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -66,7 +67,7 @@ jobs:
         run: |
           $pw = ConvertTo-SecureString 'prueba123' -AsPlainText -Force
           foreach ($p12 in 'fir-legacy.p12', 'ec256-legacy.p12') {
-            Import-PfxCertificate -FilePath "test/test/pki/$p12" -CertStoreLocation Cert:\CurrentUser\My -Password $pw | Out-Null
+            Import-PfxCertificate -FilePath "test/pki/$p12" -CertStoreLocation Cert:\CurrentUser\My -Password $pw | Out-Null
           }
           Get-ChildItem Cert:\CurrentUser\My | Select-Object Subject, HasPrivateKey
           "TD_WINDOWS_STORE_TEST=1" >> $env:GITHUB_ENV
@@ -75,6 +76,26 @@ jobs:
         run: echo "TD_KEYCHAIN_TEST=1" >> "$GITHUB_ENV"
       - name: Tests (incluye los contratos WebSocket)
         run: cargo test --workspace --locked
+
+  performance:
+    # Each case of tests/perf.rs has a maximum time; the table goes to the run summary.
+    name: Rendimiento
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: PC/SC (Linux)
+        run: sudo apt-get update && sudo apt-get install -y libpcsclite-dev
+      - name: Tiempos de firma y validación
+        shell: bash
+        run: |
+          set -o pipefail
+          make test-perf | tee perf.txt
+      - name: Resumen
+        if: always()
+        run: grep -E '^\||^Firmar' perf.txt >> "$GITHUB_STEP_SUMMARY" || true
 
   proto:
     name: Protobuf (buf)

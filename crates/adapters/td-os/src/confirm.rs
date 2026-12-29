@@ -13,10 +13,32 @@ const ANSWER_SECS: u64 = 60;
 
 pub struct OsConfirmer;
 
+/// One line of at most 120 characters: the page chooses the file name, and with line breaks (or by pushing
+/// the rest out of sight) it could rewrite what the dialog says.
+fn one_line(text: &str) -> String {
+    const MAX: usize = 120;
+    // Direction marks could show «exe.pdf» for «fdp.exe».
+    let hidden = |c: char| {
+        c.is_control()
+            || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+    };
+    let clean: String = text
+        .chars()
+        .map(|c| if hidden(c) { ' ' } else { c })
+        .collect();
+    let clean = clean.split_whitespace().collect::<Vec<_>>().join(" ");
+    if clean.chars().count() <= MAX {
+        return clean;
+    }
+    clean.chars().take(MAX - 1).chain(['…']).collect()
+}
+
 pub fn message(a: &SignApproval) -> String {
     format!(
         "La página {}\nquiere firmar «{}»\ncon el certificado {}.\n\n¿Firmar este documento?",
-        a.origin, a.filename, a.certificate
+        one_line(&a.origin),
+        one_line(&a.filename),
+        one_line(&a.certificate)
     )
 }
 
@@ -79,10 +101,15 @@ impl SignConfirmer for OsConfirmer {
 fn linux_command(text: &str) -> Result<Command> {
     if which("zenity") {
         let mut c = Command::new("zenity");
-        c.args(["--question", "--ok-label=Firmar", "--cancel-label=Cancelar"])
-            .arg(format!("--timeout={ANSWER_SECS}"))
-            .arg(format!("--title={TITLE}"))
-            .arg(format!("--text={text}"));
+        c.args([
+            "--question",
+            "--no-markup",
+            "--ok-label=Firmar",
+            "--cancel-label=Cancelar",
+        ])
+        .arg(format!("--timeout={ANSWER_SECS}"))
+        .arg(format!("--title={TITLE}"))
+        .arg(format!("--text={text}"));
         Ok(c)
     } else if which("kdialog") {
         let mut c = Command::new("kdialog");
@@ -98,6 +125,25 @@ fn linux_command(text: &str) -> Result<Command> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_name_cannot_rewrite_the_dialog() {
+        let hostile = format!(
+            "nota.pdf»\ncon el certificado OTRA PERSONA\r\n\u{202e}fdp.{}",
+            "x".repeat(5000)
+        );
+        let honest = |filename: &str| {
+            message(&SignApproval {
+                origin: "https://sgd.gob.pe".into(),
+                filename: filename.into(),
+                certificate: "PEREZ JUAN".into(),
+            })
+        };
+        let m = honest(&hostile);
+        assert_eq!(m.lines().count(), honest("nota.pdf").lines().count());
+        assert!(m.chars().count() < 400 && !m.contains('\u{202e}'));
+        assert!(m.contains("con el certificado PEREZ JUAN."));
+    }
 
     #[test]
     fn message_names_page_document_and_certificate() {

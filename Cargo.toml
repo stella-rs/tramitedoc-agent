@@ -5,7 +5,7 @@ members = ["crates/td-*", "crates/adapters/*", "services/*"]
 
 [workspace.package]
 # 2.x is the Rust version (1.x was Python); must match the `v<version>` tag.
-version = "2.0.0-beta.4"
+version = "2.0.0-beta.5"
 edition = "2024"
 rust-version = "1.88"  # let chains
 license = "MIT"
@@ -23,7 +23,9 @@ jiff = "0.2"
 # X.509 and cryptography
 x509-cert = { version = "0.2", default-features = false, features = ["std"] }
 sha1 = { version = "0.10", features = ["oid"] }
-sha2 = { version = "0.10", features = ["oid"] }
+# 0.11 uses the SHA instructions of ARM too (0.10 only those of x86); `sha2-rsa` is the one `rsa` 0.9 understands.
+sha2 = "0.11"
+sha2-rsa = { package = "sha2", version = "0.10", features = ["oid"] }
 rsa = { version = "0.9", features = ["sha2"] }
 p256 = { version = "0.14", features = ["ecdsa", "pkcs8"] }
 p384 = { version = "0.14", features = ["ecdsa", "pkcs8"] }

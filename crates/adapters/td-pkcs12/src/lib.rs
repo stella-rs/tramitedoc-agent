@@ -112,9 +112,9 @@ fn sign(key: &Key, algorithm: DigestAlgorithm, digest: &[u8]) -> Result<Vec<u8>>
     match key {
         Key::Rsa(k) => {
             let scheme = match algorithm {
-                DigestAlgorithm::Sha256 => rsa::Pkcs1v15Sign::new::<sha2::Sha256>(),
-                DigestAlgorithm::Sha384 => rsa::Pkcs1v15Sign::new::<sha2::Sha384>(),
-                DigestAlgorithm::Sha512 => rsa::Pkcs1v15Sign::new::<sha2::Sha512>(),
+                DigestAlgorithm::Sha256 => rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha256>(),
+                DigestAlgorithm::Sha384 => rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha384>(),
+                DigestAlgorithm::Sha512 => rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha512>(),
             };
             k.sign(scheme, digest).map_err(|e| err(&e))
         }
@@ -143,11 +143,11 @@ impl td_domain::ports::Pkcs12Opener for Pkcs12Files {
 mod tests {
     use super::*;
     use rsa::pkcs8::DecodePublicKey;
-    use sha2::Digest;
+    use sha2_rsa::Digest;
 
     fn p12(name: &str) -> Vec<u8> {
         std::fs::read(format!(
-            "{}/../../../test/test/pki/{name}",
+            "{}/../../../test/pki/{name}",
             env!("CARGO_MANIFEST_DIR")
         ))
         .unwrap()
@@ -166,14 +166,14 @@ mod tests {
                 leaf(&signer).common_name().contains("FIR 12345678"),
                 "{file}: la hoja va primero"
             );
-            let digest = sha2::Sha256::digest(b"atributos firmados");
+            let digest = sha2_rsa::Sha256::digest(b"atributos firmados");
             let sig = signer
                 .sign_digest(DigestAlgorithm::Sha256, &digest)
                 .await
                 .unwrap();
             let public = rsa::RsaPublicKey::from_public_key_der(&leaf(&signer).spki_der()).unwrap();
             public
-                .verify(rsa::Pkcs1v15Sign::new::<sha2::Sha256>(), &digest, &sig)
+                .verify(rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha256>(), &digest, &sig)
                 .expect(file);
         }
     }
@@ -182,7 +182,7 @@ mod tests {
     async fn ec_p256_signature_is_der_and_verifies() {
         use p256::ecdsa::signature::hazmat::PrehashVerifier;
         let signer = Pkcs12Signer::from_pkcs12(&p12("ec256.p12"), "prueba123").unwrap();
-        let digest = sha2::Sha256::digest(b"x");
+        let digest = sha2_rsa::Sha256::digest(b"x");
         let sig = signer
             .sign_digest(DigestAlgorithm::Sha256, &digest)
             .await

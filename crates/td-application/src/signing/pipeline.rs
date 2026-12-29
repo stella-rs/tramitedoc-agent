@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use td_domain::{DomainError, Result};
-use td_pades::{PdfDocument, SignatureSpec, SigningTime, sign_pdf};
+use td_pades::{PdfDocument, SignatureSpec, SigningSession, SigningTime};
 use td_stamp::{StampData, StampStyle, render};
 use td_x509::ParsedCert;
 use tracing::info;
@@ -113,7 +113,7 @@ impl SigningUseCases {
         let cn = leaf.common_name();
         let logo = self.logo(opts).await;
 
-        let pdf = PdfDocument::parse(&original)?;
+        let pdf = PdfDocument::from_bytes(original)?;
         let time = SigningTime {
             unix: self.clock.now_unix(),
             utc_offset_minutes: PERU_OFFSET_MINUTES,
@@ -204,7 +204,7 @@ impl SigningUseCases {
         let location = self.audit_location(opts, provider);
         let reason = data.motivo.clone();
 
-        let mut current = original;
+        let mut session = SigningSession::new(pdf);
         let mut field_names = Vec::new();
         for page in &pages {
             let field_name = next_name(prefix, &used);
@@ -220,8 +220,11 @@ impl SigningUseCases {
                 contact_info: self.config.contact_info.clone(),
                 time,
             };
-            current = sign_pdf(&current, &spec, signer.as_ref(), timestamper.as_deref()).await?;
+            session = session
+                .sign(&spec, signer.as_ref(), timestamper.as_deref())
+                .await?;
         }
+        let mut current = session.into_bytes();
         // PAdES-B-LT: only with a timestamp and when the validation info is complete.
         let mut ltv = false;
         if timestamper.is_some()
@@ -273,9 +276,9 @@ mod tests {
     /// Embedded at compile time: the core crates do no I/O, not even in tests (CI rule).
     fn cert(name: &str) -> ParsedCert {
         let pem: &[u8] = match name {
-            "fir" => include_bytes!("../../../../test/test/pki/fir.pem"),
-            "fau" => include_bytes!("../../../../test/test/pki/fau.pem"),
-            "noku" => include_bytes!("../../../../test/test/pki/noku.pem"),
+            "fir" => include_bytes!("../../../../test/pki/fir.pem"),
+            "fau" => include_bytes!("../../../../test/pki/fau.pem"),
+            "noku" => include_bytes!("../../../../test/pki/noku.pem"),
             other => panic!("certificado de prueba desconocido: {other}"),
         };
         let der = td_pades::validate::certificates_from(pem).remove(0);

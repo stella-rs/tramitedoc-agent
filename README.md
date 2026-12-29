@@ -30,7 +30,6 @@ clientes no cambian.
 | [`docs/exclusiones-tramitedoc.html`](docs/exclusiones-tramitedoc.html) | Guía de soporte para antivirus de terceros.                                         |
 | [`proto/tramitedoc/v1`](proto/tramitedoc/v1)                           | Contratos gRPC.                                                                     |
 | [`contracts/ws/`](contracts/ws)                                        | Contrato WebSocket congelado y diferencias con la 1.x.                              |
-| [`docs/bruno`](docs/bruno)                                             | Colección de requests del agente.                                                   |
 
 ## Requisitos
 
@@ -140,12 +139,12 @@ firmas). Todo se corre con `make`:
 
 - **Contrato WebSocket**: `contracts/ws/cases/*.json` (65 casos capturados de la 1.x); las
   diferencias intencionales están en su README. El contrato REST vive en `tramitedoc-api`.
-- **Referencia de firmas**: `test/test/out/` (los 17 casos firmados con la PKI de prueba de
-  `test/test/pki/`); el validador la comprueba en la CI.
+- **Referencia de firmas**: `test/out/` (los 17 casos firmados con la PKI de prueba de
+  `test/pki/`); el validador la comprueba en la CI.
 - **Almacenes reales** en la CI: Keychain temporal (macOS) y almacén MY con la PKI de prueba
   (Windows).
 - **Reporte de firma** (a pedido, nunca en la CI): `make test-sign` firma los 17 casos con la PKI de
-  prueba y los compara con `test/test/out/` (resultado en `target/test-sign/`);
+  prueba y los compara con `test/out/` (resultado en `target/test-sign/`);
   `make test-sign UPDATE=1` actualiza la referencia.
 - **Certificados reales** (a pedido, nunca en la CI): `TD_REAL_PFX_PASSWORD=… make test-real` firma todos
   los casos con los `.pfx` de `test/real/certs/` y deja los PDF, el esperado al lado y un

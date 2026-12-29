@@ -8,9 +8,15 @@ use sha2::{Digest, Sha256};
 use crate::document::PdfDocument;
 use crate::objects;
 
+/// Object of a revision: as written to the file and as the next revision reads it.
+struct Entry {
+    body: Vec<u8>,
+    object: Object,
+}
+
 pub struct Revision {
-    pub objects: BTreeMap<ObjectId, Vec<u8>>,
-    pub next_id: u32,
+    objects: BTreeMap<ObjectId, Entry>,
+    next_id: u32,
 }
 
 impl Revision {
@@ -27,32 +33,35 @@ impl Revision {
         id
     }
 
-    pub fn put(&mut self, id: ObjectId, obj: &Object) {
+    pub fn put(&mut self, id: ObjectId, object: Object) {
         let mut body = Vec::new();
-        objects::write(obj, &mut body);
-        self.objects.insert(id, body);
+        objects::write(&object, &mut body);
+        self.objects.insert(id, Entry { body, object });
     }
 
-    pub fn put_raw(&mut self, id: ObjectId, body: Vec<u8>) {
-        self.objects.insert(id, body);
+    /// `body` written by hand (known inner offsets); `object` is the same content for later reads.
+    pub fn put_raw(&mut self, id: ObjectId, body: Vec<u8>, object: Object) {
+        self.objects.insert(id, Entry { body, object });
     }
 }
 
-pub struct Written {
-    pub bytes: Vec<u8>,
-    /// Body offset of each object (after `N G obj\n`).
-    pub body_offsets: BTreeMap<ObjectId, usize>,
-}
-
-/// Appends `rev` to `pdf`; `id_seed` derives the second `/ID`.
-pub fn write(pdf: &PdfDocument, rev: &Revision, id_seed: &[u8]) -> Written {
-    let mut out = pdf.bytes.clone();
+/// Appends `rev` to `pdf`, bytes and parsed objects alike, so the next revision needs no new parse.
+/// `file_hash` has already hashed `pdf.bytes`; with `id_seed` it derives the second `/ID`.
+/// Returns the body offset of each object (after `N G obj\n`).
+pub fn append(
+    pdf: &mut PdfDocument,
+    rev: Revision,
+    file_hash: Sha256,
+    id_seed: &[u8],
+) -> BTreeMap<ObjectId, usize> {
+    let new_id = file_hash.chain_update(id_seed).finalize()[..16].to_vec();
+    let out = &mut pdf.bytes;
     if !out.ends_with(b"\n") {
         out.push(b'\n');
     }
     let mut offsets: BTreeMap<u32, (usize, u16)> = BTreeMap::new();
     let mut body_offsets = BTreeMap::new();
-    for (&(id, generation), body) in &rev.objects {
+    for (&(id, generation), Entry { body, .. }) in &rev.objects {
         offsets.insert(id, (out.len(), generation));
         out.extend_from_slice(format!("{id} {generation} obj\n").as_bytes());
         body_offsets.insert((id, generation), out.len());
@@ -85,10 +94,6 @@ pub fn write(pdf: &PdfDocument, rev: &Revision, id_seed: &[u8]) -> Written {
     if let Ok(info) = pdf.doc.trailer.get(b"Info") {
         trailer.set("Info", info.clone());
     }
-    let mut id_hash = Sha256::new();
-    id_hash.update(&pdf.bytes);
-    id_hash.update(id_seed);
-    let new_id = id_hash.finalize()[..16].to_vec();
     let first_id = pdf
         .doc
         .trailer
@@ -106,10 +111,15 @@ pub fn write(pdf: &PdfDocument, rev: &Revision, id_seed: &[u8]) -> Written {
     );
     trailer.set("Prev", Object::Integer(pdf.doc.xref_start as i64));
     out.extend_from_slice(b"trailer\n");
-    objects::dict(&trailer, &mut out);
+    objects::dict(&trailer, out);
     out.extend_from_slice(format!("\nstartxref\n{xref_at}\n%%EOF\n").as_bytes());
-    Written {
-        bytes: out,
-        body_offsets,
-    }
+
+    // What parsing the new file would give.
+    pdf.doc
+        .objects
+        .extend(rev.objects.into_iter().map(|(id, e)| (id, e.object)));
+    pdf.doc.max_id = rev.next_id - 1;
+    pdf.doc.xref_start = xref_at;
+    pdf.doc.trailer = trailer;
+    body_offsets
 }

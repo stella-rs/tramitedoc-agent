@@ -1,4 +1,4 @@
-//! Signing report (ignored): signs the 17 reference cases (test PKI or real .pfx) and diffs test/test/out.
+//! Signing report (ignored): signs the 17 reference cases (test PKI or real .pfx) and diffs test/out.
 
 mod common;
 #[path = "signing_report/compare.rs"]
@@ -45,7 +45,7 @@ fn test_dir() -> PathBuf {
 
 /// Committed reference: the 17 cases signed with the test PKI, plus manifest.json.
 fn reference_dir() -> PathBuf {
-    test_dir().join("test/out")
+    test_dir().join("out")
 }
 
 /// One signing run: certificates served as `fir.pfx`/`fau.pfx`, trust mode and output folder.
@@ -58,7 +58,7 @@ struct Run {
     /// INDECOPI TSL + online OCSP/CRL (real certificates) instead of the offline test root.
     online: bool,
     out: PathBuf,
-    /// Rewrite the reference (test/test/out) instead of writing a comparison folder.
+    /// Rewrite the reference (test/out) instead of writing a comparison folder.
     update: bool,
 }
 
@@ -239,9 +239,9 @@ async fn run_signing(run: &Run) -> (usize, usize) {
 }
 
 #[tokio::test]
-#[ignore = "on demand: make test-sign (UPDATE=1 rewrites test/test/out)"]
+#[ignore = "on demand: make test-sign (UPDATE=1 rewrites test/out)"]
 async fn test_pki() {
-    let pki = test_dir().join("test/pki");
+    let pki = test_dir().join("pki");
     let update = std::env::var("TD_UPDATE_REFERENCE").is_ok_and(|v| v == "1");
     let run = Run {
         title: "PKI de prueba (fir.p12, fau.p12)".into(),
