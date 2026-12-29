@@ -188,6 +188,8 @@ pub struct SessionDocument {
     pub logo_url: String,
     /// Stamp look (`SignOptions::stamp_style`).
     pub stamp_style: String,
+    /// «| Firma Digital» after the logo of a `firma` stamp.
+    pub logo_label: bool,
     /// Logo PNG sent inline by the API (`logo_png_base64`); takes precedence over `logo_url`.
     pub logo_content: Option<Vec<u8>>,
     /// Protocol 2: a letterhead signature (`kind: "membrete"`) instead of a stamp.

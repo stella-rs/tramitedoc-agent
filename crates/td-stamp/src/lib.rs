@@ -2,6 +2,7 @@
 
 pub mod bounds;
 pub mod data;
+pub mod label;
 pub mod metrics;
 pub mod render;
 pub mod textwrap;

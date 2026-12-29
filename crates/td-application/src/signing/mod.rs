@@ -53,6 +53,8 @@ pub struct SignOptions {
     pub vb_orden: u32,
     /// `""` (legacy, follows `visto_bueno`), `firma`, `visto_bueno`, `solo_logo` or `recibido`; ignored by the membrete and the counter.
     pub stamp_style: String,
+    /// `firma` stamp: «| Firma Digital» drawn after the logo.
+    pub logo_label: bool,
     pub page_mode: String,
     pub pages: Vec<i64>,
     pub lugar_y_fecha: String,

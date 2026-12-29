@@ -117,6 +117,9 @@ message SignDocumentRequest {
 
   // standard/visto_bueno look: "firma", "visto_bueno", "solo_logo" or "recibido"; empty follows `appearance`.
   string stamp_style = 15;
+
+  // "firma" look: draws "| Firma Digital" after the logo.
+  bool logo_label = 16;
 }
 
 enum PadesLevel {

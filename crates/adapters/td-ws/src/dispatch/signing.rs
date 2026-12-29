@@ -59,6 +59,7 @@ impl Dispatcher {
             visto_bueno: p.truthy("visto_bueno"),
             vb_orden: p.number("vb_orden").max(0.0) as u32,
             stamp_style: p.text("stamp_style"),
+            logo_label: p.truthy("logo_label"),
             page_mode: p.text_or("page_mode", "all"),
             pages: p
                 .0

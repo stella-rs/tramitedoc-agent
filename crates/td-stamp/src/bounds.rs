@@ -3,7 +3,7 @@
 use td_pades::PdfDocument;
 
 use crate::data::{RECIBIDO_TITLE, StampData, StampStyle};
-use crate::metrics;
+use crate::{label, metrics};
 
 pub const LOGO_GAP: f64 = 2.0;
 pub const LOGO_GAP_VB: f64 = 2.0;
@@ -142,7 +142,7 @@ fn highest_vb_top(
 }
 
 /// Logo of `px` pixels at `height` pt keeping its aspect ratio, shrunk to at most `max_w` pt wide.
-fn fit_logo(px: (u32, u32), height: f64, max_w: f64) -> (f64, f64) {
+pub(crate) fn fit_logo(px: (u32, u32), height: f64, max_w: f64) -> (f64, f64) {
     let (w, h) = (px.0.max(1) as f64, px.1.max(1) as f64);
     let lw = height * w / h;
     if lw > max_w {
@@ -249,12 +249,12 @@ pub fn calculate(doc: &PdfDocument, data: &StampData) -> StampBounds {
     let y = disp_h - sy * disp_h - block_h;
     let max_len = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0);
     let text_w = max_len as f64 * CHARS_PER_PT;
-    bounds(
-        [x, y, x + LOGO_W_PT + LOGO_GAP + text_w, y + block_h],
-        raw_w,
-        raw_h,
-        rotate,
-    )
+    let plain_w = LOGO_W_PT + LOGO_GAP + text_w;
+    let (x, w) = match label::logo_label(data) {
+        Some(l) => l.place(x, &lines, disp_w, is_default.then_some(plain_w)),
+        None => (x, plain_w),
+    };
+    bounds([x, y, x + w, y + block_h], raw_w, raw_h, rotate)
 }
 
 /// `calculate_membrete_bounds`: top band of page 1.

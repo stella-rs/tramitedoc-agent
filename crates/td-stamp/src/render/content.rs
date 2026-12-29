@@ -112,6 +112,17 @@ impl Builder {
         ));
     }
 
+    /// Filled black rectangle.
+    pub(super) fn bar(&mut self, x: f64, y: f64, w: f64, h: f64) {
+        self.ops.push(format!(
+            "q 0 0 0 rg {} {} {} {} re f Q",
+            n(x),
+            n(y),
+            n(w),
+            n(h)
+        ));
+    }
+
     pub(super) fn image(&mut self, logo: &Logo, x: f64, y: f64, w: f64, h: f64) {
         let res = format!("Im{}", self.images.len() + 1);
         self.images.push((res.clone(), logo.to_image(w, h)));

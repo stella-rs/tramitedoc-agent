@@ -129,6 +129,16 @@ fn sign(key: &Key, algorithm: DigestAlgorithm, digest: &[u8]) -> Result<Vec<u8>>
     }
 }
 
+/// `Pkcs12Opener` for the use cases.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Pkcs12Files;
+
+impl td_domain::ports::Pkcs12Opener for Pkcs12Files {
+    fn open(&self, data: &[u8], password: &str) -> Result<Box<dyn Signer>> {
+        Ok(Box::new(Pkcs12Signer::from_pkcs12(data, password)?))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -204,15 +214,5 @@ mod tests {
                 .await
                 .is_err()
         );
-    }
-}
-
-/// `Pkcs12Opener` for the use cases.
-#[derive(Debug, Default, Clone, Copy)]
-pub struct Pkcs12Files;
-
-impl td_domain::ports::Pkcs12Opener for Pkcs12Files {
-    fn open(&self, data: &[u8], password: &str) -> Result<Box<dyn Signer>> {
-        Ok(Box::new(Pkcs12Signer::from_pkcs12(data, password)?))
     }
 }

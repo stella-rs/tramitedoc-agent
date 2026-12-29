@@ -72,6 +72,8 @@ pub struct StampData {
     pub style: StampStyle,
     /// Pixel size of the logo that will be drawn (sizes `solo_logo` and `recibido`).
     pub logo_size: Option<(u32, u32)>,
+    /// `firma`: «| Firma Digital» after the logo (see `label`).
+    pub logo_label: bool,
 }
 
 impl StampData {
@@ -191,6 +193,7 @@ pub(crate) mod tests {
             membrete_solo: false,
             style,
             logo_size: None,
+            logo_label: false,
         }
     }
 

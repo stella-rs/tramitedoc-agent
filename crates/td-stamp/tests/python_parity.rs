@@ -87,6 +87,7 @@ fn bounds_and_lines_like_python() {
                 .unwrap_or(false),
             style: Default::default(),
             logo_size: None,
+            logo_label: false,
         };
         let lines = if data.membrete_solo {
             data.text_lines_membrete()

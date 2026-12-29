@@ -112,6 +112,16 @@ impl Timestamper for HttpTimestamper {
     }
 }
 
+/// `TimestamperFactory` HTTP.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct HttpTimestampers;
+
+impl td_domain::ports::TimestamperFactory for HttpTimestampers {
+    fn for_url(&self, url: &str) -> Result<Box<dyn Timestamper>> {
+        Ok(Box::new(HttpTimestamper::new(url)?))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -150,15 +160,5 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(token[0], 0x30);
-    }
-}
-
-/// `TimestamperFactory` HTTP.
-#[derive(Debug, Default, Clone, Copy)]
-pub struct HttpTimestampers;
-
-impl td_domain::ports::TimestamperFactory for HttpTimestampers {
-    fn for_url(&self, url: &str) -> Result<Box<dyn Timestamper>> {
-        Ok(Box::new(HttpTimestamper::new(url)?))
     }
 }
