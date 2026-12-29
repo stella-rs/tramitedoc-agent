@@ -70,7 +70,8 @@ jobs:
             target: aarch64-apple-darwin
             platform: darwin_arm64
             asset: tramitedoc-agent-darwin-arm64
-          - os: macos-latest
+          # Native Intel runner: one less arm64 machine, and the binary can be run here.
+          - os: macos-26-intel
             target: x86_64-apple-darwin
             platform: darwin_amd64
             asset: tramitedoc-agent-darwin-amd64
@@ -126,7 +127,6 @@ jobs:
           fi
 
       - name: Prueba de humo
-        if: matrix.target != 'x86_64-apple-darwin'
         shell: bash
         run: |
           BIN=dist/${{ matrix.asset || 'tramitedoc-agent.exe' }}

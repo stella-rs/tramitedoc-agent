@@ -9,6 +9,7 @@ funcionan con las dos.
 | ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `release-rust.yml` | tag `v2.*` (o mayor) | Agente para Windows, macOS (arm64 y x86_64) y Linux (amd64 y arm64), instalador de Windows (la imagen del servidor la publica `tramitedoc-api`). En PRs que tocan el empaquetado solo compila. |
 | `promote.yml`      | manual               | Apunta `latest.json` o `beta.json` a una versión ya publicada (promoción o rollback).                                                                                               |
+| `retry-runner.yml` | automático           | Relanza los trabajos que GitHub canceló por no tener una máquina libre (pasa con macOS arm64). Un fallo real no se reintenta. |
 
 ## Canales
 
