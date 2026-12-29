@@ -3,15 +3,26 @@
 use serde_json::{Map, Value, json};
 use tracing::info;
 
+use super::guard::remote;
 use super::{Dispatcher, obj};
 
 impl Dispatcher {
-    pub(super) fn health_check(&self) -> Map<String, Value> {
+    pub(super) async fn health_check(&self, origin: Option<&str>) -> Map<String, Value> {
         let info = self.app.agent_info();
+        // The path has the user's name: a page without permission gets it empty.
+        let known = match (&self.sites, remote(origin)) {
+            (Some(gate), Some(site)) => gate.allowed(site).await,
+            _ => true,
+        };
+        let documents_path = if known {
+            info.documents_path.display().to_string()
+        } else {
+            String::new()
+        };
         obj(json!({
             "version": info.version,
             "platform": info.platform,
-            "documents_path": info.documents_path.display().to_string(),
+            "documents_path": documents_path,
         }))
     }
 

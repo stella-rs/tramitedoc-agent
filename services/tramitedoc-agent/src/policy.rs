@@ -14,6 +14,7 @@ pub struct MachinePolicy {
     pub allowed_origins: Option<serde_json::Value>,
     pub trusted_apis: Option<Vec<String>>,
     pub confirm_signing: Option<bool>,
+    pub confirm_sites: Option<bool>,
     /// Signer contact stamped in signatures (the entity's support email).
     pub contact_email: Option<String>,
     pub update_url: Option<String>,
@@ -51,6 +52,9 @@ impl MachinePolicy {
         }
         if let Some(v) = self.confirm_signing {
             cfg.confirm_signing = v;
+        }
+        if let Some(v) = self.confirm_sites {
+            cfg.confirm_sites = v;
         }
         if let Some(v) = self.contact_email {
             cfg.contact_email = v;
@@ -94,6 +98,7 @@ mod tests {
         assert_eq!(cfg.trusted_apis, ["https://api.gob.pe"]);
         assert_eq!(cfg.contact_email, "oti@sgd.gob.pe");
         assert!(!cfg.confirm_signing);
+        assert!(cfg.confirm_sites, "es otra opción");
         std::fs::write(&path, "{no es json").unwrap();
         assert!(load(&path).is_err());
     }

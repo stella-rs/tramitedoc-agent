@@ -10,6 +10,7 @@ pub mod machine;
 pub mod platform;
 pub mod random;
 pub mod sign_apps;
+pub mod sites;
 pub mod update;
 pub mod windows;
 
@@ -22,3 +23,4 @@ pub use launcher::SystemLauncher;
 pub use machine::SystemMachineInfo;
 pub use random::OsRandom;
 pub use sign_apps::SignAppScanner;
+pub use sites::FileSites;

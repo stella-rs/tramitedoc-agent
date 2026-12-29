@@ -6,6 +6,7 @@ mod guard;
 mod logo;
 mod params;
 mod signing;
+mod sites;
 mod system;
 
 use serde_json::{Map, Value};
@@ -15,7 +16,7 @@ use td_application::{
     ValidationUseCases,
 };
 
-use td_domain::ports::{SignConfirmer, SignatureJournal};
+use td_domain::ports::{SignConfirmer, SignatureJournal, SitePermissions};
 use td_domain::{DomainError, Result};
 use tracing::{error, info, warn};
 
@@ -53,6 +54,8 @@ pub struct Dispatcher {
     sessions: Option<SessionSigning>,
     /// Native approval before a web page signs (`confirm_signing`).
     confirmer: Option<Arc<dyn SignConfirmer>>,
+    /// Pages the user lets use the agent (`confirm_sites`).
+    sites: Option<Arc<sites::SiteGate>>,
     /// Local signature log.
     journal: Option<Arc<dyn SignatureJournal>>,
 }
@@ -67,6 +70,12 @@ impl Dispatcher {
     /// Asks the user before remote web pages sign.
     pub fn with_confirmer(mut self, confirmer: Arc<dyn SignConfirmer>) -> Self {
         self.confirmer = Some(confirmer);
+        self
+    }
+
+    /// Asks the user, once per page, before a remote web page uses the agent.
+    pub fn with_sites(mut self, sites: Arc<dyn SitePermissions>) -> Self {
+        self.sites = Some(Arc::new(sites::SiteGate::new(sites)));
         self
     }
 
@@ -89,6 +98,7 @@ impl Dispatcher {
             validation,
             sessions: None,
             confirmer: None,
+            sites: None,
             journal: None,
         }
     }
@@ -109,6 +119,15 @@ impl Dispatcher {
         };
         let action = action_text(cmd.get("action"));
         info!("Comando recibido: {action}");
+
+        // `health_check` only tells the page that there is an agent.
+        if action != "health_check"
+            && let (Some(gate), Some(site)) = (&self.sites, guard::remote(origin))
+            && let Err(e) = gate.check(site).await
+        {
+            warn!("Comando '{action}' rechazado: {e}");
+            return error_msg("site_not_allowed", &e.to_string());
+        }
 
         match self.route(&action, &Payload(&cmd), origin).await {
             Some(Ok(fields)) => ok(&action, fields),
@@ -133,7 +152,7 @@ impl Dispatcher {
         origin: Option<&str>,
     ) -> Option<std::result::Result<Map<String, Value>, Failure>> {
         let result: Result<Map<String, Value>> = match action {
-            "health_check" => Ok(self.health_check()),
+            "health_check" => Ok(self.health_check(origin).await),
             "get_machine_info" => Ok(self.machine_info()),
             "list_sign_apps" => Ok(self.list_sign_apps()),
             // `download_and_open` and `open_base64_doc` read `year` (not `subfolder`).

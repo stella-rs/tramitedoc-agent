@@ -209,6 +209,11 @@ pub async fn run(cfg: AgentConfig, uc: UseCases) -> Result<(), RunError> {
     if let Some(c) = &confirmer {
         dispatcher = dispatcher.with_confirmer(c.clone());
     }
+    if cfg.confirm_sites {
+        let path = config::sites_path();
+        info!("Páginas permitidas por el usuario: {}", path.display());
+        dispatcher = dispatcher.with_sites(std::sync::Arc::new(td_os::FileSites { path }));
+    }
     let journal = config::log_path().with_file_name("signatures.jsonl");
     info!("Registro local de firmas: {}", journal.display());
     dispatcher =
