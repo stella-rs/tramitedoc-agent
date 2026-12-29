@@ -19,7 +19,7 @@ windows-sys.workspace = true
 [dev-dependencies]
 rsa.workspace = true
 p256.workspace = true
-sha2.workspace = true
+sha2-rsa.workspace = true
 tokio.workspace = true
 
 [lints]

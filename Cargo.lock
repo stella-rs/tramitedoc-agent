@@ -2852,7 +2852,7 @@ dependencies = [
 name = "td-application"
 version = "2.0.0-beta.4"
 dependencies = [
- "sha2 0.10.9",
+ "sha2 0.11.0",
  "td-domain",
  "td-pades",
  "td-stamp",
@@ -2948,7 +2948,7 @@ dependencies = [
  "getrandom 0.3.4",
  "reqwest",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.0",
  "td-domain",
  "td-pades",
  "td-x509",
@@ -2980,7 +2980,7 @@ dependencies = [
  "base64 0.22.1",
  "flate2",
  "lopdf",
- "sha2 0.10.9",
+ "sha2 0.11.0",
  "td-domain",
  "td-pkcs12",
  "td-x509",
@@ -3035,7 +3035,7 @@ dependencies = [
  "jiff",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.0",
  "td-application",
  "td-domain",
  "td-legacy-json",
@@ -3056,6 +3056,7 @@ dependencies = [
  "serde_json",
  "sha1 0.10.7",
  "sha2 0.10.9",
+ "sha2 0.11.0",
  "td-domain",
  "x509-cert 0.2.5",
 ]

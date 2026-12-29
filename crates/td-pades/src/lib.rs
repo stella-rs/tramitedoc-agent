@@ -14,4 +14,4 @@ pub mod validate;
 
 pub use appearance::{Appearance, Blob, Image, StandardFont};
 pub use document::{PageGeometry, PdfDocument, SignatureField};
-pub use sign::{SignatureSpec, SigningTime, sign_pdf};
+pub use sign::{SignatureSpec, SigningSession, SigningTime, sign_pdf};

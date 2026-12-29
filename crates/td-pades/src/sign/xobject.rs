@@ -88,7 +88,7 @@ fn image_object(rev: &mut Revision, pdf: &PdfDocument, img: &Image) -> ObjectId 
         let smask = rev.alloc();
         rev.put(
             smask,
-            &Object::Stream(Stream::new(sm, alpha.deflated().to_vec())),
+            Object::Stream(Stream::new(sm, alpha.deflated().to_vec())),
         );
         dict.set("SMask", Object::Reference(smask));
     }
@@ -99,7 +99,7 @@ fn image_object(rev: &mut Revision, pdf: &PdfDocument, img: &Image) -> ObjectId 
     let id = rev.alloc();
     rev.put(
         id,
-        &Object::Stream(Stream::new(dict, img.rgb.deflated().to_vec())),
+        Object::Stream(Stream::new(dict, img.rgb.deflated().to_vec())),
     );
     id
 }
@@ -117,7 +117,7 @@ pub(super) fn appearance_object(
         fd.set("BaseFont", name(&f.base_font));
         fd.set("Encoding", name("WinAnsiEncoding"));
         let id = rev.alloc();
-        rev.put(id, &Object::Dictionary(fd));
+        rev.put(id, Object::Dictionary(fd));
         fonts.set(f.resource.as_str(), Object::Reference(id));
     }
     let mut xobjects = Dictionary::new();
@@ -146,7 +146,7 @@ pub(super) fn appearance_object(
     );
     dict.set("Resources", Object::Dictionary(resources));
     let id = rev.alloc();
-    rev.put(id, &Object::Stream(Stream::new(dict, ap.content.clone())));
+    rev.put(id, Object::Stream(Stream::new(dict, ap.content.clone())));
     id
 }
 

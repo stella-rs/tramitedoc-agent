@@ -38,7 +38,7 @@ impl Hash {
 
     pub fn digest(self, data: &[u8]) -> Vec<u8> {
         match self {
-            Self::Sha1 => Sha1::digest(data).to_vec(),
+            Self::Sha1 => <Sha1 as sha1::Digest>::digest(data).to_vec(),
             Self::Sha256 => Sha256::digest(data).to_vec(),
             Self::Sha384 => Sha384::digest(data).to_vec(),
             Self::Sha512 => Sha512::digest(data).to_vec(),
@@ -54,7 +54,11 @@ impl Hash {
             h.finalize().to_vec()
         }
         match self {
-            Self::Sha1 => run::<Sha1>(parts),
+            Self::Sha1 => {
+                let mut h = Sha1::default();
+                parts.iter().for_each(|p| sha1::Digest::update(&mut h, p));
+                sha1::Digest::finalize(h).to_vec()
+            }
             Self::Sha256 => run::<Sha256>(parts),
             Self::Sha384 => run::<Sha384>(parts),
             Self::Sha512 => run::<Sha512>(parts),
@@ -67,9 +71,9 @@ pub fn verify_digest(spki: &[u8], hash: Hash, digest: &[u8], signature: &[u8]) -
     if let Ok(key) = rsa::RsaPublicKey::from_public_key_der(spki) {
         let scheme = match hash {
             Hash::Sha1 => rsa::Pkcs1v15Sign::new::<Sha1>(),
-            Hash::Sha256 => rsa::Pkcs1v15Sign::new::<Sha256>(),
-            Hash::Sha384 => rsa::Pkcs1v15Sign::new::<Sha384>(),
-            Hash::Sha512 => rsa::Pkcs1v15Sign::new::<Sha512>(),
+            Hash::Sha256 => rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha256>(),
+            Hash::Sha384 => rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha384>(),
+            Hash::Sha512 => rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha512>(),
         };
         return key.verify(scheme, digest, signature).is_ok();
     }

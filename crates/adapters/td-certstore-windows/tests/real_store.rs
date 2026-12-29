@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use p256::pkcs8::DecodePublicKey as _;
 use rsa::pkcs8::DecodePublicKey;
-use sha2::Digest;
+use sha2_rsa::Digest;
 use td_certstore_windows::WindowsStore;
 use td_domain::model::{DigestAlgorithm, TrustedIssuers};
 use td_domain::ports::{BoxFuture, CertificateStore, Clock, TrustList};
@@ -49,7 +49,7 @@ async fn lists_and_signs_with_the_my_store() {
         .find(|c| c.dni == "55667788")
         .expect("ec256 en el almacén MY");
 
-    let digest = sha2::Sha256::digest(b"atributos firmados");
+    let digest = sha2_rsa::Sha256::digest(b"atributos firmados");
     for cert in [fir, ec] {
         let parsed = td_x509::ParsedCert::from_der(&cert.der.0).unwrap();
         let signer = store.signer(&cert.id, "").await.unwrap().unwrap();
@@ -60,7 +60,7 @@ async fn lists_and_signs_with_the_my_store() {
         if parsed.key_kind() == td_x509::cert::KeyKind::Rsa {
             rsa::RsaPublicKey::from_public_key_der(&parsed.spki_der())
                 .unwrap()
-                .verify(rsa::Pkcs1v15Sign::new::<sha2::Sha256>(), &digest, &sig)
+                .verify(rsa::Pkcs1v15Sign::new::<sha2_rsa::Sha256>(), &digest, &sig)
                 .expect("RSA");
         } else {
             use p256::ecdsa::signature::hazmat::PrehashVerifier;

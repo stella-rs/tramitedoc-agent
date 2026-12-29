@@ -6,6 +6,7 @@ use std::sync::Arc;
 use td_domain::Result;
 use td_domain::model::CertificateDer;
 use td_domain::ports::{Clock, Downloader, FileStore, RevocationSource, TrustList};
+use td_pades::PdfDocument;
 use td_pades::validate::{self, Context, SignatureValidation};
 use td_x509::ParsedCert;
 
@@ -51,8 +52,9 @@ impl ValidationUseCases {
     }
 
     pub async fn validate_bytes(&self, bytes: &[u8]) -> Result<Vec<ValidatedSignature>> {
-        let listing = signatures::list(bytes)?;
-        let checks = validate::validate(bytes, &self.context().await).await?;
+        let pdf = PdfDocument::parse(bytes)?;
+        let listing = signatures::list_pdf(&pdf);
+        let checks = validate::validate_pdf(&pdf, &self.context().await).await?;
         Ok(listing
             .into_iter()
             .filter_map(|l| {

@@ -1,6 +1,6 @@
 {
   "description": "Reference: the 17 cases signed by tramitedoc-agent 2.x with the test PKI (regenerate with make test-sign UPDATE=1).",
-  "trust_anchor": "test/test/pki/root-ca.pem (test only)",
+  "trust_anchor": "test/pki/root-ca.pem (test only)",
   "pfx_password": "prueba123",
   "files": [
     {

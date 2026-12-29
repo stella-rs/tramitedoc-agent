@@ -12,6 +12,7 @@ td-domain.workspace = true
 x509-cert.workspace = true
 sha1.workspace = true
 sha2.workspace = true
+sha2-rsa.workspace = true
 rsa.workspace = true
 p256.workspace = true
 p384.workspace = true

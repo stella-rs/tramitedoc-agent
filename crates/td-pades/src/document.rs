@@ -76,7 +76,7 @@ fn check_xref_chain(bytes: &[u8], mut offset: usize) -> Result<()> {
             ) else {
                 return Err(broken(format!("subsección inválida: {line:?}")));
             };
-            for id in start..start + count {
+            for id in start..start.saturating_add(count) {
                 let entry = lines
                     .next()
                     .ok_or_else(|| broken("tabla incompleta".into()))?;
@@ -139,7 +139,12 @@ pub fn num(o: &Object) -> Option<f64> {
 
 impl PdfDocument {
     pub fn parse(bytes: &[u8]) -> Result<Self> {
-        let doc = Document::load_mem(bytes).map_err(|e| {
+        Self::from_bytes(bytes.to_vec())
+    }
+
+    /// Like [`parse`](Self::parse), without copying the file.
+    pub fn from_bytes(bytes: Vec<u8>) -> Result<Self> {
+        let doc = Document::load_mem(&bytes).map_err(|e| {
             DomainError::UnsupportedDocument(format!("No se pudo leer el PDF: {e}"))
         })?;
         if doc.is_encrypted() {
@@ -148,18 +153,15 @@ impl PdfDocument {
             ));
         }
         // lopdf reports `xref_start = 0` when it had to rebuild the xref.
-        let startxref = last_startxref(bytes);
+        let startxref = last_startxref(&bytes);
         if startxref != Some(doc.xref_start) {
             return Err(DomainError::UnsupportedDocument(
                 "No se pudo leer el PDF: tabla xref dañada (se requeriría reparar el archivo)"
                     .into(),
             ));
         }
-        check_xref_chain(bytes, doc.xref_start)?;
-        Ok(Self {
-            doc,
-            bytes: bytes.to_vec(),
-        })
+        check_xref_chain(&bytes, doc.xref_start)?;
+        Ok(Self { doc, bytes })
     }
 
     pub fn resolve<'a>(&'a self, o: &'a Object) -> &'a Object {

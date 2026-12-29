@@ -1,6 +1,7 @@
 //! PAdES-B-LT: embeds in `/DSS` the certificates and revocation info (OCSP or CRL) needed to validate offline.
 
 use lopdf::{Dictionary, Object, Stream};
+use sha2::{Digest, Sha256};
 use td_domain::Result;
 use td_x509::ParsedCert;
 use td_x509::ocsp;
@@ -102,7 +103,7 @@ async fn collect(
 
 /// Adds (or extends) the `/DSS` with what every signature in the PDF needs.
 pub async fn add_ltv(bytes: &[u8], ctx: &Context<'_>) -> Result<(Vec<u8>, LtvReport)> {
-    let pdf = PdfDocument::parse(bytes)?;
+    let mut pdf = PdfDocument::parse(bytes)?;
     let existing = read_dss(&pdf).unwrap_or_default();
     let mut new = Dss::default();
     let mut report = LtvReport {
@@ -178,7 +179,7 @@ pub async fn add_ltv(bytes: &[u8], ctx: &Context<'_>) -> Result<(Vec<u8>, LtvRep
                 let id = rev.alloc();
                 rev.put(
                     id,
-                    &Object::Stream(Stream::new(Dictionary::new(), data.clone())),
+                    Object::Stream(Stream::new(Dictionary::new(), data.clone())),
                 );
                 Object::Reference(id)
             })
@@ -217,9 +218,11 @@ pub async fn add_ltv(bytes: &[u8], ctx: &Context<'_>) -> Result<(Vec<u8>, LtvRep
     dss.set("OCSPs", merged(b"OCSPs", ocsps));
     dss.set("CRLs", merged(b"CRLs", crls));
     let dss_id = rev.alloc();
-    rev.put(dss_id, &Object::Dictionary(dss));
+    rev.put(dss_id, Object::Dictionary(dss));
     catalog.set("DSS", Object::Reference(dss_id));
-    rev.put(catalog_id, &Object::Dictionary(catalog));
+    rev.put(catalog_id, Object::Dictionary(catalog));
 
-    Ok((revision::write(&pdf, &rev, b"dss").bytes, report))
+    let file_hash = Sha256::new_with_prefix(&pdf.bytes);
+    revision::append(&mut pdf, rev, file_hash, b"dss");
+    Ok((pdf.bytes, report))
 }

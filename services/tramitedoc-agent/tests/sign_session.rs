@@ -35,7 +35,7 @@ impl CertificateStore for FakeDnie {
             if id != "dnie-fir" {
                 return Ok(None);
             }
-            let p12 = std::fs::read(common::repo_root().join("test/test/pki/fir.p12")).unwrap();
+            let p12 = std::fs::read(common::repo_root().join("test/pki/fir.p12")).unwrap();
             td_pkcs12::Pkcs12Files.open(&p12, "prueba123").map(Some)
         })
     }

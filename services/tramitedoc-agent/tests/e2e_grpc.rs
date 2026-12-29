@@ -119,7 +119,7 @@ async fn certificate_service_with_simulated_dnie() {
     use td_proto::v1::certificate_service_client::CertificateServiceClient;
     use td_proto::v1::{CertificateSource, GetCertificateRequest, ListCertificatesRequest};
 
-    let pki = common::repo_root().join("test/test/pki");
+    let pki = common::repo_root().join("test/pki");
     let key = rsa::RsaPrivateKey::from_pkcs8_pem(
         &std::fs::read_to_string(pki.join("fir.key.pem")).unwrap(),
     )

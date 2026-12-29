@@ -1,6 +1,7 @@
 //! PAdES validation (integrity, signature, coverage, trust, revocation, TSA); stricter than 1.x.
 
 mod chain;
+mod digest;
 mod dss;
 
 use lopdf::Object;
@@ -12,6 +13,7 @@ use td_x509::path::PathOutcome;
 use crate::document::PdfDocument;
 use crate::parse::{self, SignedData};
 pub use chain::{RevocationData, build_chain, certificates_from, revocation};
+use digest::SignedDigests;
 use dss::coverage;
 pub use dss::{Dss, read_dss};
 
@@ -73,8 +75,17 @@ pub async fn validate(
     bytes: &[u8],
     ctx: &Context<'_>,
 ) -> td_domain::Result<Vec<SignatureValidation>> {
-    let pdf = PdfDocument::parse(bytes)?;
-    let dss = read_dss(&pdf);
+    validate_pdf(&PdfDocument::parse(bytes)?, ctx).await
+}
+
+/// Like [`validate`], for a document already read.
+pub async fn validate_pdf(
+    pdf: &PdfDocument,
+    ctx: &Context<'_>,
+) -> td_domain::Result<Vec<SignatureValidation>> {
+    let bytes = pdf.bytes.as_slice();
+    let mut digests = SignedDigests::new(bytes);
+    let dss = read_dss(pdf);
     let has_ltv = dss.is_some();
     let dss = dss.unwrap_or_default();
     let mut out = Vec::new();
@@ -99,7 +110,7 @@ pub async fn validate(
             .map(|a| a.iter().filter_map(|x| x.as_i64().ok()).collect())
             .unwrap_or_default();
         v.structural_valid =
-            br.len() == 4 && br.iter().all(|x| *x >= 0) && (br[2] + br[3]) as usize <= bytes.len();
+            br.len() == 4 && br.iter().all(|x| *x >= 0) && within(&br, bytes.len());
         v.coverage = coverage(bytes, &br);
         let contents = match sig.get(b"Contents").ok().map(|o| pdf.resolve(o)) {
             Some(Object::String(s, _)) => s.clone(),
@@ -116,15 +127,21 @@ pub async fn validate(
             out.push(v);
             continue;
         }
-        check_signature(&mut v, bytes, &br, &sd, &dss, ctx).await;
+        check_signature(&mut v, &mut digests, &br, &sd, &dss, ctx).await;
         out.push(v);
     }
     Ok(out)
 }
 
+/// Both ranges of a non-negative `ByteRange` lie within a file of `len` bytes.
+fn within(br: &[i64], len: usize) -> bool {
+    let len = len as i64;
+    br[1] <= len && br[2].checked_add(br[3]).is_some_and(|end| end <= len)
+}
+
 async fn check_signature(
     v: &mut SignatureValidation,
-    bytes: &[u8],
+    digests: &mut SignedDigests<'_>,
     br: &[i64],
     sd: &SignedData,
     dss: &Dss,
@@ -135,7 +152,11 @@ async fn check_signature(
         return;
     };
     let (a, b, c) = (br[1] as usize, br[2] as usize, br[3] as usize);
-    let digest = hash.digest_parts(&[&bytes[..a], &bytes[b..b + c]]);
+    let Some(digest) = digests.digest(hash, a, b, b + c) else {
+        v.problems
+            .push("el ByteRange no está dentro del archivo".into());
+        return;
+    };
     let Some(cert) = sd
         .signer_certificate()
         .and_then(|c| ParsedCert::from_der(c).ok())

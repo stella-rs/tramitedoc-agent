@@ -150,3 +150,35 @@ fn next_name(prefix: &str, used: &[String]) -> String {
         .find(|n| !used.contains(n))
         .expect("hay nombres libres")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pages_by_mode() {
+        let pages = |mode: &str, total| resolve_pages(mode, &[], total);
+        assert_eq!(pages("all", 3), [1, 2, 3]);
+        assert_eq!(pages("first", 3), [1]);
+        assert_eq!(pages("last", 3), [3]);
+        assert_eq!(pages("odd", 5), [1, 3, 5]);
+        assert_eq!(pages("even", 5), [2, 4]);
+        assert!(pages("even", 1).is_empty());
+        assert_eq!(pages("desconocido", 2), [1, 2]);
+    }
+
+    /// The list comes from the web page: numbers outside the document are dropped, never signed.
+    #[test]
+    fn listed_pages_stay_inside_the_document() {
+        let listed = [2, 0, -1, 9, 3, i64::MAX, i64::MIN];
+        assert_eq!(resolve_pages("list", &listed, 3), [2, 3]);
+        assert!(resolve_pages("list", &[], 3).is_empty());
+    }
+
+    #[test]
+    fn field_names_never_repeat() {
+        let used = ["FirmaDigital1", "FirmaDigital3", "VistoDigital1"].map(String::from);
+        assert_eq!(next_name("FirmaDigital", &used), "FirmaDigital2");
+        assert_eq!(next_name("NumeracionDigital", &used), "NumeracionDigital1");
+    }
+}
